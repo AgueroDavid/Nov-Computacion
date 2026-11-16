@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: nova_db
+    environment:
+      POSTGRES_USER: nova_admin
+      POSTGRES_PASSWORD: nova_password
+      POSTGRES_DB: nova_computacion
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./src/infrastructure/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
