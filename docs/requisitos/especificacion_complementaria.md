@@ -41,29 +41,32 @@ Kendall, Kenneth y Kendall, Julie. *Análisis y Diseño de Sistemas*, 8ª edici�
 ## 3. Información en dominio de interés
 
 ```mermaid
-flowchart TD
-    subgraph SISTEMA
-        S1([Verificar stock])
-        S2([Calcular total de compra])
-        S3([Calcular intereses])
-        S4([Registrar venta y Actualizar stock])
-        S5([Emitir ticket])
+flowchart LR
+    subgraph CLIENTE
+        direction LR
+        C1(( ))
+        C2([Solicitar producto])
+        C3([Elegir método de pago])
+        C4([Recibir ticket])
+        C5((( )))
     end
-    
+
     subgraph VENDEDOR
+        direction LR
         V1([Iniciar el pedido de venta])
         V2([Informar monto])
         V3{¿Tarjeta?}
         V4([Cobro en efectivo])
         V5([Entregar ticket])
     end
-    
-    subgraph CLIENTE
-        C1(( ))
-        C2([Solicitar producto])
-        C3([Elegir método de pago])
-        C4([Recibir ticket])
-        C5((( )))
+
+    subgraph SISTEMA
+        direction LR
+        S1([Verificar stock])
+        S2([Calcular total de compra])
+        S3([Calcular intereses])
+        S4([Registrar venta y Actualizar stock])
+        S5([Emitir ticket])
     end
 
     C1 --> C2
@@ -73,17 +76,16 @@ flowchart TD
     S2 --> V2
     V2 --> C3
     C3 --> V3
-    V3 -- Si --> S3
+    V3 -- "Sí" --> S3
     S3 --> S4
-    V3 -- No --> V4
+    V3 -- "No" --> V4
     V4 --> S4
     S4 --> S5
     S5 --> V5
     V5 --> C4
     C4 --> C5
 
-    %% Estilos para coincidir visualmente con el diagrama original
-    classDef default fill:#fff,stroke:#333,stroke-width:1px,color:#000;
+    classDef default fill:#ffffff,stroke:#1e293b,stroke-width:1.5px,color:#0f172a;
 ```
 
 ### 3.1 Descripción del Proceso Venta

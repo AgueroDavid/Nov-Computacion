@@ -34,6 +34,10 @@ export class OrdenTrabajoController {
         ordenes.map((orden) => ({
           nroOrden: orden.nroOrden,
           idCliente: orden.cliente.id,
+          nombreCliente: `${orden.cliente.nombre} ${orden.cliente.apellido}`,
+          dniCliente: orden.cliente.dni,
+          telefonoCliente: orden.cliente.telefono,
+          correoCliente: orden.cliente.correo,
           idTecnico: orden.tecnicoAsignado.id,
           nombreTecnico: `${orden.tecnicoAsignado.nombre} ${orden.tecnicoAsignado.apellido}`,
           equipo: orden.equipo,
@@ -48,7 +52,11 @@ export class OrdenTrabajoController {
           presupuesto: orden.presupuesto,
           fechaEntrega: orden.fechaEntrega,
           metodoPagoEntrega: orden.metodoPagoEntrega,
+          nroTicketVenta: orden.nroTicketVenta,
           idVendedorRegistro: orden.vendedorRegistro?.id ?? null,
+          nombreVendedorRegistro: orden.vendedorRegistro
+            ? `${orden.vendedorRegistro.nombre} ${orden.vendedorRegistro.apellido}`
+            : null,
           idVendedorEntrega: orden.vendedorEntrega?.id ?? null,
           nombreVendedorEntrega: orden.vendedorEntrega
             ? `${orden.vendedorEntrega.nombre} ${orden.vendedorEntrega.apellido}`
@@ -97,6 +105,11 @@ export class OrdenTrabajoController {
       }
       if (nuevoEstado === EstadoOrden.ENTREGADO) {
         throw new Error("La entrega debe registrarse con el endpoint /entregar.");
+      }
+      if (nuevoEstado === EstadoOrden.FINALIZADO) {
+        throw new Error(
+          "La finalización debe registrarse con el endpoint /finalizar indicando el costo de mano de obra.",
+        );
       }
       if (typeof idEmpleado !== "number" || !Number.isInteger(idEmpleado) || idEmpleado <= 0) {
         throw new Error("El empleado que realiza la operación no es válido.");
@@ -197,8 +210,8 @@ export class OrdenTrabajoController {
       if (!Number.isInteger(idOrden) || idOrden <= 0) {
         throw new Error("El id de la orden debe ser un entero positivo.");
       }
-      if (typeof costoManoObra !== "number" || !Number.isFinite(costoManoObra) || costoManoObra < 0) {
-        throw new Error("El costo de mano de obra debe ser un número no negativo.");
+      if (typeof costoManoObra !== "number" || !Number.isFinite(costoManoObra) || costoManoObra <= 0) {
+        throw new Error("El costo de mano de obra debe ser un número mayor a cero.");
       }
       if (typeof idEmpleado !== "number" || !Number.isInteger(idEmpleado) || idEmpleado <= 0) {
         throw new Error("El técnico que realiza la operación no es válido.");

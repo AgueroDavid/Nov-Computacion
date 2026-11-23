@@ -1,9 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
+import ModalPoliticaComercial from "../components/ModalPoliticaComercial";
+
+type PeriodoReporte = "dia" | "mes";
 
 interface VentasDia {
   fecha: string;
   cantidadVentas: number;
+  total: number;
+  efectivo: number;
+  tarjetaCredito: number;
+  transferencia: number;
+}
+
+interface VentasMes {
+  mes: string;
+  cantidadOperaciones: number;
+  total: number;
+  efectivo: number;
+  tarjetaCredito: number;
+  transferencia: number;
+}
+
+interface ResumenPeriodo {
+  etiquetaPeriodo: string;
+  cantidadOperaciones: number;
   total: number;
   efectivo: number;
   tarjetaCredito: number;
@@ -36,7 +57,26 @@ interface ErrorApi {
 }
 
 const API = "http://localhost:3000/api/reportes";
+const ZONA_HORARIA_ARGENTINA = "America/Argentina/Tucuman";
 const moneda = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
+
+function obtenerFechaHoyArgentina(referencia: Date = new Date()): string {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: ZONA_HORARIA_ARGENTINA,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(referencia);
+
+  const anio = partes.find((parte) => parte.type === "year")?.value ?? "";
+  const mes = partes.find((parte) => parte.type === "month")?.value ?? "";
+  const dia = partes.find((parte) => parte.type === "day")?.value ?? "";
+  return `${anio}-${mes}-${dia}`;
+}
+
+function obtenerMesActualArgentina(referencia: Date = new Date()): string {
+  return obtenerFechaHoyArgentina(referencia).slice(0, 7);
+}
 
 function mensajeError(error: unknown): string {
   if (axios.isAxiosError<ErrorApi>(error)) {
@@ -46,23 +86,58 @@ function mensajeError(error: unknown): string {
 }
 
 export default function DashboardGerencia() {
-  const [ventasDia, setVentasDia] = useState<VentasDia | null>(null);
+  const [periodo, setPeriodo] = useState<PeriodoReporte>("dia");
+  const [fechaSeleccionada, setFechaSeleccionada] = useState<string>(() => obtenerFechaHoyArgentina());
+  const [mesSeleccionado, setMesSeleccionado] = useState<string>(() => obtenerMesActualArgentina());
+  const [resumenVentas, setResumenVentas] = useState<ResumenPeriodo | null>(null);
   const [productos, setProductos] = useState<ProductoTop[]>([]);
   const [tecnicos, setTecnicos] = useState<ReporteTecnico[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [actualizado, setActualizado] = useState<Date | null>(null);
+  const [modalPoliticaAbierto, setModalPoliticaAbierto] = useState(false);
+  const [mensajeToast, setMensajeToast] = useState("");
 
-  const cargarReportes = useCallback(async () => {
+  const cargarReportes = useCallback(async (
+    periodoConsulta: PeriodoReporte,
+    fecha: string,
+    mes: string,
+  ) => {
     setCargando(true);
     setError("");
     try {
-      const [ventasResponse, productosResponse, tecnicosResponse] = await Promise.all([
-        axios.get<VentasDia>(`${API}/ventas-dia`),
+      const solicitudResumen: Promise<ResumenPeriodo> = periodoConsulta === "mes"
+        ? axios
+          .get<VentasMes>(`${API}/ventas-mensuales`, {
+            params: mes ? { mes } : undefined,
+          })
+          .then(({ data }) => ({
+            etiquetaPeriodo: data.mes,
+            cantidadOperaciones: data.cantidadOperaciones,
+            total: data.total,
+            efectivo: data.efectivo,
+            tarjetaCredito: data.tarjetaCredito,
+            transferencia: data.transferencia,
+          }))
+        : axios
+          .get<VentasDia>(`${API}/ventas-dia`, {
+            params: fecha ? { fecha } : undefined,
+          })
+          .then(({ data }) => ({
+            etiquetaPeriodo: data.fecha,
+            cantidadOperaciones: data.cantidadVentas,
+            total: data.total,
+            efectivo: data.efectivo,
+            tarjetaCredito: data.tarjetaCredito,
+            transferencia: data.transferencia,
+          }));
+
+      const [resumen, productosResponse, tecnicosResponse] = await Promise.all([
+        solicitudResumen,
         axios.get<ProductoTop[]>(`${API}/top-productos`),
         axios.get<ReporteTecnico[]>(`${API}/trabajos-tecnicos`),
       ]);
-      setVentasDia(ventasResponse.data);
+      setResumenVentas(resumen);
       setProductos(productosResponse.data);
       setTecnicos(tecnicosResponse.data);
       setActualizado(new Date());
@@ -74,10 +149,17 @@ export default function DashboardGerencia() {
   }, []);
 
   useEffect(() => {
-    void cargarReportes();
-  }, [cargarReportes]);
+    void cargarReportes(periodo, fechaSeleccionada, mesSeleccionado);
+  }, [cargarReportes, periodo, fechaSeleccionada, mesSeleccionado]);
+
+  useEffect(() => {
+    if (!mensajeToast) return;
+    const timer = window.setTimeout(() => setMensajeToast(""), 4500);
+    return () => window.clearTimeout(timer);
+  }, [mensajeToast]);
 
   const maxUnidades = Math.max(1, ...productos.map((producto) => producto.cantidadVendida));
+  const tituloResumen = periodo === "mes" ? "Ventas del mes" : "Ventas del día";
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
@@ -90,44 +172,109 @@ export default function DashboardGerencia() {
             </h1>
             <p className="mt-2 text-slate-600">Indicadores actualizados desde ventas e inventario.</p>
           </div>
-          <button
-            className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-60"
-            type="button"
-            onClick={() => void cargarReportes()}
-            disabled={cargando}
-          >
-            {cargando ? "Actualizando…" : "Actualizar reportes"}
-          </button>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-slate-600">Período</span>
+              <div
+                aria-label="Período del reporte"
+                className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 shadow-sm"
+                role="group"
+              >
+                <button
+                  aria-pressed={periodo === "dia"}
+                  className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+                    periodo === "dia"
+                      ? "bg-blue-700 text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                  type="button"
+                  onClick={() => setPeriodo("dia")}
+                >
+                  Día
+                </button>
+                <button
+                  aria-pressed={periodo === "mes"}
+                  className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+                    periodo === "mes"
+                      ? "bg-blue-700 text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                  type="button"
+                  onClick={() => setPeriodo("mes")}
+                >
+                  Mes
+                </button>
+              </div>
+            </div>
+            {periodo === "mes" ? (
+              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+                <span>Mes del reporte</span>
+                <input
+                  aria-label="Mes del reporte"
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                  type="month"
+                  value={mesSeleccionado}
+                  onChange={(event) => setMesSeleccionado(event.target.value || obtenerMesActualArgentina())}
+                />
+              </label>
+            ) : (
+              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+                <span>Fecha del reporte</span>
+                <input
+                  aria-label="Fecha del reporte"
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                  type="date"
+                  value={fechaSeleccionada}
+                  onChange={(event) => setFechaSeleccionada(event.target.value || obtenerFechaHoyArgentina())}
+                />
+              </label>
+            )}
+            <button
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              type="button"
+              onClick={() => setModalPoliticaAbierto(true)}
+            >
+              Política Comercial
+            </button>
+            <button
+              className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-60"
+              type="button"
+              onClick={() => void cargarReportes(periodo, fechaSeleccionada, mesSeleccionado)}
+              disabled={cargando}
+            >
+              {cargando ? "Actualizando…" : "Actualizar reportes"}
+            </button>
+          </div>
         </header>
 
         {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Ventas del día</p>
+            <p className="text-sm font-medium text-slate-500">{tituloResumen}</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">
-              {ventasDia ? moneda.format(ventasDia.total) : "—"}
+              {resumenVentas ? moneda.format(resumenVentas.total) : "—"}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              {ventasDia?.cantidadVentas ?? 0} operaciones · {ventasDia?.fecha ?? ""}
+              {resumenVentas?.cantidadOperaciones ?? 0} operaciones · {resumenVentas?.etiquetaPeriodo ?? ""}
             </p>
           </article>
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Efectivo</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">
-              {ventasDia ? moneda.format(ventasDia.efectivo) : "—"}
+              {resumenVentas ? moneda.format(resumenVentas.efectivo) : "—"}
             </p>
           </article>
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Tarjeta de crédito</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">
-              {ventasDia ? moneda.format(ventasDia.tarjetaCredito) : "—"}
+              {resumenVentas ? moneda.format(resumenVentas.tarjetaCredito) : "—"}
             </p>
           </article>
           <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Transferencias</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">
-              {ventasDia ? moneda.format(ventasDia.transferencia) : "—"}
+              {resumenVentas ? moneda.format(resumenVentas.transferencia) : "—"}
             </p>
           </article>
         </section>
@@ -222,6 +369,34 @@ export default function DashboardGerencia() {
           </p>
         )}
       </div>
+
+      {mensajeToast && (
+        <div
+          className="fixed right-6 top-20 z-50 flex max-w-md items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 shadow-lg"
+          role="status"
+        >
+          <span>{mensajeToast}</span>
+          <button
+            aria-label="Cerrar notificación"
+            className="rounded px-1.5 text-base leading-none opacity-75 hover:opacity-100"
+            type="button"
+            onClick={() => setMensajeToast("")}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {modalPoliticaAbierto && (
+        <ModalPoliticaComercial
+          onClose={() => setModalPoliticaAbierto(false)}
+          onSaved={(politica) => {
+            setMensajeToast(
+              `Política comercial actualizada: Efectivo ${politica.descuentoEfectivoPorcentaje} %, Empleados ${politica.descuentoEmpleadoPorcentaje} %, Tarjeta ${politica.interesTarjetaPorcentaje} %.`,
+            );
+          }}
+        />
+      )}
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import axios from "axios";
 import TicketVenta, { type DatosTicketVenta } from "../components/TicketVenta";
+import { useAuth } from "../context/AuthContext";
 import { listarEmpleados, type EmpleadoDTO } from "../services/empleado.service";
 
 type MetodoPago = "EFECTIVO" | "TARJETA_CREDITO" | "TRANSFERENCIA";
@@ -59,7 +60,9 @@ function obtenerError(error: unknown): string {
 }
 
 export default function PuntoVenta() {
+  const { operador } = useAuth();
   const [codigoEscaneado, setCodigoEscaneado] = useState("");
+  const [cantidadIngreso, setCantidadIngreso] = useState("1");
   const [carrito, setCarrito] = useState<ItemCarrito[]>([]);
   const [metodoPago, setMetodoPago] = useState<MetodoPago>("EFECTIVO");
   const [idEmpleado, setIdEmpleado] = useState("");
@@ -82,7 +85,15 @@ export default function PuntoVenta() {
         if (!activo) return;
         const opcionesVenta = empleados.filter((empleado) => empleado.rol === "VENDEDOR");
         setVendedores(opcionesVenta);
-        if (opcionesVenta.length > 0) setIdEmpleado(String(opcionesVenta[0]!.idEmpleado));
+        const vendedorAutenticado =
+          operador?.rol === "VENDEDOR"
+            ? opcionesVenta.find((v) => v.idEmpleado === operador.idEmpleado)
+            : undefined;
+        if (vendedorAutenticado) {
+          setIdEmpleado(String(vendedorAutenticado.idEmpleado));
+        } else if (opcionesVenta.length > 0) {
+          setIdEmpleado(String(opcionesVenta[0]!.idEmpleado));
+        }
       })
       .catch((error: unknown) => {
         if (activo) {
@@ -97,7 +108,7 @@ export default function PuntoVenta() {
     return () => {
       activo = false;
     };
-  }, []);
+  }, [operador]);
 
   useEffect(() => {
     let activo = true;
@@ -114,7 +125,7 @@ export default function PuntoVenta() {
     return () => {
       activo = false;
     };
-  }, []);
+  }, [operador]);
 
   const subtotal = useMemo(
     () => carrito.reduce((total, item) => total + item.precioUnitario * item.cantidad, 0),
@@ -135,6 +146,13 @@ export default function PuntoVenta() {
     const codigo = codigoEscaneado.trim();
     if (!codigo) return;
 
+    const cantidadSolicitada = Number(cantidadIngreso);
+    if (!Number.isInteger(cantidadSolicitada) || cantidadSolicitada <= 0) {
+      setEsError(true);
+      setMensaje("La cantidad a agregar debe ser un número entero mayor a cero.");
+      return;
+    }
+
     setBuscandoProducto(true);
     setMensaje("");
     setEsError(false);
@@ -147,7 +165,7 @@ export default function PuntoVenta() {
         (item) => item.codigoProducto === producto.codigoProducto,
       )?.cantidad ?? 0;
 
-      if (producto.stock >= 0 && cantidadActual + 1 > producto.stock) {
+      if (producto.stock >= 0 && cantidadActual + cantidadSolicitada > producto.stock) {
         throw new Error(`Stock insuficiente para ${producto.nombre}. Disponible: ${producto.stock}.`);
       }
 
@@ -155,18 +173,30 @@ export default function PuntoVenta() {
         const existente = actual.findIndex(
           (item) => item.codigoProducto === producto.codigoProducto,
         );
-        if (existente === -1) return [...actual, { ...producto, cantidad: 1 }];
+        if (existente === -1) return [...actual, { ...producto, cantidad: cantidadSolicitada }];
         return actual.map((item, indice) =>
-          indice === existente ? { ...item, cantidad: item.cantidad + 1 } : item,
+          indice === existente ? { ...item, cantidad: item.cantidad + cantidadSolicitada } : item,
         );
       });
       setCodigoEscaneado("");
+      setCantidadIngreso("1");
     } catch (error) {
       setEsError(true);
       setMensaje(obtenerError(error));
     } finally {
       setBuscandoProducto(false);
     }
+  }
+
+  function cancelarVenta() {
+    setCarrito([]);
+    setCodigoEscaneado("");
+    setCantidadIngreso("1");
+    setMetodoPago("EFECTIVO");
+    setCompradorEsEmpleado(false);
+    setComprobanteTarjetaFirmado(false);
+    setEsError(false);
+    setMensaje("Venta cancelada. Carrito reiniciado.");
   }
 
   function cambiarCantidad(item: ItemCarrito, cantidad: number) {
@@ -261,11 +291,24 @@ export default function PuntoVenta() {
         </header>
 
         {mensaje && (
-          <p className={`mb-6 rounded-xl px-4 py-3 text-sm font-medium ${
-            esError ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"
-          }`} role={esError ? "alert" : "status"}>
-            {mensaje}
-          </p>
+          <div
+            className={`fixed right-6 top-20 z-50 flex max-w-md items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
+              esError
+                ? "border-red-200 bg-red-50 text-red-700"
+                : "border-emerald-200 bg-emerald-50 text-emerald-700"
+            }`}
+            role={esError ? "alert" : "status"}
+          >
+            <span>{mensaje}</span>
+            <button
+              aria-label="Cerrar notificación"
+              className="rounded px-1.5 text-base leading-none opacity-75 hover:opacity-100"
+              type="button"
+              onClick={() => setMensaje("")}
+            >
+              ×
+            </button>
+          </div>
         )}
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -282,6 +325,18 @@ export default function PuntoVenta() {
                   value={codigoEscaneado}
                   onChange={(event) => setCodigoEscaneado(event.currentTarget.value)}
                   placeholder="Escanea o escribe el código de barras"
+                  disabled={buscandoProducto || confirmandoVenta}
+                />
+                <label className="sr-only" htmlFor="cantidad-producto">Cantidad</label>
+                <input
+                  id="cantidad-producto"
+                  aria-label="Cantidad"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-3 text-center text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:w-24"
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={cantidadIngreso}
+                  onChange={(event) => setCantidadIngreso(event.currentTarget.value)}
                   disabled={buscandoProducto || confirmandoVenta}
                 />
                 <button
@@ -399,8 +454,14 @@ export default function PuntoVenta() {
                 value={metodoPago}
                 onChange={(event) => setMetodoPago(event.currentTarget.value as MetodoPago)}
               >
-                <option value="EFECTIVO">Efectivo</option>
-                <option value="TARJETA_CREDITO">Tarjeta de crédito</option>
+                <option value="EFECTIVO">
+                  Efectivo ({politicaComercial.descuentoEfectivoPorcentaje} % desc.)
+                </option>
+                <option value="TARJETA_CREDITO">
+                  {politicaComercial.interesTarjetaPorcentaje > 0
+                    ? `Tarjeta de crédito (${politicaComercial.interesTarjetaPorcentaje} % int.)`
+                    : "Tarjeta de crédito"}
+                </option>
                 <option value="TRANSFERENCIA">Transferencia</option>
               </select>
 
@@ -411,7 +472,7 @@ export default function PuntoVenta() {
                   checked={compradorEsEmpleado}
                   onChange={(event) => setCompradorEsEmpleado(event.currentTarget.checked)}
                 />
-                Compra de empleado (20 %)
+                Compra de empleado ({politicaComercial.descuentoEmpleadoPorcentaje} %)
               </label>
 
               {metodoPago === "TARJETA_CREDITO" && (
@@ -457,6 +518,16 @@ export default function PuntoVenta() {
             >
               {confirmandoVenta ? "Procesando…" : "Confirmar Venta"}
             </button>
+            {carrito.length > 0 && (
+              <button
+                className="mt-2 w-full rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                type="button"
+                onClick={cancelarVenta}
+                disabled={confirmandoVenta}
+              >
+                Cancelar venta
+              </button>
+            )}
           </aside>
         </div>
       </div>

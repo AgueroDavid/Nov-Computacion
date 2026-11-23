@@ -6,6 +6,8 @@ services:
       POSTGRES_USER: nova_admin
       POSTGRES_PASSWORD: nova_password
       POSTGRES_DB: nova_computacion
+      TZ: America/Argentina/Tucuman
+      PGTZ: America/Argentina/Tucuman
     ports:
       - "5432:5432"
     volumes:

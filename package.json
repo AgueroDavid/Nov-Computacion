@@ -8,7 +8,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand"
+    "test": "NODE_ENV=test node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
+    "presentacion": "node presentacion/server.mjs"
   },
   "keywords": [],
   "author": "",

@@ -8,10 +8,12 @@ interface DatosClienteDTO {
   direccion: string;
   telefono: string;
   codigoPostal: string;
+  correo: string;
 }
 
-interface ClienteCreadoDTO extends DatosClienteDTO {
+interface ClienteCreadoDTO extends Omit<DatosClienteDTO, "correo"> {
   idCliente: number;
+  correo?: string | null;
 }
 
 interface RespuestaError {
@@ -24,13 +26,26 @@ interface ModalNuevoClienteProps {
   onCreated?: (cliente: ClienteCreadoDTO) => void;
 }
 
-const CAMPOS: { key: keyof DatosClienteDTO; label: string; type?: string }[] = [
-  { key: "nombre", label: "Nombre" },
-  { key: "apellido", label: "Apellido" },
-  { key: "dni", label: "DNI" },
-  { key: "direccion", label: "Dirección" },
-  { key: "telefono", label: "Teléfono", type: "tel" },
-  { key: "codigoPostal", label: "Código Postal" },
+const CAMPOS: {
+  key: keyof DatosClienteDTO;
+  label: string;
+  type?: string;
+  required?: boolean;
+  placeholder?: string;
+}[] = [
+  { key: "nombre", label: "Nombre", required: true },
+  { key: "apellido", label: "Apellido", required: true },
+  { key: "dni", label: "DNI", required: true },
+  { key: "direccion", label: "Dirección", required: true },
+  { key: "telefono", label: "Teléfono", type: "tel", required: true },
+  { key: "codigoPostal", label: "Código Postal", required: true },
+  {
+    key: "correo",
+    label: "Correo electrónico (opcional)",
+    type: "email",
+    required: false,
+    placeholder: "cliente@ejemplo.com",
+  },
 ];
 
 export default function ModalNuevoCliente({ onClose, onCreated }: ModalNuevoClienteProps) {
@@ -41,6 +56,7 @@ export default function ModalNuevoCliente({ onClose, onCreated }: ModalNuevoClie
     direccion: "",
     telefono: "",
     codigoPostal: "",
+    correo: "",
   });
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -51,9 +67,18 @@ export default function ModalNuevoCliente({ onClose, onCreated }: ModalNuevoClie
     setGuardando(true);
 
     try {
+      const payload = {
+        nombre: datos.nombre.trim(),
+        apellido: datos.apellido.trim(),
+        dni: datos.dni.trim(),
+        direccion: datos.direccion.trim(),
+        telefono: datos.telefono.trim(),
+        codigoPostal: datos.codigoPostal.trim(),
+        correo: datos.correo.trim() || null,
+      };
       const respuesta = await axios.post<ClienteCreadoDTO>(
         "http://localhost:3000/api/clientes",
-        datos,
+        payload,
       );
       if (respuesta.status !== 201 && respuesta.status !== 200) {
         throw new Error("El servidor no pudo registrar el cliente.");
@@ -108,8 +133,8 @@ export default function ModalNuevoCliente({ onClose, onCreated }: ModalNuevoClie
 
         <form className="space-y-5 p-6" onSubmit={handleSubmit}>
           <div className="grid gap-4 sm:grid-cols-2">
-            {CAMPOS.map(({ key, label, type = "text" }) => (
-              <div key={key}>
+            {CAMPOS.map(({ key, label, type = "text", required = true, placeholder }) => (
+              <div key={key} className={key === "correo" ? "sm:col-span-2" : undefined}>
                 <label className="text-sm font-medium text-slate-700" htmlFor={`cliente-${key}`}>
                   {label}
                 </label>
@@ -117,7 +142,8 @@ export default function ModalNuevoCliente({ onClose, onCreated }: ModalNuevoClie
                   id={`cliente-${key}`}
                   className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                   type={type}
-                  required
+                  required={required}
+                  placeholder={placeholder}
                   value={datos[key]}
                   onChange={(event) => {
                     const valor = event.currentTarget.value;

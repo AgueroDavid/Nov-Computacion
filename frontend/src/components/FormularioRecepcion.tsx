@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import TicketRecepcion, { type DatosTicketRecepcion } from "./TicketRecepcion";
+import { useAuth } from "../context/AuthContext";
 import { listarEmpleados, type EmpleadoDTO } from "../services/empleado.service";
 
 interface ClienteResultado {
@@ -11,6 +12,7 @@ interface ClienteResultado {
   direccion: string;
   telefono: string;
   codigoPostal: string;
+  correo?: string | null;
 }
 
 interface OrdenCreadaRespuesta {
@@ -34,9 +36,14 @@ function mensajeDeError(error: unknown): string {
 
 interface FormularioRecepcionProps {
   onNuevoCliente: () => void;
+  onOrdenCreada?: () => void;
 }
 
-export default function FormularioRecepcion({ onNuevoCliente }: FormularioRecepcionProps) {
+export default function FormularioRecepcion({
+  onNuevoCliente,
+  onOrdenCreada,
+}: FormularioRecepcionProps) {
+  const { operador } = useAuth();
   const [busquedaCliente, setBusquedaCliente] = useState("");
   const [clienteSeleccionado, setClienteSeleccionado] = useState<ClienteResultado | null>(null);
   const [resultadosCliente, setResultadosCliente] = useState<ClienteResultado[]>([]);
@@ -51,6 +58,7 @@ export default function FormularioRecepcion({ onNuevoCliente }: FormularioRecepc
   const [modelo, setModelo] = useState("");
   const [fallaReportada, setFallaReportada] = useState("");
   const [fechaAproxSalida, setFechaAproxSalida] = useState("");
+  const [fechaMinima] = useState(() => new Date().toISOString().slice(0, 10));
   const [mensaje, setMensaje] = useState("");
   const [esError, setEsError] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -62,8 +70,16 @@ export default function FormularioRecepcion({ onNuevoCliente }: FormularioRecepc
     listarEmpleados()
       .then((lista) => {
         if (!activo) return;
-        setTecnicos(lista.filter((empleado) => empleado.rol === "TECNICO"));
-        setVendedores(lista.filter((empleado) => empleado.rol === "VENDEDOR"));
+        const listaTecnicos = lista.filter((empleado) => empleado.rol === "TECNICO");
+        const listaVendedores = lista.filter((empleado) => empleado.rol === "VENDEDOR");
+        setTecnicos(listaTecnicos);
+        setVendedores(listaVendedores);
+        if (
+          operador?.rol === "VENDEDOR" &&
+          listaVendedores.some((vendedor) => vendedor.idEmpleado === operador.idEmpleado)
+        ) {
+          setIdVendedor(operador.idEmpleado);
+        }
       })
       .catch((error: unknown) => {
         if (activo) {
@@ -78,7 +94,7 @@ export default function FormularioRecepcion({ onNuevoCliente }: FormularioRecepc
     return () => {
       activo = false;
     };
-  }, []);
+  }, [operador]);
 
   useEffect(() => {
     const termino = busquedaCliente.trim();
@@ -169,13 +185,21 @@ export default function FormularioRecepcion({ onNuevoCliente }: FormularioRecepc
         idEmpleado: idTecnico,
         nombreEmpleado: tecnicos.find((empleado) => empleado.idEmpleado === idTecnico)?.nombreCompleto
           ?? `Empleado #${idTecnico}`,
+        nombreVendedor: vendedores.find((empleado) => empleado.idEmpleado === idVendedor)?.nombreCompleto
+          ?? null,
       };
       setTicket(nuevoTicket);
+      onOrdenCreada?.();
       setMensaje(`Orden #${respuesta.data.nroOrden} creada. Imprime ambas copias.`);
       setClienteSeleccionado(null);
       setBusquedaCliente("");
       setIdTecnico(null);
-      setIdVendedor(null);
+      setIdVendedor(
+        operador?.rol === "VENDEDOR" &&
+          vendedores.some((vendedor) => vendedor.idEmpleado === operador.idEmpleado)
+          ? operador.idEmpleado
+          : null,
+      );
       setEquipo("");
       setModelo("");
       setFallaReportada("");
@@ -259,7 +283,7 @@ export default function FormularioRecepcion({ onNuevoCliente }: FormularioRecepc
                         {cliente.nombre} {cliente.apellido}
                       </span>
                       <span className="mt-0.5 text-xs text-slate-500">
-                        DNI {cliente.dni} · ID {cliente.idCliente}
+                        DNI {cliente.dni} · Tel. {cliente.telefono}
                       </span>
                     </button>
                   </li>
@@ -395,6 +419,7 @@ export default function FormularioRecepcion({ onNuevoCliente }: FormularioRecepc
               id="fecha-aprox-salida"
               className={clasesCampo}
               type="date"
+              min={fechaMinima}
               value={fechaAproxSalida}
               onChange={(event) => setFechaAproxSalida(event.currentTarget.value)}
               disabled={enviando}

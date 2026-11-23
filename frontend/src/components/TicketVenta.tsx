@@ -42,13 +42,25 @@ export default function TicketVenta({ ticket, onClose }: TicketVentaProps) {
     };
   }, [onClose]);
 
+  useEffect(() => {
+    const cerrarConEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", cerrarConEscape);
+    return () => window.removeEventListener("keydown", cerrarConEscape);
+  }, [onClose]);
+
   const fecha = new Date(ticket.fecha);
 
   return (
-    <div className="ticket-venta-overlay fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
+    <div
+      className="ticket-venta-overlay fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4"
+      role="presentation"
+      onClick={onClose}
+    >
       <style>{`
         @media print {
-          @page { margin: 8mm; }
+          @page { size: 80mm auto; margin: 2mm; }
           body * { visibility: hidden !important; }
           #ticket-venta-print, #ticket-venta-print * { visibility: visible !important; }
           #ticket-venta-print {
@@ -57,9 +69,11 @@ export default function TicketVenta({ ticket, onClose }: TicketVentaProps) {
             top: 0 !important;
             width: 72mm !important;
             max-width: 72mm !important;
+            box-sizing: border-box !important;
             margin: 0 !important;
-            padding: 0 !important;
+            padding: 0 2mm !important;
             border: 0 !important;
+            border-radius: 0 !important;
             box-shadow: none !important;
           }
           .ticket-venta-overlay { position: static !important; display: block !important; padding: 0 !important; background: white !important; }
@@ -69,8 +83,17 @@ export default function TicketVenta({ ticket, onClose }: TicketVentaProps) {
 
       <article
         id="ticket-venta-print"
-        className="w-full max-w-[340px] rounded-sm bg-white p-6 font-mono text-sm text-black shadow-2xl"
+        className="relative w-full max-w-[340px] rounded-sm bg-white p-6 font-mono text-sm text-black shadow-2xl"
+        onClick={(event) => event.stopPropagation()}
       >
+        <button
+          aria-label="Cerrar comprobante"
+          className="ticket-venta-actions absolute right-2 top-2 rounded-md p-1 font-sans text-lg leading-none text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+          type="button"
+          onClick={onClose}
+        >
+          ×
+        </button>
         <header className="text-center">
           <h2 className="text-lg font-bold uppercase tracking-wide">Nov@ Computación</h2>
           <p className="mt-1 text-xs">Comprobante de venta</p>

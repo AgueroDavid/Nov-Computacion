@@ -5,6 +5,7 @@ import { VentaController } from "../controllers/venta.controller";
 export function crearVentaRouter(controller: VentaController): ExpressRouter {
   const router = Router();
   router.get("/politica", controller.obtenerPolitica.bind(controller));
+  router.put("/politica", controller.actualizarPolitica.bind(controller));
   router.post("/", controller.registrar.bind(controller));
   return router;
 }

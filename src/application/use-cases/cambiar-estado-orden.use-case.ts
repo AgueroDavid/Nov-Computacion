@@ -22,6 +22,11 @@ export class CambiarEstadoOrdenUseCase {
         "La entrega debe registrarse con el caso de uso de entrega y cobro.",
       );
     }
+    if (nuevoEstado === EstadoOrden.FINALIZADO) {
+      throw new Error(
+        "La finalización debe registrarse con el caso de uso de finalización indicando el costo de mano de obra.",
+      );
+    }
 
     const empleado = await this.empleadoRepository.obtenerPorId(idEmpleado);
     if (!empleado) throw new Error(`No existe el empleado ${idEmpleado}.`);

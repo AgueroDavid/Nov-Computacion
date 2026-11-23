@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
 import { listarEmpleados, type EmpleadoDTO } from "../services/empleado.service";
+import { useAuth } from "../context/AuthContext";
 import type { TicketOrdenDTO } from "./TicketImpresion";
 
 export interface EntregaOrdenResultado {
@@ -41,6 +42,7 @@ export default function ModalEntregaOrden({
   onClose,
   onDelivered,
 }: ModalEntregaOrdenProps) {
+  const { operador } = useAuth();
   const idOrden = orden.nroOrden;
   const costoTotal = orden.costoTotal;
   const [vendedores, setVendedores] = useState<EmpleadoDTO[]>([]);
@@ -57,7 +59,14 @@ export default function ModalEntregaOrden({
       try {
         const empleados = await listarEmpleados();
         if (!activo) return;
-        setVendedores(empleados.filter((empleado) => empleado.rol === "VENDEDOR"));
+        const vendedoresActivos = empleados.filter((empleado) => empleado.rol === "VENDEDOR");
+        setVendedores(vendedoresActivos);
+        if (
+          operador?.rol === "VENDEDOR" &&
+          vendedoresActivos.some((vendedor) => vendedor.idEmpleado === operador.idEmpleado)
+        ) {
+          setVendedorSeleccionado(String(operador.idEmpleado));
+        }
       } catch (solicitudError) {
         if (!activo) return;
         setVendedores([]);
@@ -73,7 +82,7 @@ export default function ModalEntregaOrden({
     return () => {
       activo = false;
     };
-  }, []);
+  }, [operador]);
 
   async function handleEntrega(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -176,21 +185,40 @@ export default function ModalEntregaOrden({
               </div>
               <div className="text-right">
                 <p className="text-sm text-slate-500">Cliente</p>
-                <p className="font-medium text-slate-900">#{orden.idCliente}</p>
+                <p className="font-medium text-slate-900">
+                  {orden.nombreCliente ?? `#${orden.idCliente}`}
+                </p>
+                {orden.dniCliente && (
+                  <p className="text-xs text-slate-500">DNI {orden.dniCliente}</p>
+                )}
               </div>
             </div>
-            {orden.diagnostico && (
-              <div>
-                <p className="text-sm text-slate-500">Diagnóstico</p>
-                <p className="text-sm text-slate-800">{orden.diagnostico}</p>
-              </div>
-            )}
+            <div>
+              <p className="text-sm text-slate-500">Diagnóstico</p>
+              <p className="text-sm text-slate-800">
+                {orden.diagnostico ?? "Sin diagnóstico registrado"}
+              </p>
+            </div>
             {orden.presupuesto !== null && orden.presupuesto !== undefined && (
               <div className="flex items-center justify-between gap-4">
                 <p className="text-sm text-slate-500">Presupuesto informado</p>
                 <p className="text-sm font-medium text-slate-800">
                   {formatoMoneda.format(orden.presupuesto)}
                 </p>
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-4 text-xs text-slate-600">
+              <span>Mano de obra</span>
+              <span>{formatoMoneda.format(orden.costoManoObra)}</span>
+            </div>
+            {orden.repuestos.length > 0 && (
+              <div className="flex items-center justify-between gap-4 text-xs text-slate-600">
+                <span>Repuestos ({orden.repuestos.length})</span>
+                <span>
+                  {formatoMoneda.format(
+                    orden.repuestos.reduce((acc, rep) => acc + rep.subtotal, 0),
+                  )}
+                </span>
               </div>
             )}
             <div className="border-t border-slate-200 pt-2">

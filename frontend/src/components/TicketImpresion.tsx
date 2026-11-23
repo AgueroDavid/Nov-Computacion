@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { descargarTicketEntregaPDF } from "../utils/pdfComprobante";
 
 export interface RepuestoTicketDTO {
   codigoProducto: string;
@@ -11,6 +12,10 @@ export interface RepuestoTicketDTO {
 export interface TicketOrdenDTO {
   nroOrden: number;
   idCliente: number;
+  nombreCliente?: string | null;
+  dniCliente?: string | null;
+  telefonoCliente?: string | null;
+  correoCliente?: string | null;
   idTecnico: number;
   nombreTecnico: string;
   equipo: string;
@@ -25,7 +30,9 @@ export interface TicketOrdenDTO {
   presupuesto?: number | null;
   fechaEntrega?: string | null;
   metodoPagoEntrega?: string | null;
+  nroTicketVenta?: number | null;
   idVendedorRegistro?: number | null;
+  nombreVendedorRegistro?: string | null;
   idVendedorEntrega?: number | null;
   nombreVendedorEntrega?: string | null;
   repuestos: RepuestoTicketDTO[];
@@ -86,7 +93,7 @@ export default function TicketImpresion({ orden, onClose }: TicketImpresionProps
     >
       <style>{`
         @media print {
-          @page { margin: 8mm; }
+          @page { size: 80mm auto; margin: 2mm; }
           body * { visibility: hidden !important; }
           #ticket-print-area, #ticket-print-area * { visibility: visible !important; }
           #ticket-print-area {
@@ -95,9 +102,11 @@ export default function TicketImpresion({ orden, onClose }: TicketImpresionProps
             top: 0 !important;
             width: 72mm !important;
             max-width: 72mm !important;
+            box-sizing: border-box !important;
             margin: 0 !important;
-            padding: 0 !important;
+            padding: 0 2mm !important;
             border: 0 !important;
+            border-radius: 0 !important;
             box-shadow: none !important;
           }
           .ticket-overlay { position: static !important; display: block !important; padding: 0 !important; background: white !important; }
@@ -149,7 +158,10 @@ export default function TicketImpresion({ orden, onClose }: TicketImpresionProps
           )}
           <div className="flex justify-between gap-3">
             <dt>Cliente:</dt>
-            <dd>#{orden.idCliente}</dd>
+            <dd className="text-right">
+              {orden.nombreCliente ?? `#${orden.idCliente}`}
+              {orden.dniCliente ? ` (DNI ${orden.dniCliente})` : ""}
+            </dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt>Equipo:</dt>
@@ -246,6 +258,13 @@ export default function TicketImpresion({ orden, onClose }: TicketImpresionProps
             onClick={() => window.print()}
           >
             Imprimir nuevamente
+          </button>
+          <button
+            className="print:hidden rounded-md border border-blue-200 bg-blue-50 px-4 py-2 font-sans text-xs font-semibold text-blue-800 transition hover:bg-blue-100"
+            type="button"
+            onClick={() => descargarTicketEntregaPDF(orden)}
+          >
+            Descargar PDF
           </button>
           <button
             className="rounded-md border border-slate-300 px-4 py-2 font-sans text-xs font-semibold text-slate-700 transition hover:bg-slate-100"

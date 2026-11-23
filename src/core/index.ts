@@ -6,3 +6,4 @@ export * from "./entities/orden-trabajo";
 export * from "./entities/producto";
 export * from "./entities/venta";
 export * from "./shared/dinero";
+export * from "./shared/fecha-argentina";

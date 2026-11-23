@@ -111,4 +111,50 @@ describe("Restricciones de rol en órdenes de trabajo", () => {
       useCase.ejecutar(1, EstadoOrden.ENTREGADO, tecnico.id),
     ).rejects.toThrow("La entrega debe registrarse con el caso de uso");
   });
+
+  test("no se puede finalizar por el endpoint genérico de estados", async () => {
+    const orden = crearOrdenEnReparacion();
+    const useCase = new CambiarEstadoOrdenUseCase(
+      {
+        obtenerPorId: async () => orden,
+        guardar: async () => 1,
+      },
+      empleadoRepository(tecnico),
+    );
+
+    await expect(
+      useCase.ejecutar(1, EstadoOrden.FINALIZADO, tecnico.id),
+    ).rejects.toThrow("La finalización debe registrarse con el caso de uso");
+  });
+
+  test("finalizar rechaza costo de mano de obra cero o negativo", async () => {
+    const orden = crearOrdenEnReparacion();
+    const useCase = new FinalizarOrdenUseCase(
+      {
+        obtenerPorId: async () => orden,
+        guardar: async () => 1,
+      },
+      empleadoRepository(tecnico),
+    );
+
+    await expect(useCase.ejecutar(1, 0, tecnico.id)).rejects.toThrow("mayor a cero");
+    await expect(useCase.ejecutar(1, -500, tecnico.id)).rejects.toThrow("mayor a cero");
+  });
+
+  test("agregar repuesto rechaza cuando el stock es insuficiente", async () => {
+    const orden = crearOrdenEnReparacion();
+    const productoConPocoStock = new Producto("P001", "SSD", Dinero.desdeUnidades(25_000), 1);
+    const useCase = new AgregarRepuestoUseCase(
+      {
+        obtenerPorId: async () => orden,
+        guardar: async () => 1,
+      },
+      { obtenerPorCodigo: async () => productoConPocoStock },
+      empleadoRepository(tecnico),
+    );
+
+    await expect(
+      useCase.ejecutar(1, "P001", 3, tecnico.id),
+    ).rejects.toThrow("Stock insuficiente");
+  });
 });

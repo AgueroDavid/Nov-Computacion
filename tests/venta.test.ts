@@ -54,4 +54,21 @@ describe("Modelo de Dominio: Entidad Venta", () => {
     expect(venta.interes).toEqual(Dinero.desdeUnidades(7_500));
     expect(venta.total).toEqual(Dinero.desdeUnidades(57_500));
   });
+
+  test("soporta múltiples unidades, eliminación de ítems y cancelación antes de confirmar", () => {
+    const vendedor = new Empleado(3, "Sofía", "Gómez", RolEmpleado.VENDEDOR);
+    const mouse = new Producto("P-M1", "Mouse", Dinero.desdeUnidades(10_000), 20);
+    const teclado = new Producto("P-T1", "Teclado", Dinero.desdeUnidades(25_000), 10);
+    const venta = new Venta(3, new Date("2026-11-13T11:00:00Z"), vendedor);
+
+    venta.agregarProducto(mouse, 3);
+    venta.agregarProducto(teclado, 2);
+    expect(venta.subtotal).toEqual(Dinero.desdeUnidades(80_000));
+
+    venta.eliminarProducto("P-T1");
+    expect(venta.subtotal).toEqual(Dinero.desdeUnidades(30_000));
+
+    venta.cancelar();
+    expect(() => venta.agregarProducto(teclado, 1)).toThrow("ya no está abierta");
+  });
 });

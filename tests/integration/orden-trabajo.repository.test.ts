@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { Pool } from "pg";
+import type { Pool } from "pg";
 import { Cliente } from "../../src/core/entities/cliente";
 import { Empleado, RolEmpleado } from "../../src/core/entities/empleado";
 import { EstadoOrden, OrdenTrabajo } from "../../src/core/entities/orden-trabajo";
 import { Producto } from "../../src/core/entities/producto";
 import { Dinero } from "../../src/core/shared/dinero";
 import { MetodoPago } from "../../src/core/entities/venta";
+import { crearPoolPruebas } from "../../src/infrastructure/database/pg-config";
 import { OrdenTrabajoRepository } from "../../src/infrastructure/repositories/orden-trabajo.repository";
 
 describe("Integración: OrdenTrabajoRepository con PostgreSQL", () => {
@@ -22,13 +23,7 @@ describe("Integración: OrdenTrabajoRepository con PostgreSQL", () => {
   let vendedorId: number;
 
   beforeAll(() => {
-    pool = new Pool({
-      host: process.env.PGHOST ?? "localhost",
-      port: Number(process.env.PGPORT ?? 5432),
-      database: process.env.PGDATABASE ?? "nova_computacion",
-      user: process.env.PGUSER ?? "nova_admin",
-      password: process.env.PGPASSWORD ?? "nova_password",
-    });
+    pool = crearPoolPruebas();
     repository = new OrdenTrabajoRepository(pool);
   });
 
@@ -380,5 +375,52 @@ describe("Integración: OrdenTrabajoRepository con PostgreSQL", () => {
     expect(persistida.rows[0]?.estado_actual).toBe(EstadoOrden.EN_REPARACION);
     expect(persistida.rows[0]?.stock).toBe(1);
     expect(Number(repuestos.rows[0]?.cantidad)).toBe(0);
+  });
+
+  test("persiste asociación opcional 0..1 con venta y bloquea modificaciones una vez finalizada", async () => {
+    const ventaResult = await pool.query<{ nro_ticket: number }>(
+      `INSERT INTO venta (subtotal, total, metodo_pago, id_empleado, id_cliente)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING nro_ticket`,
+      [20_000, 20_000, "EFECTIVO", vendedorId, clienteId],
+    );
+    const nroTicket = ventaResult.rows[0]!.nro_ticket;
+
+    try {
+      const orden = new OrdenTrabajo(
+        cliente,
+        tecnico,
+        "PC Escritorio",
+        "Ryzen 5",
+        "No da video",
+        new Date(),
+        null,
+        vendedor,
+      );
+      orden.asociarVenta(nroTicket);
+      const idOrden = await repository.guardar(orden);
+
+      const enReparacion = await repository.obtenerPorId(idOrden);
+      expect(enReparacion?.nroTicketVenta).toBe(nroTicket);
+
+      enReparacion!.cambiarEstado(EstadoOrden.EN_REPARACION);
+      await repository.guardar(enReparacion!);
+
+      const paraFinalizar = await repository.obtenerPorId(idOrden);
+      paraFinalizar!.finalizar(18_000);
+      await repository.guardar(paraFinalizar!, { estadoEsperado: EstadoOrden.EN_REPARACION });
+
+      const finalizada = await repository.obtenerPorId(idOrden);
+      expect(finalizada?.estado).toBe(EstadoOrden.FINALIZADO);
+      expect(finalizada?.costoManoObra).toBe(18_000);
+      await expect(repository.guardar(finalizada!)).rejects.toThrow(
+        "La orden está cerrada y no admite modificaciones.",
+      );
+    } finally {
+      await pool.query("UPDATE orden_trabajo SET nro_ticket_venta = NULL WHERE id_cliente = $1", [
+        clienteId,
+      ]);
+      await pool.query("DELETE FROM venta WHERE nro_ticket = $1", [nroTicket]);
+    }
   });
 });

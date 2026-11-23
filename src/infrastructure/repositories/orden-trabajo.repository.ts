@@ -20,6 +20,7 @@ interface OrdenTrabajoRow {
   importe_total: string | number | null;
   estado_actual: string;
   fecha_entrega: Date | null;
+  nro_ticket_venta: number | null;
   metodo_pago_entrega: string | null;
   id_cliente: number;
   dni: string;
@@ -28,6 +29,7 @@ interface OrdenTrabajoRow {
   direccion: string;
   telefono: string;
   codigo_postal: string;
+  correo_cliente: string | null;
   id_tecnico: number;
   nombre_tecnico: string;
   apellido_tecnico: string;
@@ -71,6 +73,7 @@ const SELECT_ORDENES_CON_DETALLES = `SELECT
   ot.importe_total,
   ot.estado_actual,
   ot.fecha_entrega,
+  ot.nro_ticket_venta,
   co.metodo_pago AS metodo_pago_entrega,
   c.id_cliente,
   c.dni,
@@ -79,6 +82,7 @@ const SELECT_ORDENES_CON_DETALLES = `SELECT
   c.direccion,
   c.telefono,
   c.codigo_postal,
+  c.correo AS correo_cliente,
   e.id_empleado AS id_tecnico,
   e.nombre AS nombre_tecnico,
   e.apellido AS apellido_tecnico,
@@ -147,9 +151,10 @@ export class OrdenTrabajoRepository {
              estado_actual,
              id_cliente,
              id_tecnico,
-             id_vendedor_registro
+             id_vendedor_registro,
+             nro_ticket_venta
            )
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
            RETURNING nro_orden`,
           [
             orden.fechaCreacion,
@@ -165,6 +170,7 @@ export class OrdenTrabajoRepository {
             idCliente,
             orden.tecnicoAsignado.id,
             orden.vendedorRegistro?.id ?? null,
+            orden.nroTicketVenta,
           ],
         );
 
@@ -224,8 +230,9 @@ export class OrdenTrabajoRepository {
                estado_actual = $10,
                id_cliente = $11,
                id_tecnico = $12,
-               id_vendedor_registro = COALESCE($13, id_vendedor_registro)
-           WHERE nro_orden = $14`,
+               id_vendedor_registro = COALESCE($13, id_vendedor_registro),
+               nro_ticket_venta = COALESCE($14, nro_ticket_venta)
+           WHERE nro_orden = $15`,
           [
             orden.fechaCreacion,
             orden.fechaAproxSalida,
@@ -240,6 +247,7 @@ export class OrdenTrabajoRepository {
             idCliente,
             orden.tecnicoAsignado.id,
             orden.vendedorRegistro?.id ?? null,
+            orden.nroTicketVenta,
             idOrden,
           ],
         );
@@ -340,7 +348,7 @@ export class OrdenTrabajoRepository {
       }
 
       const vendedorPersistido = await client.query<{ rol: string }>(
-        `SELECT rol FROM empleado WHERE id_empleado = $1`,
+        `SELECT rol FROM empleado WHERE id_empleado = $1 AND activo = TRUE`,
         [vendedor.id],
       );
       if (vendedorPersistido.rows[0]?.rol !== RolEmpleado.VENDEDOR) {
@@ -482,6 +490,7 @@ export class OrdenTrabajoRepository {
       direccion: row.direccion,
       telefono: row.telefono,
       codigoPostal: row.codigo_postal,
+      correo: row.correo_cliente,
     });
     const tecnico = new Empleado(
       row.id_tecnico,
@@ -526,6 +535,7 @@ export class OrdenTrabajoRepository {
       vendedorEntrega,
       metodoPagoEntrega,
       fechaEntrega: row.fecha_entrega === null ? null : new Date(row.fecha_entrega),
+      nroTicketVenta: row.nro_ticket_venta,
     });
 
     for (const repuestoRow of rows) {
@@ -599,7 +609,9 @@ export class OrdenTrabajoRepository {
       const cantidadNueva = cantidadActual - cantidadPersistida;
       if (cantidadNueva === 0) continue;
 
-      const repuesto = orden.repuestos.find((item) => item.producto.codigo === codigo);
+      const repuesto = [...orden.repuestos]
+        .reverse()
+        .find((item) => item.producto.codigo === codigo);
       if (!repuesto) continue;
 
       await client.query(
@@ -622,6 +634,7 @@ export class OrdenTrabajoRepository {
         `UPDATE producto
          SET stock = stock - $1
          WHERE codigo_producto = $2
+           AND activo = TRUE
            AND stock >= $1
          RETURNING stock`,
         [cantidadNueva, codigo],

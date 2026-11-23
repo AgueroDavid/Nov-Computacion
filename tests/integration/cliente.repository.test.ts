@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { Pool } from "pg";
+import type { Pool } from "pg";
 import { Cliente } from "../../src/core/entities/cliente";
+import { crearPoolPruebas } from "../../src/infrastructure/database/pg-config";
 import { ClienteRepository } from "../../src/infrastructure/repositories/cliente.repository";
 
 describe("Integración: ClienteRepository con PostgreSQL", () => {
@@ -9,13 +10,7 @@ describe("Integración: ClienteRepository con PostgreSQL", () => {
   let dniPrueba: string;
 
   beforeAll(() => {
-    pool = new Pool({
-      host: process.env.PGHOST ?? "localhost",
-      port: Number(process.env.PGPORT ?? 5432),
-      database: process.env.PGDATABASE ?? "nova_computacion",
-      user: process.env.PGUSER ?? "nova_admin",
-      password: process.env.PGPASSWORD ?? "nova_password",
-    });
+    pool = crearPoolPruebas();
     repository = new ClienteRepository(pool);
   });
 
@@ -69,5 +64,33 @@ describe("Integración: ClienteRepository con PostgreSQL", () => {
 
     expect(porNombre.some((resultado) => resultado.id === guardado.id)).toBe(true);
     expect(porApellido.some((resultado) => resultado.id === guardado.id)).toBe(true);
+  });
+
+  test("persiste correo opcional y rechaza clientes con DNI duplicado", async () => {
+    const cliente = new Cliente(null, {
+      nombre: "Lucía",
+      apellido: "Sosa",
+      dni: dniPrueba,
+      direccion: "Belgrano 789",
+      telefono: "3515557777",
+      codigoPostal: "5000",
+      correo: "lucia.sosa@ejemplo.com",
+    });
+    const guardado = await repository.guardar(cliente);
+    const recuperado = await repository.obtenerPorId(guardado.id!);
+
+    expect(recuperado?.correo).toBe("lucia.sosa@ejemplo.com");
+
+    const duplicado = new Cliente(null, {
+      nombre: "Otra",
+      apellido: "Persona",
+      dni: dniPrueba,
+      direccion: "Otra 123",
+      telefono: "3515559999",
+      codigoPostal: "5001",
+    });
+    await expect(repository.guardar(duplicado)).rejects.toThrow(
+      "Ya existe un cliente registrado con ese DNI.",
+    );
   });
 });

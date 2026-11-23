@@ -62,4 +62,48 @@ describe("RegistrarVentaUseCase", () => {
       detalles: [{ codigoProducto: "NO-EXISTE", cantidad: 1 }],
     })).rejects.toThrow("No existe el producto NO-EXISTE.");
   });
+
+  test("permite modificar porcentajes de descuento e interés sin cambiar el código", async () => {
+    const producto = new Producto("P001", "SSD 1TB", Dinero.desdeUnidades(100_000), 5);
+    const useCase = new RegistrarVentaUseCase(
+      { guardarVenta: async () => 42 },
+      { obtenerPorCodigo: async () => producto },
+      {
+        obtenerPorId: async () => new Empleado(1, "Vendedor", "Prueba", RolEmpleado.VENDEDOR),
+        listarTodos: async () => [],
+      },
+    );
+
+    useCase.actualizarPoliticaComercial({
+      descuentoEfectivoPorcentaje: 15,
+      descuentoEmpleadoPorcentaje: 25,
+      interesTarjetaPorcentaje: 12,
+    });
+
+    const ventaEmpleado = await useCase.ejecutar({
+      idEmpleado: 1,
+      metodoPago: MetodoPago.EFECTIVO,
+      compradorEsEmpleado: true,
+      detalles: [{ codigoProducto: "P001", cantidad: 1 }],
+    });
+    expect(ventaEmpleado.descuento).toBe(25_000);
+    expect(ventaEmpleado.total).toBe(75_000);
+
+    const ventaTarjeta = await useCase.ejecutar({
+      idEmpleado: 1,
+      metodoPago: MetodoPago.TARJETA_CREDITO,
+      comprobanteTarjetaFirmado: true,
+      detalles: [{ codigoProducto: "P001", cantidad: 1 }],
+    });
+    expect(ventaTarjeta.interes).toBe(12_000);
+    expect(ventaTarjeta.total).toBe(112_000);
+
+    expect(() =>
+      useCase.actualizarPoliticaComercial({
+        descuentoEfectivoPorcentaje: 110,
+        descuentoEmpleadoPorcentaje: 20,
+        interesTarjetaPorcentaje: 0,
+      }),
+    ).toThrow("entre 0 y 100");
+  });
 });

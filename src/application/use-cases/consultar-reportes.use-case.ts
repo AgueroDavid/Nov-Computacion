@@ -1,6 +1,20 @@
+import {
+  resolverFechaArgentina,
+  resolverMesArgentina,
+} from "../../core/shared/fecha-argentina";
+
 export interface VentasDiaReporte {
   fecha: string;
   cantidadVentas: number;
+  total: number;
+  efectivo: number;
+  tarjetaCredito: number;
+  transferencia: number;
+}
+
+export interface VentasMesReporte {
+  mes: string;
+  cantidadOperaciones: number;
   total: number;
   efectivo: number;
   tarjetaCredito: number;
@@ -28,16 +42,26 @@ export interface TrabajoTecnicoReporte {
 }
 
 export interface ReportesRepositoryPort {
-  ventasDelDia(): Promise<VentasDiaReporte>;
+  ventasDelDia(fecha?: string): Promise<VentasDiaReporte>;
+  ventasDelMes(mes?: string): Promise<VentasMesReporte>;
   productosMasVendidos(limite?: number): Promise<ProductoMasVendidoReporte[]>;
   trabajosTecnicos(): Promise<TrabajoTecnicoReporte[]>;
 }
 
 export class ConsultarReportesUseCase {
-  constructor(private readonly reportesRepository: ReportesRepositoryPort) {}
+  constructor(
+    private readonly reportesRepository: ReportesRepositoryPort,
+    private readonly reloj: () => Date = () => new Date(),
+  ) {}
 
-  ventasDelDia(): Promise<VentasDiaReporte> {
-    return this.reportesRepository.ventasDelDia();
+  ventasDelDia(fecha?: string): Promise<VentasDiaReporte> {
+    const fechaObjetivo = resolverFechaArgentina(fecha, this.reloj());
+    return this.reportesRepository.ventasDelDia(fechaObjetivo);
+  }
+
+  ventasDelMes(mes?: string): Promise<VentasMesReporte> {
+    const mesObjetivo = resolverMesArgentina(mes, this.reloj());
+    return this.reportesRepository.ventasDelMes(mesObjetivo);
   }
 
   productosMasVendidos(): Promise<ProductoMasVendidoReporte[]> {

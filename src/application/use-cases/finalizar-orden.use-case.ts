@@ -3,7 +3,10 @@ import { EstadoOrden, OrdenTrabajo } from "../../core/entities/orden-trabajo";
 
 export interface OrdenRepositoryParaFinalizar {
   obtenerPorId(id: number): Promise<OrdenTrabajo | null>;
-  guardar(orden: OrdenTrabajo): Promise<number>;
+  guardar(
+    orden: OrdenTrabajo,
+    opciones?: { estadoEsperado?: EstadoOrden },
+  ): Promise<number>;
 }
 
 export class FinalizarOrdenUseCase {
@@ -17,6 +20,10 @@ export class FinalizarOrdenUseCase {
     costoManoObra: number,
     idEmpleado: number,
   ): Promise<OrdenTrabajo> {
+    if (typeof costoManoObra !== "number" || !Number.isFinite(costoManoObra) || costoManoObra <= 0) {
+      throw new RangeError("El costo de mano de obra debe ser un número mayor a cero.");
+    }
+
     const empleado = await this.empleadoRepository.obtenerPorId(idEmpleado);
     if (!empleado) throw new Error(`No existe el empleado ${idEmpleado}.`);
     if (!empleado.esTecnico()) {
@@ -26,9 +33,10 @@ export class FinalizarOrdenUseCase {
     const orden = await this.ordenTrabajoRepository.obtenerPorId(idOrden);
     if (!orden) throw new Error(`No existe la orden de trabajo ${idOrden}.`);
 
-    orden.asignarCostoManoObra(costoManoObra);
-    orden.cambiarEstado(EstadoOrden.FINALIZADO);
-    await this.ordenTrabajoRepository.guardar(orden);
+    orden.finalizar(costoManoObra);
+    await this.ordenTrabajoRepository.guardar(orden, {
+      estadoEsperado: EstadoOrden.EN_REPARACION,
+    });
     return orden;
   }
 }

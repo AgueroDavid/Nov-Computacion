@@ -1,5 +1,6 @@
-import { Pool } from "pg";
+import type { Pool } from "pg";
 import { RolEmpleado } from "../../src/core/entities/empleado";
+import { crearPoolPruebas } from "../../src/infrastructure/database/pg-config";
 import { EmpleadoRepository } from "../../src/infrastructure/repositories/empleado.repository";
 
 describe("Integración: EmpleadoRepository con PostgreSQL Docker", () => {
@@ -8,13 +9,7 @@ describe("Integración: EmpleadoRepository con PostgreSQL Docker", () => {
   const idsCreados: number[] = [];
 
   beforeAll(() => {
-    pool = new Pool({
-      host: process.env.PGHOST ?? "localhost",
-      port: Number(process.env.PGPORT ?? 5432),
-      database: process.env.PGDATABASE ?? "nova_computacion",
-      user: process.env.PGUSER ?? "nova_admin",
-      password: process.env.PGPASSWORD ?? "nova_password",
-    });
+    pool = crearPoolPruebas();
     repo = new EmpleadoRepository(pool);
   });
 

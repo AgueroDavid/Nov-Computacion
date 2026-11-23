@@ -36,6 +36,7 @@ export class OrdenTrabajo {
   private fechaAproxSalidaActual: Date | null = null;
   private diagnosticoActual: string | null = null;
   private presupuestoActual: number | null = null;
+  private nroTicketVentaActual: number | null = null;
   readonly fechaCreacion: Date;
   private numeroOrdenActual: number | null;
 
@@ -116,7 +117,21 @@ export class OrdenTrabajo {
     return this.presupuestoActual;
   }
 
+  get nroTicketVenta(): number | null {
+    return this.nroTicketVentaActual;
+  }
+
+  private exigirEditable(): void {
+    if (
+      this.estadoActual === EstadoOrden.FINALIZADO ||
+      this.estadoActual === EstadoOrden.ENTREGADO
+    ) {
+      throw new Error("La orden está cerrada y no admite modificaciones.");
+    }
+  }
+
   asignarFechaAproxSalida(fecha: Date | null): void {
+    this.exigirEditable();
     if (fecha !== null && Number.isNaN(fecha.getTime())) {
       throw new RangeError("La fecha aproximada de salida no es válida.");
     }
@@ -142,11 +157,22 @@ export class OrdenTrabajo {
   }
 
   asignarTecnico(tecnico: Empleado): void {
+    this.exigirEditable();
     if (!tecnico) throw new Error("La orden requiere un técnico asignado.");
     if (tecnico.rol !== RolEmpleado.TECNICO) {
       throw new Error("El empleado asignado a la orden debe tener el rol de técnico.");
     }
     this.tecnicoActual = tecnico;
+  }
+
+  asociarVenta(nroTicket: number): void {
+    if (!Number.isInteger(nroTicket) || nroTicket <= 0) {
+      throw new RangeError("El número de ticket de venta debe ser un entero positivo.");
+    }
+    if (this.nroTicketVentaActual !== null && this.nroTicketVentaActual !== nroTicket) {
+      throw new Error("La orden ya tiene una venta asociada.");
+    }
+    this.nroTicketVentaActual = nroTicket;
   }
 
   get nroOrden(): number | null {
@@ -173,6 +199,7 @@ export class OrdenTrabajo {
   }
 
   set costoManoObra(costo: number) {
+    this.exigirEditable();
     if (!Number.isFinite(costo) || costo < 0) {
       throw new RangeError("El costo de mano de obra debe ser un número no negativo.");
     }
@@ -181,6 +208,18 @@ export class OrdenTrabajo {
 
   asignarCostoManoObra(costo: number): void {
     this.costoManoObra = costo;
+  }
+
+  /** Sella el costo de mano de obra (> 0) y cierra la reparación pasando a FINALIZADO. */
+  finalizar(costoManoObra: number): void {
+    if (this.estadoActual !== EstadoOrden.EN_REPARACION) {
+      throw new Error("Solo se puede finalizar una orden en estado EN_REPARACION.");
+    }
+    if (!Number.isFinite(costoManoObra) || costoManoObra <= 0) {
+      throw new RangeError("El costo de mano de obra debe ser un número mayor a cero.");
+    }
+    this.costoManoObraActual = costoManoObra;
+    this.cambiarEstado(EstadoOrden.FINALIZADO);
   }
 
   get repuestos(): readonly RepuestoUtilizado[] {
@@ -240,6 +279,7 @@ export class OrdenTrabajo {
     vendedorEntrega: Empleado | null;
     metodoPagoEntrega: MetodoPago | null;
     fechaEntrega: Date | null;
+    nroTicketVenta?: number | null;
   }): void {
     if (datos.diagnostico !== null && !datos.diagnostico.trim()) {
       throw new Error("El diagnóstico persistido no puede estar vacío.");
@@ -258,12 +298,20 @@ export class OrdenTrabajo {
     if (datos.fechaEntrega !== null && Number.isNaN(datos.fechaEntrega.getTime())) {
       throw new RangeError("La fecha de entrega persistida no es válida.");
     }
+    if (
+      datos.nroTicketVenta !== undefined &&
+      datos.nroTicketVenta !== null &&
+      (!Number.isInteger(datos.nroTicketVenta) || datos.nroTicketVenta <= 0)
+    ) {
+      throw new RangeError("El número de ticket de venta persistido no es válido.");
+    }
 
     this.diagnosticoActual = datos.diagnostico?.trim() ?? null;
     this.presupuestoActual = datos.presupuesto;
     this.vendedorEntregaActual = datos.vendedorEntrega;
     this.metodoPagoEntregaActual = datos.metodoPagoEntrega;
     this.fechaEntregaActual = datos.fechaEntrega === null ? null : new Date(datos.fechaEntrega);
+    this.nroTicketVentaActual = datos.nroTicketVenta ?? null;
   }
 
   agregarRepuesto(producto: Producto, cantidad: number): void {

@@ -3,13 +3,28 @@ import type {
   ProductoMasVendidoReporte,
   TrabajoTecnicoReporte,
   VentasDiaReporte,
+  VentasMesReporte,
 } from "../../application/use-cases/consultar-reportes.use-case";
+import {
+  resolverFechaArgentina,
+  resolverMesArgentina,
+  ZONA_HORARIA_ARGENTINA,
+} from "../../core/shared/fecha-argentina";
 
 type NumeroPostgres = number | string;
 
 interface VentasDiaRow {
   fecha: string;
   cantidad_ventas: NumeroPostgres;
+  total: NumeroPostgres;
+  efectivo: NumeroPostgres;
+  tarjeta_credito: NumeroPostgres;
+  transferencia: NumeroPostgres;
+}
+
+interface VentasMesRow {
+  mes: string;
+  cantidad_operaciones: NumeroPostgres;
   total: NumeroPostgres;
   efectivo: NumeroPostgres;
   tarjeta_credito: NumeroPostgres;
@@ -37,23 +52,25 @@ interface TrabajoTecnicoRow {
 }
 
 export class ReportesRepository {
-  constructor(private readonly pool: Pool) {}
+  constructor(
+    private readonly pool: Pool,
+    private readonly reloj: () => Date = () => new Date(),
+  ) {}
 
-  async ventasDelDia(): Promise<VentasDiaReporte> {
+  async ventasDelDia(fecha?: string): Promise<VentasDiaReporte> {
+    const fechaConsulta = resolverFechaArgentina(fecha, this.reloj());
     const result = await this.pool.query<VentasDiaRow>(
       `WITH ventas AS (
          SELECT total, metodo_pago
          FROM venta
-         WHERE fecha_hora >= CURRENT_DATE::TIMESTAMPTZ
-           AND fecha_hora < (CURRENT_DATE + INTERVAL '1 day')::TIMESTAMPTZ
+         WHERE (fecha_hora AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE = $1::DATE
        ),
        cobros_tecnicos AS (
          SELECT COALESCE(o.importe_total, c.monto) AS total, c.metodo_pago
          FROM orden_trabajo o
          INNER JOIN cobro_orden c ON c.nro_orden = o.nro_orden
          WHERE o.estado_actual = 'ENTREGADO'
-           AND o.fecha_entrega >= CURRENT_DATE::TIMESTAMPTZ
-           AND o.fecha_entrega < (CURRENT_DATE + INTERVAL '1 day')::TIMESTAMPTZ
+           AND (c.fecha AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE = $1::DATE
        ),
        ingresos AS (
          SELECT total, metodo_pago FROM ventas
@@ -61,13 +78,14 @@ export class ReportesRepository {
          SELECT total, metodo_pago FROM cobros_tecnicos
        )
        SELECT
-         CURRENT_DATE::TEXT AS fecha,
+         to_char($1::DATE, 'YYYY-MM-DD') AS fecha,
          (SELECT COUNT(*) FROM ventas)::INTEGER AS cantidad_ventas,
          COALESCE(SUM(total), 0)::NUMERIC AS total,
          COALESCE(SUM(total) FILTER (WHERE metodo_pago = 'EFECTIVO'), 0)::NUMERIC AS efectivo,
          COALESCE(SUM(total) FILTER (WHERE metodo_pago = 'TARJETA_CREDITO'), 0)::NUMERIC AS tarjeta_credito,
          COALESCE(SUM(total) FILTER (WHERE metodo_pago = 'TRANSFERENCIA'), 0)::NUMERIC AS transferencia
        FROM ingresos`,
+      [fechaConsulta],
     );
     const row = result.rows[0];
     if (!row) throw new Error("No se pudo calcular el reporte diario de ventas.");
@@ -75,6 +93,58 @@ export class ReportesRepository {
     return {
       fecha: row.fecha,
       cantidadVentas: Number(row.cantidad_ventas),
+      total: Number(row.total),
+      efectivo: Number(row.efectivo),
+      tarjetaCredito: Number(row.tarjeta_credito),
+      transferencia: Number(row.transferencia),
+    };
+  }
+
+  async ventasDelMes(mes?: string): Promise<VentasMesReporte> {
+    const mesConsulta = resolverMesArgentina(mes, this.reloj());
+    const result = await this.pool.query<VentasMesRow>(
+      `WITH rango AS (
+         SELECT
+           to_date($1 || '-01', 'YYYY-MM-DD') AS inicio_mes,
+           (to_date($1 || '-01', 'YYYY-MM-DD') + INTERVAL '1 month')::DATE AS fin_mes
+       ),
+       ventas AS (
+         SELECT v.total, v.metodo_pago
+         FROM venta v
+         CROSS JOIN rango r
+         WHERE (v.fecha_hora AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE >= r.inicio_mes
+           AND (v.fecha_hora AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE < r.fin_mes
+       ),
+       cobros_tecnicos AS (
+         SELECT COALESCE(c.monto, o.importe_total) AS total, c.metodo_pago
+         FROM cobro_orden c
+         INNER JOIN orden_trabajo o ON o.nro_orden = c.nro_orden
+         CROSS JOIN rango r
+         WHERE o.estado_actual = 'ENTREGADO'
+           AND (c.fecha AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE >= r.inicio_mes
+           AND (c.fecha AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE < r.fin_mes
+       ),
+       ingresos AS (
+         SELECT total, metodo_pago FROM ventas
+         UNION ALL
+         SELECT total, metodo_pago FROM cobros_tecnicos
+       )
+       SELECT
+         $1::TEXT AS mes,
+         COUNT(*)::INTEGER AS cantidad_operaciones,
+         COALESCE(SUM(total), 0)::NUMERIC AS total,
+         COALESCE(SUM(total) FILTER (WHERE metodo_pago = 'EFECTIVO'), 0)::NUMERIC AS efectivo,
+         COALESCE(SUM(total) FILTER (WHERE metodo_pago IN ('TARJETA_CREDITO', 'CREDITO')), 0)::NUMERIC AS tarjeta_credito,
+         COALESCE(SUM(total) FILTER (WHERE metodo_pago = 'TRANSFERENCIA'), 0)::NUMERIC AS transferencia
+       FROM ingresos`,
+      [mesConsulta],
+    );
+    const row = result.rows[0];
+    if (!row) throw new Error("No se pudo calcular el reporte mensual de ventas.");
+
+    return {
+      mes: row.mes,
+      cantidadOperaciones: Number(row.cantidad_operaciones),
       total: Number(row.total),
       efectivo: Number(row.efectivo),
       tarjetaCredito: Number(row.tarjeta_credito),

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { Pool } from "pg";
+import type { Pool } from "pg";
+import { crearPoolPruebas } from "../../src/infrastructure/database/pg-config";
 import { ReportesRepository } from "../../src/infrastructure/repositories/reportes.repository";
 
 describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
@@ -10,13 +11,7 @@ describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
   let vendedorId: number;
 
   beforeAll(() => {
-    pool = new Pool({
-      host: process.env.PGHOST ?? "localhost",
-      port: Number(process.env.PGPORT ?? 5432),
-      database: process.env.PGDATABASE ?? "nova_computacion",
-      user: process.env.PGUSER ?? "nova_admin",
-      password: process.env.PGPASSWORD ?? "nova_password",
-    });
+    pool = crearPoolPruebas();
     repo = new ReportesRepository(pool);
   });
 
@@ -156,5 +151,64 @@ describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
     expect(despues.efectivo - antes.efectivo).toBe(1_000);
     expect(despues.tarjetaCredito - antes.tarjetaCredito).toBe(0);
     expect(despues.transferencia - antes.transferencia).toBe(500);
+  });
+
+  test("filtra por fecha explícita y clasifica registros nocturnos (23:30 hs UTC-3) en el día local argentino", async () => {
+    const fechaObjetivo = "2024-07-15";
+    const fechaSiguiente = "2024-07-16";
+    const antesObjetivo = await repo.ventasDelDia(fechaObjetivo);
+    const antesSiguiente = await repo.ventasDelDia(fechaSiguiente);
+
+    // 23:30 hs en Argentina equivale a 02:30 UTC del 2024-07-16.
+    const nocheArgentina = new Date("2024-07-15T23:30:00-03:00");
+    const madrugadaSiguienteArgentina = new Date("2024-07-16T00:15:00-03:00");
+
+    await insertarVenta(1_200, "EFECTIVO", nocheArgentina);
+    await insertarCobroTecnico(800, "TRANSFERENCIA", nocheArgentina, "ENTREGADO");
+    await insertarVenta(450, "TARJETA_CREDITO", madrugadaSiguienteArgentina);
+
+    const reporteObjetivo = await repo.ventasDelDia(fechaObjetivo);
+    const reporteSiguiente = await repo.ventasDelDia(fechaSiguiente);
+
+    expect(reporteObjetivo.fecha).toBe(fechaObjetivo);
+    expect(reporteObjetivo.cantidadVentas - antesObjetivo.cantidadVentas).toBe(1);
+    expect(reporteObjetivo.total - antesObjetivo.total).toBe(2_000);
+    expect(reporteObjetivo.efectivo - antesObjetivo.efectivo).toBe(1_200);
+    expect(reporteObjetivo.transferencia - antesObjetivo.transferencia).toBe(800);
+
+    expect(reporteSiguiente.fecha).toBe(fechaSiguiente);
+    expect(reporteSiguiente.cantidadVentas - antesSiguiente.cantidadVentas).toBe(1);
+    expect(reporteSiguiente.total - antesSiguiente.total).toBe(450);
+    expect(reporteSiguiente.tarjetaCredito - antesSiguiente.tarjetaCredito).toBe(450);
+  });
+
+  test("unifica ventas y cobros técnicos por mes completo respetando el cruce de mes nocturno en UTC-3", async () => {
+    const mesAnterior = "2024-06";
+    const mesSiguiente = "2024-07";
+    const antesJunio = await repo.ventasDelMes(mesAnterior);
+    const antesJulio = await repo.ventasDelMes(mesSiguiente);
+
+    // 30/06 a las 23:30 hs Argentina equivale a 01/07 02:30 UTC: debe computarse en 2024-06.
+    const cierreJunioArgentina = new Date("2024-06-30T23:30:00-03:00");
+    const inicioJulioArgentina = new Date("2024-07-01T00:10:00-03:00");
+
+    await insertarVenta(10_000, "EFECTIVO", cierreJunioArgentina);
+    await insertarCobroTecnico(6_000, "TRANSFERENCIA", cierreJunioArgentina, "ENTREGADO");
+    await insertarVenta(4_000, "TARJETA_CREDITO", inicioJulioArgentina);
+    await insertarCobroTecnico(3_500, "EFECTIVO", inicioJulioArgentina, "FINALIZADO");
+
+    const reporteJunio = await repo.ventasDelMes(mesAnterior);
+    const reporteJulio = await repo.ventasDelMes(mesSiguiente);
+
+    expect(reporteJunio.mes).toBe(mesAnterior);
+    expect(reporteJunio.cantidadOperaciones - antesJunio.cantidadOperaciones).toBe(2);
+    expect(reporteJunio.total - antesJunio.total).toBe(16_000);
+    expect(reporteJunio.efectivo - antesJunio.efectivo).toBe(10_000);
+    expect(reporteJunio.transferencia - antesJunio.transferencia).toBe(6_000);
+
+    expect(reporteJulio.mes).toBe(mesSiguiente);
+    expect(reporteJulio.cantidadOperaciones - antesJulio.cantidadOperaciones).toBe(1);
+    expect(reporteJulio.total - antesJulio.total).toBe(4_000);
+    expect(reporteJulio.tarjetaCredito - antesJulio.tarjetaCredito).toBe(4_000);
   });
 });

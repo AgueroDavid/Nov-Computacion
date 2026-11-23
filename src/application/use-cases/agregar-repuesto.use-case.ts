@@ -27,6 +27,10 @@ export class AgregarRepuestoUseCase {
     cantidad: number,
     idEmpleado: number,
   ): Promise<OrdenTrabajo> {
+    if (!Number.isInteger(cantidad) || cantidad <= 0) {
+      throw new RangeError("La cantidad del repuesto debe ser un entero positivo.");
+    }
+
     const empleado = await this.empleadoRepository.obtenerPorId(idEmpleado);
     if (!empleado) throw new Error(`No existe el empleado ${idEmpleado}.`);
     if (!empleado.esTecnico()) {
@@ -40,7 +44,12 @@ export class AgregarRepuestoUseCase {
     }
 
     const producto = await this.productoRepository.obtenerPorCodigo(codigoProducto);
-    if (!producto) throw new Error(`No existe el producto ${codigoProducto}.`);
+    if (!producto) throw new Error(`Producto no encontrado: ${codigoProducto}.`);
+    if (producto.stock < cantidad) {
+      throw new Error(
+        `Stock insuficiente para ${producto.nombre}. Disponible: ${producto.stock}.`,
+      );
+    }
 
     orden.agregarRepuesto(producto, cantidad);
     await this.ordenTrabajoRepository.guardar(orden, {

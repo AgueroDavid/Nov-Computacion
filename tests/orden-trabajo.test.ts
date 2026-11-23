@@ -156,4 +156,49 @@ describe("OrdenTrabajo - Modelo de Dominio", () => {
       "Solo se puede entregar una orden en estado FINALIZADO.",
     );
   });
+
+  test("finalizar exige orden EN_REPARACION y costo de mano de obra mayor a cero", () => {
+    const orden = crearOrdenTrabajo();
+
+    expect(() => orden.finalizar(15_000)).toThrow(
+      "Solo se puede finalizar una orden en estado EN_REPARACION.",
+    );
+
+    orden.cambiarEstado(EstadoOrden.EN_REPARACION);
+    expect(() => orden.finalizar(0)).toThrow("mayor a cero");
+    expect(() => orden.finalizar(-100)).toThrow("mayor a cero");
+    expect(() => orden.finalizar(Number.NaN)).toThrow("mayor a cero");
+
+    orden.finalizar(15_000);
+    expect(orden.estado).toBe(EstadoOrden.FINALIZADO);
+    expect(orden.costoManoObra).toBe(15_000);
+  });
+
+  test("bloquea ediciones cuando la orden está FINALIZADO o ENTREGADO", () => {
+    const otroTecnico = new Empleado(4, "Laura", "Técnica", RolEmpleado.TECNICO);
+    const vendedor = new Empleado(3, "Lucía", "Vendedora", RolEmpleado.VENDEDOR);
+    const orden = crearOrdenTrabajo();
+    orden.cambiarEstado(EstadoOrden.EN_REPARACION);
+    orden.finalizar(12_000);
+
+    expect(() => orden.asignarTecnico(otroTecnico)).toThrow("cerrada y no admite modificaciones");
+    expect(() => orden.asignarCostoManoObra(20_000)).toThrow("cerrada y no admite modificaciones");
+    expect(() => orden.asignarFechaAproxSalida(new Date(Date.now() + 86_400_000))).toThrow(
+      "cerrada y no admite modificaciones",
+    );
+
+    orden.entregar(vendedor, MetodoPago.EFECTIVO);
+    expect(() => orden.asignarTecnico(otroTecnico)).toThrow("cerrada y no admite modificaciones");
+    expect(() => orden.asignarCostoManoObra(20_000)).toThrow("cerrada y no admite modificaciones");
+  });
+
+  test("permite asociar opcionalmente una venta (0..1) sin sobrescribirla", () => {
+    const orden = crearOrdenTrabajo();
+
+    expect(orden.nroTicketVenta).toBeNull();
+    expect(() => orden.asociarVenta(0)).toThrow("entero positivo");
+    orden.asociarVenta(105);
+    expect(orden.nroTicketVenta).toBe(105);
+    expect(() => orden.asociarVenta(106)).toThrow("ya tiene una venta asociada");
+  });
 });

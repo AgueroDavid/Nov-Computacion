@@ -48,15 +48,56 @@ export interface ProductoRepositoryPort {
 }
 
 export class RegistrarVentaUseCase {
+  private politicaActual: PoliticaComercial;
+
   constructor(
     private readonly ventaRepository: VentaRepositoryPort,
     private readonly productoRepository: ProductoRepositoryPort,
     private readonly empleadoRepository: EmpleadoRepositoryPort,
-    private readonly politicaComercial: PoliticaComercial = POLITICA_COMERCIAL_POR_DEFECTO,
-  ) {}
+    politicaComercial: PoliticaComercial = POLITICA_COMERCIAL_POR_DEFECTO,
+  ) {
+    this.politicaActual = this.validarPolitica(politicaComercial);
+  }
 
   obtenerPoliticaComercial(): PoliticaComercial {
-    return { ...this.politicaComercial };
+    return { ...this.politicaActual };
+  }
+
+  actualizarPoliticaComercial(politica: PoliticaComercial): PoliticaComercial {
+    this.politicaActual = this.validarPolitica(politica);
+    return { ...this.politicaActual };
+  }
+
+  private validarPolitica(politica: PoliticaComercial): PoliticaComercial {
+    const {
+      descuentoEfectivoPorcentaje,
+      descuentoEmpleadoPorcentaje,
+      interesTarjetaPorcentaje,
+    } = politica;
+
+    if (
+      !Number.isFinite(descuentoEfectivoPorcentaje) ||
+      descuentoEfectivoPorcentaje < 0 ||
+      descuentoEfectivoPorcentaje > 100
+    ) {
+      throw new RangeError("El descuento por efectivo debe estar entre 0 y 100.");
+    }
+    if (
+      !Number.isFinite(descuentoEmpleadoPorcentaje) ||
+      descuentoEmpleadoPorcentaje < 0 ||
+      descuentoEmpleadoPorcentaje > 100
+    ) {
+      throw new RangeError("El descuento para empleados debe estar entre 0 y 100.");
+    }
+    if (!Number.isFinite(interesTarjetaPorcentaje) || interesTarjetaPorcentaje < 0) {
+      throw new RangeError("El interés de tarjeta debe ser un número no negativo.");
+    }
+
+    return {
+      descuentoEfectivoPorcentaje,
+      descuentoEmpleadoPorcentaje,
+      interesTarjetaPorcentaje,
+    };
   }
 
   async ejecutar(dto: RegistrarVentaDTO): Promise<VentaRegistradaResultado> {
@@ -81,7 +122,7 @@ export class RegistrarVentaUseCase {
 
     venta.confirmarPago(
       dto.metodoPago,
-      this.politicaComercial,
+      this.politicaActual,
       dto.compradorEsEmpleado ?? false,
       dto.comprobanteTarjetaFirmado ?? false,
     );

@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nov@ Computación — Exposición y Defensa TFI | UTN FRT</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Barra superior fija -->
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <button id="btn-toggle-sidebar" class="icon-btn" type="button" title="Mostrar/ocultar índice lateral (Atajo: B)" aria-label="Mostrar u ocultar barra lateral" aria-expanded="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </button>
+      <a href="#portada" class="brand" data-nav="portada">
+        <span class="brand-badge">TFI</span>
+        <span class="brand-text">
+          <strong>Nov@ Computación</strong>
+          <small>ASI · UTN FRT · Defensa Offline</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <button id="btn-open-search" class="search-trigger" type="button" title="Buscar en toda la documentación (Ctrl+K o /)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>Buscar artefacto, entidad, estado, regla o endpoint…</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <div class="font-controls" role="group" aria-label="Tamaño de letra para proyector">
+        <button id="btn-font-dec" class="icon-btn sm" type="button" title="Reducir tamaño de texto">A-</button>
+        <button id="btn-font-inc" class="icon-btn sm" type="button" title="Aumentar tamaño de texto para proyector">A+</button>
+      </div>
+
+      <button id="btn-theme" class="icon-btn" type="button" title="Alternar tema claro / oscuro" aria-label="Alternar tema claro u oscuro">
+        <svg id="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+
+      <div class="proto-group">
+        <a id="btn-prototype" class="btn-primary proto-btn" href="http://localhost:5173" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Abrir Prototipo en Vivo</span>
+        </a>
+        <button id="btn-config-proto" class="icon-btn proto-config-btn" type="button" title="Configurar URL del prototipo">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout" id="app-layout">
+    <!-- Barra lateral fija colapsable -->
+    <aside class="sidebar" id="sidebar" aria-label="Índice de la presentación">
+      <div class="sidebar-search">
+        <div class="input-icon-wrap">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="sidebar-search-input" type="search" placeholder="Filtrar índice o buscar (/)" autocomplete="off" />
+        </div>
+        <div id="sidebar-search-results" class="search-results hidden" role="listbox" aria-label="Resultados de búsqueda"></div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group">
+          <a class="nav-section active" href="#portada" data-section="portada">
+            <span class="nav-num">1</span> Portada e Introducción
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#portada-resumen" data-jump="portada-resumen">Resumen Ejecutivo</a></li>
+            <li><a href="#portada-accesos" data-jump="portada-accesos">Mapa de Bloques</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <a class="nav-section" href="#vision-requisitos" data-section="vision-requisitos">
+            <span class="nav-num">2</span> Visión y Requisitos
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#doc-vision" data-jump="doc-vision">Documento de Visión</a></li>
+            <li><a href="#doc-especificacion" data-jump="doc-especificacion">Especificación Complementaria</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <a class="nav-section" href="#modelado-uml" data-section="modelado-uml">
+            <span class="nav-num">3</span> Modelado UML (3er Avance)
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#cu-registrar-venta" data-jump="cu-registrar-venta" data-uml-tab="casos-uso">CU 1 · Registrar Venta</a></li>
+            <li><a href="#cu-ingreso-equipo" data-jump="cu-ingreso-equipo" data-uml-tab="casos-uso">CU 2 · Ingreso de Equipo</a></li>
+            <li><a href="#cu-gestionar-reparacion" data-jump="cu-gestionar-reparacion" data-uml-tab="casos-uso">CU 3 · Gestionar Reparación</a></li>
+            <li><a href="#cu-entrega-cobro" data-jump="cu-entrega-cobro" data-uml-tab="casos-uso">CU 4 · Entrega y Cobro</a></li>
+            <li><a href="#uml-diagrama-cu" data-jump="uml-diagrama-cu" data-uml-tab="diagrama-cu">Diagrama de Casos de Uso</a></li>
+            <li><a href="#uml-modelo-dominio" data-jump="uml-modelo-dominio" data-uml-tab="modelo-dominio">Modelo de Dominio</a></li>
+            <li><a href="#dss-venta" data-jump="dss-venta" data-uml-tab="dss">DSS · Registrar Venta</a></li>
+            <li><a href="#dss-ingreso" data-jump="dss-ingreso" data-uml-tab="dss">DSS · Ingreso de Equipo</a></li>
+            <li><a href="#dss-reparacion" data-jump="dss-reparacion" data-uml-tab="dss">DSS · Gestionar Reparación</a></li>
+            <li><a href="#dss-entrega" data-jump="dss-entrega" data-uml-tab="dss">DSS · Entrega y Cobro</a></li>
+            <li><a href="#co-venta" data-jump="co-venta" data-uml-tab="contratos">Contratos · CO1–CO4 (Venta)</a></li>
+            <li><a href="#co-ingreso" data-jump="co-ingreso" data-uml-tab="contratos">Contratos · CO5–CO8 (Ingreso)</a></li>
+            <li><a href="#co-entrega" data-jump="co-entrega" data-uml-tab="contratos">Contratos · CO9–CO12 (Entrega)</a></li>
+            <li><a href="#uml-estados-venta" data-jump="uml-estados-venta" data-uml-tab="estados">Estados · Venta</a></li>
+            <li><a href="#uml-estados-orden" data-jump="uml-estados-orden" data-uml-tab="estados">Estados · Orden de Trabajo</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <a class="nav-section" href="#arquitectura-datos" data-section="arquitectura-datos">
+            <span class="nav-num">4</span> Arquitectura y Datos
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#er-diagrama" data-jump="er-diagrama">Diagrama ER (PostgreSQL)</a></li>
+            <li><a href="#stack-tecnologico" data-jump="stack-tecnologico">Stack Tecnológico</a></li>
+            <li><a href="#arquitectura-capas" data-jump="arquitectura-capas">Clean Architecture</a></li>
+            <li><a href="#api-rest" data-jump="api-rest">Mapa de Endpoints REST</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <a class="nav-section" href="#validacion-calidad" data-section="validacion-calidad">
+            <span class="nav-num">5</span> Validación y Calidad
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#trazabilidad-cruzada" data-jump="trazabilidad-cruzada">Tabla de Trazabilidad Cruzada</a></li>
+            <li><a href="#estandares-calidad" data-jump="estandares-calidad">Estándares de Calidad</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <a class="nav-section" href="#guion-demo" data-section="guion-demo">
+            <span class="nav-num">6</span> Guion de Demo en Vivo
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#demo-checklist" data-jump="demo-checklist">Checklist Paso a Paso</a></li>
+            <li><a href="#demo-verificacion-rapida" data-jump="demo-verificacion-rapida">Datos y Escenarios Clave</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="offline-pill">
+          <span class="dot-ok"></span> Modo 100% Offline
+        </span>
+        <span class="shortcut-hint">Atajos: <kbd>Ctrl+K</kbd> · <kbd>B</kbd> · <kbd>Esc</kbd></span>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content" id="main-content">
+      <!-- ==================== SECCIÓN 1: PORTADA ==================== -->
+      <section id="portada" class="page-section">
+        <div class="hero-card">
+          <div class="hero-kicker">Trabajo Final Integrador · Exposición y Defensa</div>
+          <h1 class="hero-title">Nov@ Computación</h1>
+          <p class="hero-subtitle">Sistema Integral de Gestión de Punto de Venta y Servicio Técnico</p>
+
+          <div class="meta-bar">
+            <div class="meta-item">
+              <span class="meta-label">Institución y Cátedra</span>
+              <strong id="meta-catedra">Análisis de Sistemas de Información — UTN FRT</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Comisión</span>
+              <strong id="meta-comision">2K04</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Docentes / Tribunal</span>
+              <strong id="meta-docentes">A completar por el equipo</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Fecha de Defensa</span>
+              <strong id="meta-fecha">Noviembre 2026</strong>
+            </div>
+          </div>
+
+          <div class="team-box">
+            <div class="team-box-header">
+              <span class="meta-label">Integrantes del Equipo</span>
+              <button id="btn-edit-portada" class="btn-ghost sm" type="button">Editar datos de portada</button>
+            </div>
+            <ul id="meta-integrantes" class="team-list"></ul>
+          </div>
+
+          <!-- Formulario colapsable de edición de portada -->
+          <form id="portada-editor" class="portada-editor hidden">
+            <div class="editor-grid">
+              <label>
+                <span>Cátedra / Institución</span>
+                <input type="text" id="input-catedra" />
+              </label>
+              <label>
+                <span>Comisión</span>
+                <input type="text" id="input-comision" />
+              </label>
+              <label>
+                <span>Docentes / Tribunal</span>
+                <input type="text" id="input-docentes" placeholder="Ej: Ing. Nombre Apellido" />
+              </label>
+              <label>
+                <span>Fecha</span>
+                <input type="text" id="input-fecha" />
+              </label>
+            </div>
+            <label class="editor-full">
+              <span>Integrantes (uno por línea)</span>
+              <textarea id="input-integrantes" rows="4"></textarea>
+            </label>
+            <div class="editor-actions">
+              <button type="submit" class="btn-primary sm">Guardar cambios (local)</button>
+              <button type="button" id="btn-reset-portada" class="btn-ghost sm">Restaurar valores del repositorio</button>
+              <button type="button" id="btn-cancel-portada" class="btn-ghost sm">Cancelar</button>
+            </div>
+          </form>
+
+          <div class="kpi-strip">
+            <div class="kpi-card">
+              <span class="kpi-value">4</span>
+              <span class="kpi-label">Casos de Uso Principales</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-value">9</span>
+              <span class="kpi-label">Tablas PostgreSQL 15</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-value">28</span>
+              <span class="kpi-label">Endpoints REST Reales</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-value">94 / 15</span>
+              <span class="kpi-label">Tests / Suites (0 err TS)</span>
+            </div>
+          </div>
+        </div>
+
+        <article id="portada-resumen" class="content-card">
+          <h2>Resumen Ejecutivo del Problema y la Solución</h2>
+          <div class="two-col">
+            <div class="callout callout-warn">
+              <h3>Situación Problemática</h3>
+              <p>
+                Nov@ Computación registraba sus ventas y reparaciones de forma manual en planillas de Excel y cuadernos, ocasionando errores de carga, demoras en mostrador, desincronización de stock, pérdida del historial técnico de equipos y ausencia de comprobantes formales para clientes e información confiable para gerencia.
+              </p>
+            </div>
+            <div class="callout callout-ok">
+              <h3>Solución Implementada</h3>
+              <p>
+                Aplicación web unificada bajo <strong>Clean Architecture</strong> (Node.js/TypeScript + PostgreSQL 15 + React/Tailwind) que integra <strong>Punto de Venta</strong> con política de descuentos/intereses, <strong>Servicio Técnico</strong> con máquina de estados estricta (<code>PENDIENTE → EN_REPARACION → FINALIZADO → ENTREGADO</code>) y <strong>Dashboard de Gerencia</strong> consolidado en tiempo real.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article id="portada-accesos" class="content-card">
+          <h2>Recorrido de la Exposición (45–60 min)</h2>
+          <p class="section-lead">Accedé en un clic a cada bloque alineado a los Resultados de Aprendizaje de la cátedra.</p>
+          <div class="quick-cards">
+            <a class="quick-card" href="#vision-requisitos" data-section="vision-requisitos">
+              <span class="quick-badge">Bloque 2</span>
+              <h3>Visión y Requisitos</h3>
+              <p>Documento de Visión, stakeholders, alcance, reglas de negocio (R1–R5) y diagrama del proceso de venta.</p>
+            </a>
+            <a class="quick-card" href="#modelado-uml" data-section="modelado-uml">
+              <span class="quick-badge">Bloque 3</span>
+              <h3>Modelado UML (3er Avance)</h3>
+              <p>Especificación expandida de los 4 CU, Diagrama de Casos de Uso, Modelo de Dominio, 4 DSS, 12 Contratos (CO1–CO12) y Estados.</p>
+            </a>
+            <a class="quick-card" href="#arquitectura-datos" data-section="arquitectura-datos">
+              <span class="quick-badge">Bloque 4</span>
+              <h3>Arquitectura y Modelo ER</h3>
+              <p>Esquema relacional PostgreSQL 15, stack técnico completo, arquitectura limpia en 5 capas y mapa API REST.</p>
+            </a>
+            <a class="quick-card" href="#validacion-calidad" data-section="validacion-calidad">
+              <span class="quick-badge">Bloque 5 · CT1/CT4/CE1.1</span>
+              <h3>Validación y Calidad</h3>
+              <p>Trazabilidad cruzada CU ↔ Contratos ↔ Dominio ↔ Estados ↔ Tablas ↔ API, ACID, inmutabilidad y suite automatizada.</p>
+            </a>
+            <a class="quick-card" href="#guion-demo" data-section="guion-demo">
+              <span class="quick-badge">Bloque 6 · CE 3.1</span>
+              <h3>Guion de Demo en Vivo</h3>
+              <p>Checklist interactivo de 7 pasos para recorrer el prototipo funcional de punta a punta sin omitir validaciones.</p>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== SECCIÓN 2: VISIÓN Y REQUISITOS ==================== -->
+      <section id="vision-requisitos" class="page-section">
+        <div class="section-header">
+          <span class="section-kicker">Bloque 2 · Ingeniería de Requisitos</span>
+          <h1>Documento de Visión y Especificación Complementaria</h1>
+          <p>Contenido íntegro y sincronizado directamente desde <code>docs/requisitos/</code>.</p>
+        </div>
+
+        <div class="subtabs" role="tablist" aria-label="Subdocumentos de requisitos">
+          <button class="subtab active" type="button" data-req-tab="all">Ver ambos documentos</button>
+          <button class="subtab" type="button" data-req-tab="vision">Documento de Visión</button>
+          <button class="subtab" type="button" data-req-tab="especificacion">Especificación Complementaria</button>
+        </div>
+
+        <article id="doc-vision" class="content-card markdown-body" data-req-panel="vision"></article>
+        <article id="doc-especificacion" class="content-card markdown-body" data-req-panel="especificacion"></article>
+      </section>
+
+      <!-- ==================== SECCIÓN 3: MODELADO UML ==================== -->
+      <section id="modelado-uml" class="page-section">
+        <div class="section-header">
+          <span class="section-kicker">Bloque 3 · Tercer Avance TFI (Fase de Inicio y Elaboración)</span>
+          <h1>Modelado UML y Comportamiento del Sistema</h1>
+          <p>Artefactos completos de <code>docs/casos_de_uso/tercer_avance_tfi.md</code> sincronizados con el código de producción.</p>
+        </div>
+
+        <div class="subtabs" id="uml-tabs" role="tablist" aria-label="Artefactos UML">
+          <button class="subtab active" type="button" data-uml-filter="all">Todos los artefactos</button>
+          <button class="subtab" type="button" data-uml-filter="casos-uso">Casos de Uso (4)</button>
+          <button class="subtab" type="button" data-uml-filter="diagrama-cu">Diagrama de CU</button>
+          <button class="subtab" type="button" data-uml-filter="modelo-dominio">Modelo de Dominio</button>
+          <button class="subtab" type="button" data-uml-filter="dss">DSS (4)</button>
+          <button class="subtab" type="button" data-uml-filter="contratos">Contratos (12)</button>
+          <button class="subtab" type="button" data-uml-filter="estados">Transición de Estados</button>
+        </div>
+
+        <div id="uml-container"></div>
+      </section>
+
+      <!-- ==================== SECCIÓN 4: ARQUITECTURA Y DATOS ==================== -->
+      <section id="arquitectura-datos" class="page-section">
+        <div class="section-header">
+          <span class="section-kicker">Bloque 4 · Diseño Técnico y Persistencia</span>
+          <h1>Arquitectura y Modelo de Base de Datos</h1>
+          <p>Diagrama Entidad-Relación real de <code>docs/arquitectura/modelo_base_datos.md</code>, stack tecnológico y Clean Architecture.</p>
+        </div>
+
+        <article id="er-diagrama" class="content-card">
+          <h2>Diagrama Entidad-Relación (PostgreSQL 15)</h2>
+          <p>
+            Refleja exactamente el esquema implementado en <code>src/infrastructure/database/init.sql</code>: 9 entidades relacionales activas, claves primarias autoincrementales (<code>IDENTITY</code>), legajos generados (<code>LEG-0001</code>), claves únicas de negocio (<code>dni</code>, <code>codigo_barras</code>, <code>nro_orden</code> en <code>cobro_orden</code>) y relación opcional <code>0..1</code> entre <code>ORDEN_TRABAJO</code> y <code>VENTA</code>.
+          </p>
+          <div id="er-diagram-mount" class="markdown-body"></div>
+        </article>
+
+        <article id="stack-tecnologico" class="content-card">
+          <h2>Stack Tecnológico Implementado</h2>
+          <div class="stack-grid">
+            <div class="stack-card">
+              <div class="stack-tag">Backend API</div>
+              <h3>Node.js (ESM) + TypeScript 5.9</h3>
+              <p>Express 5, <code>pg</code> (node-postgres) con manejo explícito de transacciones SQL, CORS y tipado estricto (<code>tsc --noEmit</code> con 0 errores).</p>
+            </div>
+            <div class="stack-card">
+              <div class="stack-tag">Base de Datos</div>
+              <h3>PostgreSQL 15 en Docker</h3>
+              <p>Contenedor <code>nova_db</code> (<code>postgres:15-alpine</code>, puerto <code>5432</code>), zona horaria <code>America/Argentina/Tucuman</code>, volumen persistente y base aislada <code>nova_computacion_test</code>.</p>
+            </div>
+            <div class="stack-card">
+              <div class="stack-tag">Frontend SPA</div>
+              <h3>React 19 + Vite 8 + Tailwind CSS</h3>
+              <p>TypeScript, React Router 7 y Axios en 5 vistas operativas: Punto de Venta, Servicio Técnico, Productos, Personal y Dashboard de Gerencia.</p>
+            </div>
+            <div class="stack-card">
+              <div class="stack-tag">Calidad y Testing</div>
+              <h3>Jest 30 + ts-jest + oxlint</h3>
+              <p>Suite automatizada con guarda de seguridad que impide ejecutar pruebas destructivas contra la base de desarrollo <code>nova_computacion</code>.</p>
+            </div>
+          </div>
+        </article>
+
+        <article id="arquitectura-capas" class="content-card">
+          <h2>Clean Architecture — Separación en Capas</h2>
+          <p>Las reglas de dominio permanecen completamente desacopladas de Express, React y PostgreSQL. Las dependencias apuntan siempre hacia el núcleo de dominio.</p>
+          <div id="clean-arch-diagram" class="markdown-body"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Capa</th>
+                  <th>Ubicación real</th>
+                  <th>Responsabilidad principal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Dominio</strong></td>
+                  <td><code>src/core/</code></td>
+                  <td>Entidades (<code>Cliente</code>, <code>Empleado</code>, <code>Producto</code>, <code>Venta</code>, <code>DetalleVenta</code>, <code>OrdenTrabajo</code>, <code>HistorialEstado</code>), máquina de estados, <code>Dinero</code> en centavos enteros y utilidades horarias de Argentina.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Aplicación</strong></td>
+                  <td><code>src/application/</code></td>
+                  <td>22 casos de uso (<code>RegistrarVentaUseCase</code>, <code>RegistrarOrdenUseCase</code>, <code>AgregarRepuestoUseCase</code>, <code>FinalizarOrdenUseCase</code>, <code>EntregarOrdenUseCase</code>, etc.) y puertos de repositorio.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Infraestructura</strong></td>
+                  <td><code>src/infrastructure/</code></td>
+                  <td>6 repositorios PostgreSQL con transacciones <code>BEGIN/COMMIT/ROLLBACK</code>, <code>init.sql</code>, migración idempotente <code>001_alineacion_tfi.sql</code> y configuración segura de <code>Pool</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Presentación API</strong></td>
+                  <td><code>src/api/</code></td>
+                  <td>6 controladores y 6 routers Express que validan contratos HTTP, normalizan errores de dominio y serializan respuestas JSON.</td>
+                </tr>
+                <tr>
+                  <td><strong>5. Composition Root</strong></td>
+                  <td><code>src/index.ts</code></td>
+                  <td>Inyección manual de dependencias, lectura de política comercial por entorno, CORS y montaje de los 6 módulos REST en el puerto <code>3000</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="api-rest" class="content-card">
+          <h2>Inventario Real de Endpoints REST (28 rutas)</h2>
+          <p>Verificado directamente contra <code>src/index.ts</code> y <code>src/api/routes/*.routes.ts</code>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Módulo</th>
+                  <th>Método</th>
+                  <th>Endpoint</th>
+                  <th>Operación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td rowspan="3"><strong>Ventas</strong></td><td><span class="http get">GET</span></td><td><code>/api/ventas/politica</code></td><td>Consulta descuentos (10% efectivo, 20% empleado) e interés vigente.</td></tr>
+                <tr><td><span class="http put">PUT</span></td><td><code>/api/ventas/politica</code></td><td>Actualiza porcentajes comerciales sin recompilar el sistema.</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/ventas</code></td><td>Registra venta, detalles y baja de stock en transacción ACID.</td></tr>
+
+                <tr><td rowspan="3"><strong>Clientes</strong></td><td><span class="http get">GET</span></td><td><code>/api/clientes/buscar?q=</code></td><td>Búsqueda parcial por nombre o apellido (mín. 2 caracteres).</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/clientes</code></td><td>Alta de cliente con DNI único, código postal obligatorio y correo opcional.</td></tr>
+                <tr><td><span class="http put">PUT</span></td><td><code>/api/clientes/:id</code></td><td>Actualización de datos vigentes del cliente.</td></tr>
+
+                <tr><td rowspan="9"><strong>Servicio Técnico</strong></td><td><span class="http get">GET</span></td><td><code>/api/ordenes-trabajo</code></td><td>Lista órdenes con cliente, técnico, estado, costos, repuestos y entrega.</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/ordenes-trabajo</code></td><td>Registra ingreso de equipo en estado inicial <code>PENDIENTE</code>.</td></tr>
+                <tr><td><span class="http get">GET</span></td><td><code>/api/ordenes-trabajo/:id/historial</code></td><td>Devuelve la línea de tiempo auditable (<code>historial_estados_orden</code>).</td></tr>
+                <tr><td><span class="http patch">PATCH</span></td><td><code>/api/ordenes-trabajo/:id/tecnico</code></td><td>Asigna o reasigna técnico habilitado en órdenes abiertas.</td></tr>
+                <tr><td><span class="http patch">PATCH</span></td><td><code>/api/ordenes-trabajo/:id/estado</code></td><td>Ejecuta transición controlada (ej. <code>PENDIENTE → EN_REPARACION</code>).</td></tr>
+                <tr><td><span class="http patch">PATCH</span></td><td><code>/api/ordenes-trabajo/:id/diagnostico</code></td><td>Registra diagnóstico técnico y presupuesto solo en <code>EN_REPARACION</code>.</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/ordenes-trabajo/:id/repuestos</code></td><td>Asocia repuesto y descuenta stock atómicamente en <code>EN_REPARACION</code>.</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/ordenes-trabajo/:id/finalizar</code></td><td>Sella mano de obra (&gt; 0) y cierra la orden a <code>FINALIZADO</code>.</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/ordenes-trabajo/:id/entregar</code></td><td>Registra entrega, cobro (<code>cobro_orden</code>) e historial pasando a <code>ENTREGADO</code>.</td></tr>
+
+                <tr><td rowspan="7"><strong>Productos</strong></td><td><span class="http get">GET</span></td><td><code>/api/productos?q=</code></td><td>Lista catálogo activo o filtra por código interno, barras o nombre.</td></tr>
+                <tr><td><span class="http get">GET</span></td><td><code>/api/productos/:codigo</code></td><td>Lookup inmediato por código interno o lector de código de barras.</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/productos</code></td><td>Crea producto o reactiva uno con baja lógica de igual código/barras.</td></tr>
+                <tr><td><span class="http put">PUT</span></td><td><code>/api/productos/:id</code></td><td>Edita códigos, nombre y precio del catálogo.</td></tr>
+                <tr><td><span class="http patch">PATCH</span></td><td><code>/api/productos/:id/stock</code></td><td>Ingreso atómico de stock (incremento entero positivo).</td></tr>
+                <tr><td><span class="http delete">DELETE</span></td><td><code>/api/productos/:id</code></td><td>Baja lógica (<code>activo = false</code>) preservando historial.</td></tr>
+                <tr><td><span class="http patch">PATCH</span></td><td><code>/api/productos/:id/restaurar</code></td><td>Restauración inmediata (soporta deshacer con <code>Ctrl+Z</code>).</td></tr>
+
+                <tr><td rowspan="4"><strong>Personal</strong></td><td><span class="http get">GET</span></td><td><code>/api/empleados</code></td><td>Lista vendedores y técnicos activos con legajo generado.</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/empleados</code></td><td>Alta de empleado con rol <code>VENDEDOR</code> o <code>TECNICO</code>.</td></tr>
+                <tr><td><span class="http put">PUT</span></td><td><code>/api/empleados/:id</code></td><td>Edición de nombre, apellido y rol operativo.</td></tr>
+                <tr><td><span class="http delete">DELETE</span></td><td><code>/api/empleados/:id</code></td><td>Baja lógica conservando trazabilidad de ventas y órdenes.</td></tr>
+
+                <tr><td rowspan="4"><strong>Reportes</strong></td><td><span class="http get">GET</span></td><td><code>/api/reportes/ventas-dia</code></td><td>Consolida ventas + cobros técnicos del día en horario Argentina.</td></tr>
+                <tr><td><span class="http get">GET</span></td><td><code>/api/reportes/ventas-mensuales</code></td><td>Resumen mensual unificado por medio de pago.</td></tr>
+                <tr><td><span class="http get">GET</span></td><td><code>/api/reportes/top-productos</code></td><td>Ranking histórico Top 10 productos más vendidos.</td></tr>
+                <tr><td><span class="http get">GET</span></td><td><code>/api/reportes/trabajos-tecnicos</code></td><td>Distribución de órdenes agrupadas por técnico y estado.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== SECCIÓN 5: VALIDACIÓN Y CALIDAD ==================== -->
+      <section id="validacion-calidad" class="page-section">
+        <div class="section-header">
+          <span class="section-kicker">Bloque 5 · Competencias CT 1, CT 4, CE 1.1, CE 3.1</span>
+          <h1>Validación entre Modelos y Estándares de Calidad</h1>
+          <p>Consistencia punta a punta entre requisitos, modelos UML, esquema relacional PostgreSQL y código en ejecución.</p>
+        </div>
+
+        <article id="trazabilidad-cruzada" class="content-card">
+          <h2>Tabla de Trazabilidad Cruzada</h2>
+          <p>Relación verificable entre cada Caso de Uso principal, sus Contratos de Operación (CO1–CO12), entidades del Modelo de Dominio, estados válidos, tablas PostgreSQL y endpoints reales de la API.</p>
+          <div class="table-wrap">
+            <table class="trace-table">
+              <thead>
+                <tr>
+                  <th>Caso de Uso</th>
+                  <th>Contratos</th>
+                  <th>Entidades de Dominio</th>
+                  <th>Estados Válidos</th>
+                  <th>Tablas PostgreSQL</th>
+                  <th>Endpoints Reales de la API</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>CU 1 · Registrar Venta</strong><br /><small>Reglas R1, R3, R4, R5</small></td>
+                  <td><a class="trace-contract-link" href="#co-venta" data-jump="co-venta" data-uml-tab="contratos"><code>CO1–CO4</code></a><br /><small>CrearNuevaVenta, IntroducirArticulo, FinalizarVenta, RealizarPago</small></td>
+                  <td><code>Venta</code>, <code>LineaDeVenta</code>, <code>Producto</code>, <code>Vendedor</code>, <code>Cliente</code> (opc.), <code>Pago</code></td>
+                  <td><span class="state-pill">Escanear</span> → <span class="state-pill">Espera de pago</span> → <span class="state-pill ok">Aprobado</span> / <span class="state-pill warn">Cancelado</span></td>
+                  <td><code>venta</code>, <code>detalle_venta</code>, <code>producto</code>, <code>empleado</code>, <code>cliente</code></td>
+                  <td>
+                    <code>GET /api/ventas/politica</code><br />
+                    <code>PUT /api/ventas/politica</code><br />
+                    <code>GET /api/productos/:codigo</code><br />
+                    <code>POST /api/ventas</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>CU 2 · Registrar Ingreso de Equipo</strong><br /><small>Regla R2</small></td>
+                  <td><a class="trace-contract-link" href="#co-ingreso" data-jump="co-ingreso" data-uml-tab="contratos"><code>CO5–CO8</code></a><br /><small>IniciarNuevaOrden, IngresarDatos, IngresarDatosDelEquipo, ConfirmarOrden</small></td>
+                  <td><code>Cliente</code> (<code>codigoPostal</code> oblig., <code>correo</code> opc.), <code>Equipo</code>, <code>OrdenDeTrabajo</code>, <code>Vendedor</code>, <code>Tecnico</code></td>
+                  <td><span class="state-pill info">PENDIENTE</span> (estado inicial único e inmutable al alta)</td>
+                  <td><code>cliente</code>, <code>orden_trabajo</code>, <code>historial_estados_orden</code>, <code>empleado</code></td>
+                  <td>
+                    <code>GET /api/clientes/buscar</code><br />
+                    <code>POST /api/clientes</code><br />
+                    <code>PUT /api/clientes/:id</code><br />
+                    <code>POST /api/ordenes-trabajo</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>CU 3 · Gestionar Reparación de Equipo</strong><br /><small>Integridad de taller</small></td>
+                  <td><small>Validado en dominio y casos de uso de taller</small></td>
+                  <td><code>OrdenDeTrabajo</code>, <code>Tecnico</code>, <code>Producto</code> (repuesto), <code>HistorialEstado</code></td>
+                  <td><span class="state-pill info">PENDIENTE</span> → <span class="state-pill warn">EN_REPARACION</span> → <span class="state-pill ok">FINALIZADO</span> (bloqueo posterior)</td>
+                  <td><code>orden_trabajo</code>, <code>repuesto_utilizado</code>, <code>producto</code>, <code>historial_estados_orden</code></td>
+                  <td>
+                    <code>GET /api/ordenes-trabajo</code><br />
+                    <code>PATCH /api/ordenes-trabajo/:id/estado</code><br />
+                    <code>PATCH /api/ordenes-trabajo/:id/diagnostico</code><br />
+                    <code>POST /api/ordenes-trabajo/:id/repuestos</code><br />
+                    <code>POST /api/ordenes-trabajo/:id/finalizar</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>CU 4 · Registrar Entrega y Cobro</strong><br /><small>Cierre operativo y financiero</small></td>
+                  <td><a class="trace-contract-link" href="#co-entrega" data-jump="co-entrega" data-uml-tab="contratos"><code>CO9–CO12</code></a><br /><small>IniciarEntrega, IngresarNumeroDeOrden, ConfirmarDetalleDelTrabajo, RealizarPago</small></td>
+                  <td><code>OrdenDeTrabajo</code>, <code>Vendedor</code>, <code>Tecnico</code> (pasivo), <code>Pago</code>, <code>Venta</code> (0..1)</td>
+                  <td><span class="state-pill ok">FINALIZADO</span> → <span class="state-pill done">ENTREGADO</span> (estado terminal)</td>
+                  <td><code>orden_trabajo</code>, <code>cobro_orden</code>, <code>historial_estados_orden</code>, <code>empleado</code></td>
+                  <td>
+                    <code>GET /api/ordenes-trabajo/:id/historial</code><br />
+                    <code>POST /api/ordenes-trabajo/:id/entregar</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Soporte y Control Gerencial</strong><br /><small>Catálogo, Personal y BI</small></td>
+                  <td><small>—</small></td>
+                  <td><code>Producto</code>, <code>Empleado</code>, agregados de <code>Venta</code>, <code>CobroOrden</code> y <code>OrdenDeTrabajo</code></td>
+                  <td><code>activo: true / false</code> (baja lógica) · Cortes en <code>America/Argentina/Tucuman</code></td>
+                  <td><code>producto</code>, <code>empleado</code>, <code>venta</code>, <code>detalle_venta</code>, <code>cobro_orden</code>, <code>orden_trabajo</code></td>
+                  <td>
+                    <code>/api/productos/*</code> (7 rutas)<br />
+                    <code>/api/empleados/*</code> (4 rutas)<br />
+                    <code>/api/reportes/ventas-dia</code><br />
+                    <code>/api/reportes/ventas-mensuales</code><br />
+                    <code>/api/reportes/top-productos</code><br />
+                    <code>/api/reportes/trabajos-tecnicos</code>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="estandares-calidad" class="content-card">
+          <h2>Estándares de Calidad Aplicados</h2>
+          <div class="quality-grid">
+            <div class="quality-card">
+              <div class="quality-badge">ACID · PostgreSQL</div>
+              <h3>Transacciones Atómicas</h3>
+              <p>
+                Ventas (<code>venta</code> + <code>detalle_venta</code> + baja de <code>producto.stock</code>), carga de repuestos (<code>repuesto_utilizado</code> + descuento de stock) y entrega con cobro (<code>orden_trabajo</code> + <code>cobro_orden</code> + <code>historial_estados_orden</code>) corren dentro de bloques <code>BEGIN / COMMIT / ROLLBACK</code>. Si falla una operación, nada queda a medias.
+              </p>
+            </div>
+            <div class="quality-card">
+              <div class="quality-badge">Dominio Blindado</div>
+              <h3>Máquina de Estados e Inmutabilidad</h3>
+              <p>
+                <code>OrdenTrabajo.cambiarEstado()</code> valida estrictamente las transiciones <code>PENDIENTE → EN_REPARACION → FINALIZADO → ENTREGADO</code> y la base lo refuerza con <code>CHECK</code> constraints. En <code>FINALIZADO</code> y <code>ENTREGADO</code>, el método <code>exigirEditable()</code> bloquea toda modificación de repuestos, técnico o mano de obra.
+              </p>
+            </div>
+            <div class="quality-card">
+              <div class="quality-badge">Integridad Histórica</div>
+              <h3>Baja Lógica y Reactivación</h3>
+              <p>
+                Productos y empleados usan bandera <code>activo = false</code> con claves foráneas <code>ON DELETE RESTRICT</code>, evitando romper tickets o reparaciones pasadas. Además, el catálogo admite restauración inmediata (<code>Ctrl+Z</code> / <code>PATCH /restaurar</code>) y reactivación automática al volver a cargar un código inactivo.
+              </p>
+            </div>
+            <div class="quality-card">
+              <div class="quality-badge">Precisión Financiera</div>
+              <h3>Aritmética Exacta y Zona Horaria</h3>
+              <p>
+                El objeto de valor <code>Dinero</code> opera internamente en <strong>centavos enteros</strong> para erradicar errores de coma flotante IEEE-754. Los cortes diarios y mensuales de gerencia usan explícitamente <code>America/Argentina/Tucuman</code> para evitar saltos de día en UTC.
+              </p>
+            </div>
+            <div class="quality-card">
+              <div class="quality-badge">Tipado Estático</div>
+              <h3>TypeScript Estricto (0 Errores)</h3>
+              <p>
+                Tanto backend (<code>npx tsc --noEmit</code>) como frontend (<code>tsc -b && vite build</code> + <code>oxlint</code>) compilan con <strong>0 errores de tipos</strong>, asegurando contratos exactos entre entidades, casos de uso, controladores y componentes React.
+              </p>
+            </div>
+            <div class="quality-card">
+              <div class="quality-badge">Verificación Automatizada</div>
+              <h3>Suite de Pruebas Unitarias e Integración</h3>
+              <p>
+                Construida sobre la base de <strong>83/83 tests en 13 suites</strong> y ampliada actualmente a <strong>94 tests en 15 suites</strong> (67 unitarios en 9 suites + 27 de integración en 6 suites) con guarda de aislamiento que exige <code>nova_computacion_test</code> para nunca tocar la base operativa.
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== SECCIÓN 6: GUION DE DEMO ==================== -->
+      <section id="guion-demo" class="page-section">
+        <div class="section-header">
+          <span class="section-kicker">Bloque 6 · Demostración Funcional (CE 3.1)</span>
+          <h1>Guion Interactivo de Demo del Prototipo en Vivo</h1>
+          <p>Checklist secuencial para demostrar todas las reglas de negocio frente al tribunal sin saltear validaciones clave.</p>
+        </div>
+
+        <article id="demo-checklist" class="content-card">
+          <div class="demo-toolbar">
+            <div class="demo-progress-wrap">
+              <div class="demo-progress-meta">
+                <strong id="demo-progress-text">0 de 7 pasos completados</strong>
+                <span id="demo-progress-pct">0%</span>
+              </div>
+              <div class="progress-bar" aria-hidden="true">
+                <div id="demo-progress-fill" class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="demo-toolbar-actions">
+              <a class="btn-primary sm proto-link" data-route="/servicio-tecnico" href="http://localhost:5173/servicio-tecnico" target="_blank" rel="noopener noreferrer">Ir a Servicio Técnico</a>
+              <button id="btn-reset-demo" class="btn-ghost sm" type="button">Reiniciar checklist</button>
+            </div>
+          </div>
+
+          <ol class="demo-steps" id="demo-steps-list">
+            <li class="demo-step" data-step="1">
+              <label class="step-check">
+                <input type="checkbox" />
+                <span class="step-num">01</span>
+              </label>
+              <div class="step-body">
+                <div class="step-top">
+                  <h3>Alta de Cliente y Validación de DNI Único</h3>
+                  <a class="step-route proto-link" data-route="/servicio-tecnico" href="http://localhost:5173/servicio-tecnico" target="_blank" rel="noopener noreferrer">/servicio-tecnico ↗</a>
+                </div>
+                <p>Abrir <strong>Servicio Técnico → Nueva Orden / Nuevo Cliente</strong>. Cargar nombre, apellido, DNI, dirección, teléfono, <strong>código postal (obligatorio)</strong> y <strong>correo electrónico (opcional)</strong>. Intentar registrar el mismo DNI nuevamente para mostrar el rechazo por unicidad (<code>UNIQUE</code> en PostgreSQL y Regla R2).</p>
+                <div class="step-tags">
+                  <span>CU 2</span><span>Regla R2</span><span>POST /api/clientes</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="demo-step" data-step="2">
+              <label class="step-check">
+                <input type="checkbox" />
+                <span class="step-num">02</span>
+              </label>
+              <div class="step-body">
+                <div class="step-top">
+                  <h3>Alta de Orden de Trabajo y Comprobante Imprimible</h3>
+                  <a class="step-route proto-link" data-route="/servicio-tecnico" href="http://localhost:5173/servicio-tecnico" target="_blank" rel="noopener noreferrer">/servicio-tecnico ↗</a>
+                </div>
+                <p>Seleccionar el cliente recién creado, vendedor responsable, técnico asignado, equipo, modelo, falla reportada y fecha aproximada de salida. Confirmar el alta: el sistema asigna un <code>nro_orden</code> automático, registra la orden en estado <code>PENDIENTE</code>, deja traza en <code>historial_estados_orden</code> y muestra el <strong>comprobante original + duplicado</strong> para firma.</p>
+                <div class="step-tags">
+                  <span>CU 2</span><span>Estado PENDIENTE</span><span>POST /api/ordenes-trabajo</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="demo-step" data-step="3">
+              <label class="step-check">
+                <input type="checkbox" />
+                <span class="step-num">03</span>
+              </label>
+              <div class="step-body">
+                <div class="step-top">
+                  <h3>Inicio de Reparación y Carga de Repuestos en <code>EN_REPARACION</code></h3>
+                  <a class="step-route proto-link" data-route="/servicio-tecnico" href="http://localhost:5173/servicio-tecnico" target="_blank" rel="noopener noreferrer">/servicio-tecnico ↗</a>
+                </div>
+                <p>Accionar <strong>"Iniciar Reparación"</strong> para transicionar de <code>PENDIENTE → EN_REPARACION</code>. Registrar diagnóstico/presupuesto y agregar un repuesto del catálogo (ej. <code>P001</code>): mostrar que el stock se descuenta de forma atómica en PostgreSQL y se acumula el costo parcial. Destacar que el backend bloquea repuestos fuera de <code>EN_REPARACION</code>.</p>
+                <div class="step-tags">
+                  <span>CU 3</span><span>ACID Stock</span><span>POST /api/ordenes-trabajo/:id/repuestos</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="demo-step" data-step="4">
+              <label class="step-check">
+                <input type="checkbox" />
+                <span class="step-num">04</span>
+              </label>
+              <div class="step-body">
+                <div class="step-top">
+                  <h3>Cierre de Reparación con Mano de Obra &gt; 0 e Inmutabilidad</h3>
+                  <a class="step-route proto-link" data-route="/servicio-tecnico" href="http://localhost:5173/servicio-tecnico" target="_blank" rel="noopener noreferrer">/servicio-tecnico ↗</a>
+                </div>
+                <p>Probar brevemente un monto inválido (<code>0</code> o negativo) para evidenciar la validación (extensión 8a). Luego ingresar mano de obra positiva y confirmar <strong>Finalizar</strong>: el sistema calcula el total (repuestos + mano de obra), pasa la orden a <code>FINALIZADO</code> y bloquea cualquier edición posterior.</p>
+                <div class="step-tags">
+                  <span>CU 3</span><span>Mano de obra &gt; 0</span><span>POST /api/ordenes-trabajo/:id/finalizar</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="demo-step" data-step="5">
+              <label class="step-check">
+                <input type="checkbox" />
+                <span class="step-num">05</span>
+              </label>
+              <div class="step-body">
+                <div class="step-top">
+                  <h3>Entrega y Cobro del Servicio (<code>ENTREGADO</code>)</h3>
+                  <a class="step-route proto-link" data-route="/servicio-tecnico" href="http://localhost:5173/servicio-tecnico" target="_blank" rel="noopener noreferrer">/servicio-tecnico ↗</a>
+                </div>
+                <p>Sobre la orden en estado <code>FINALIZADO</code>, seleccionar vendedor que entrega y medio de pago (<code>EFECTIVO</code>, <code>TRANSFERENCIA</code> o <code>TARJETA_CREDITO</code>). Confirmar entrega: en una única transacción ACID se persiste <code>cobro_orden</code>, se pasa la orden a <code>ENTREGADO</code>, se completa el historial de 4 estados y se emite el comprobante.</p>
+                <div class="step-tags">
+                  <span>CU 4</span><span>cobro_orden</span><span>POST /api/ordenes-trabajo/:id/entregar</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="demo-step" data-step="6">
+              <label class="step-check">
+                <input type="checkbox" />
+                <span class="step-num">06</span>
+              </label>
+              <div class="step-body">
+                <div class="step-top">
+                  <h3>Venta en Punto de Venta (Descuentos, Intereses y Ticket)</h3>
+                  <a class="step-route proto-link" data-route="/ventas" href="http://localhost:5173/ventas" target="_blank" rel="noopener noreferrer">/ventas ↗</a>
+                </div>
+                <p>Ingresar al <strong>Punto de Venta</strong>, elegir vendedor, buscar productos por código interno o código de barras, ajustar cantidades y mostrar el cálculo automático de <strong>10% descuento en efectivo</strong> (o <strong>20% empleados</strong>, Regla R5) y la opción de tarjeta con firma en comprobante (Reglas R3/R4). Confirmar venta para descontar stock y emitir el ticket (Regla R1).</p>
+                <div class="step-tags">
+                  <span>CU 1</span><span>Reglas R1, R3, R4, R5</span><span>POST /api/ventas</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="demo-step" data-step="7">
+              <label class="step-check">
+                <input type="checkbox" />
+                <span class="step-num">07</span>
+              </label>
+              <div class="step-body">
+                <div class="step-top">
+                  <h3>Visualización Unificada en el Dashboard de Gerencia</h3>
+                  <a class="step-route proto-link" data-route="/gerencia" href="http://localhost:5173/gerencia" target="_blank" rel="noopener noreferrer">/gerencia ↗</a>
+                </div>
+                <p>Abrir el <strong>Dashboard de Gerencia</strong> para mostrar en tiempo real el reflejo exacto de la venta y del cobro técnico recién realizados. Alternar el selector <strong>Día | Mes</strong> (zona horaria <code>America/Argentina/Tucuman</code>), revisar el desglose por medio de pago, el ranking <strong>Top Productos</strong> y el resumen de <strong>Trabajos por Técnico</strong>.</p>
+                <div class="step-tags">
+                  <span>Reportes BI</span><span>venta + cobro_orden</span><span>GET /api/reportes/*</span>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </article>
+
+        <article id="demo-verificacion-rapida" class="content-card">
+          <h2>Referencias Rápidas para el Expositor</h2>
+          <div class="two-col">
+            <div class="callout">
+              <h3>Servicios Locales Activos para la Demo</h3>
+              <ul>
+                <li><strong>Base de Datos:</strong> PostgreSQL 15 en Docker (<code>localhost:5432</code> · DB <code>nova_computacion</code>)</li>
+                <li><strong>Backend API:</strong> <code>npx --yes tsx src/index.ts</code> (<code>http://localhost:3000</code>)</li>
+                <li><strong>Frontend Prototipo:</strong> <code>npm --prefix frontend run dev</code> (<code>http://localhost:5173</code>)</li>
+                <li><strong>Esta Presentación:</strong> <code>npm run presentacion</code> (<code>http://localhost:4173</code>)</li>
+              </ul>
+            </div>
+            <div class="callout">
+              <h3>Datos Semilla Disponibles (<code>init.sql</code>)</h3>
+              <ul>
+                <li><strong>Técnico base:</strong> ID 1 — Nov@ Técnico (<code>LEG-0001</code>)</li>
+                <li><strong>Vendedor base:</strong> ID 2 — Nov@ Vendedor (<code>LEG-0002</code>)</li>
+                <li><strong>Clientes semilla:</strong> Ana Pérez (DNI <code>30200100</code>), Luis Gómez (DNI <code>28999887</code>)</li>
+                <li><strong>Producto semilla:</strong> Código <code>P001</code> · Barras <code>7790000000013</code> · Stock 10</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <div>
+          <strong>Nov@ Computación</strong> — Exposición y Defensa TFI · Análisis de Sistemas de Información (UTN FRT)
+        </div>
+        <div id="sync-stamp">Sincronizado con el repositorio local · 100% Offline</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Modal Lightbox para Zoom interactivo en diagramas Mermaid -->
+  <div id="diagram-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-diagram-title">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-shell">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge">Vista Ampliada</span>
+          <h3 id="modal-diagram-title">Diagrama</h3>
+        </div>
+        <div class="modal-controls">
+          <button id="zoom-out" class="icon-btn" type="button" title="Alejar (-)">−</button>
+          <span id="zoom-level" class="zoom-readout">100%</span>
+          <button id="zoom-in" class="icon-btn" type="button" title="Acercar (+)">+</button>
+          <button id="zoom-reset" class="btn-ghost sm" type="button" title="Restablecer zoom (0)">Restablecer</button>
+          <button id="modal-close" class="btn-danger sm" type="button" title="Cerrar (ESC)">Cerrar (ESC)</button>
+        </div>
+      </div>
+      <div class="modal-canvas" id="modal-canvas" title="Arrastrá para desplazar · Rueda del mouse para hacer zoom">
+        <div class="modal-stage" id="modal-stage"></div>
+      </div>
+      <div class="modal-footer">
+        <span>Controles: <strong>Arrastrar</strong> para mover · <strong>Rueda / + / −</strong> para zoom · <strong>0</strong> restablecer · <strong>ESC</strong> cerrar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de búsqueda rápida (Ctrl+K) -->
+  <div id="search-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Buscador global de documentación">
+    <div class="modal-backdrop" data-close-search="true"></div>
+    <div class="search-modal-box">
+      <div class="search-modal-head">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="global-search-input" type="search" placeholder="Escribí una entidad, caso de uso, estado, regla o endpoint…" autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div id="global-search-results" class="global-search-results"></div>
+    </div>
+  </div>
+
+  <!-- Scripts 100% locales (funcionan tanto en http://localhost:4173 como en file:// sin CORS) -->
+  <script src="./vendor/marked.min.js"></script>
+  <script src="./vendor/mermaid.min.js"></script>
+  <script src="./data/content.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

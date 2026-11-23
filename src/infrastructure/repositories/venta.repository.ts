@@ -31,6 +31,7 @@ export class VentaRepository {
       const ventaResult = await client.query<{ nro_ticket: number }>(
         `INSERT INTO venta (
            fecha_hora,
+           subtotal,
            total,
            metodo_pago,
            descuento,
@@ -38,10 +39,11 @@ export class VentaRepository {
            id_empleado,
            id_cliente
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING nro_ticket`,
         [
           venta.fechaHora,
+          venta.subtotal.enUnidades(),
           venta.total.enUnidades(),
           metodoPago,
           venta.descuento.enUnidades(),
@@ -63,6 +65,7 @@ export class VentaRepository {
           `UPDATE producto
            SET stock = stock - $1
            WHERE codigo_producto = $2
+             AND activo = TRUE
            RETURNING stock`,
           [detalle.cantidad, detalle.codigoProducto],
         );

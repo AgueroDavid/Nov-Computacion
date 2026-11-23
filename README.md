@@ -1,385 +1,271 @@
 # Nov@ Computación
 
-Sistema de punto de venta e ingreso de equipos para servicio técnico. El backend expone una API REST para clientes, catálogo, ventas y órdenes de trabajo; el frontend React ofrece los flujos de recepción, reparación y cobro.
+Sistema integral de **Punto de Venta** y **Servicio Técnico** desarrollado como Trabajo Final Integrador (TFI). Combina una API REST en Node.js/TypeScript con arquitectura limpia, persistencia transaccional en PostgreSQL 15 y una aplicación web en React/Vite/Tailwind.
 
 ## Contenido
 
-- [Arquitectura](#arquitectura)
-- [Stack tecnológico](#stack-tecnológico)
-- [Modelo de dominio](#modelo-de-dominio)
-- [Interfaz](#interfaz-frontend)
-- [API REST](#api-rest)
+- [Módulos del sistema](#módulos-del-sistema)
+- [Arquitectura y stack tecnológico](#arquitectura-y-stack-tecnológico)
 - [Puesta en marcha](#puesta-en-marcha)
-- [Pruebas](#pruebas)
-- [Estructura](#estructura-del-proyecto)
+- [API REST](#api-rest)
+- [Testing y validaciones](#testing-y-validaciones)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Documentación del TFI](#documentación-del-tfi)
 
-## Arquitectura
+---
 
-El backend aplica Clean Architecture, separando reglas de negocio de frameworks y mecanismos de persistencia:
+## Módulos del sistema
 
-1. **Dominio (`src/core`)**: entidades y reglas del negocio. No depende de Express ni de PostgreSQL. `Dinero` representa importes con centavos enteros para los cálculos de venta.
-2. **Aplicación (`src/application`)**: casos de uso que coordinan entidades y puertos de persistencia. Incluye registrar ventas y órdenes, listar órdenes, cambiar su estado, registrar diagnóstico y presupuesto, agregar repuestos, finalizar reparaciones y entregar con cobro.
-3. **Infraestructura (`src/infrastructure`)**: adaptadores PostgreSQL implementados con `pg`. Los repositorios encapsulan SQL y transacciones.
-4. **Presentación (`src/api`)**: rutas y controladores Express que convierten solicitudes HTTP en llamadas a casos de uso y serializan las respuestas.
-5. **Composition Root (`src/index.ts`)**: crea el pool, conecta repositorios, casos de uso y controladores mediante inyección manual de dependencias y monta las rutas.
-6. **Frontend (`frontend/src`)**: interfaz React que consume la API mediante Axios.
+La interfaz web (`frontend/`) organiza la operación diaria en cinco vistas principales accesibles desde la barra de navegación:
 
-Esta organización permite probar el dominio sin levantar HTTP ni PostgreSQL y reemplazar adaptadores sin introducir dependencias de infraestructura en las reglas centrales.
+- **Punto de Venta (`/ventas`)**: selección de vendedor, cliente opcional, búsqueda de productos por código interno o código de barras, ajuste de cantidades y cobro en `EFECTIVO`, `TRANSFERENCIA` o `TARJETA_CREDITO`. Aplica la política comercial vigente (descuento en efectivo, descuento para empleados e interés con tarjeta, configurable vía API), admite stock negativo por faltante (extensión 4a), exige firma en comprobantes de tarjeta y genera el ticket imprimible.
+- **Servicio Técnico (`/servicio-tecnico`)**: recepción de equipos con búsqueda, alta y edición de clientes (incluyendo correo electrónico opcional), asignación de técnico, fecha aproximada de salida e impresión de comprobantes. Gestiona el ciclo completo de reparación con una máquina de estados estricta:
+  ```text
+  PENDIENTE ──► EN_REPARACION ──► FINALIZADO ──► ENTREGADO
+  ```
+  Permite reasignar técnico, registrar diagnóstico y presupuesto, cargar repuestos con descuento atómico de stock, asociar opcionalmente un ticket de venta (`0..1`), consultar la línea de tiempo (`historial_estados_orden`), finalizar con mano de obra y registrar la entrega con cobro (`cobro_orden`) en una única transacción.
+- **Productos (`/productos`)**: alta, búsqueda y edición de catálogo por código interno, código de barras o nombre; ingreso atómico de stock; baja lógica (`activo = false`) sin alterar ventas o repuestos históricos; restauración rápida (`Ctrl+Z` / botón *Deshacer*) y reactivación automática al volver a registrar un código o código de barras inactivo.
+- **Personal (`/personal`)**: administración de vendedores (`VENDEDOR`) y técnicos (`TECNICO`) con legajo autogenerado (`LEG-0001`), edición de datos y baja lógica conservando el historial operativo.
+- **Dashboard de Gerencia (`/gerencia`)**: consolida los ingresos de `venta` y `cobro_orden` en horario de Argentina (`America/Argentina/Tucuman`) para evitar saltos de día o mes en UTC. Incluye selector compacto **Día | Mes** (`<input type="date" />` y `<input type="month" />`), desglose por medio de pago, ranking histórico de productos más vendidos y estado de órdenes por técnico.
 
-## Stack tecnológico
+---
 
-| Área | Tecnologías |
+## Arquitectura y stack tecnológico
+
+El backend sigue **Clean Architecture**, desacoplando las reglas de dominio de Express y PostgreSQL:
+
+1. **Dominio (`src/core`)**: entidades (`Cliente`, `Empleado`, `Producto`, `Venta`, `DetalleVenta`, `OrdenTrabajo`, `HistorialEstado`) y utilidades compartidas (`Dinero` en centavos enteros y manejo de fechas/meses en `America/Argentina/Tucuman`).
+2. **Aplicación (`src/application`)**: casos de uso y puertos de repositorio que orquestan las reglas del negocio.
+3. **Infraestructura (`src/infrastructure`)**: repositorios PostgreSQL con transacciones SQL (`BEGIN`/`COMMIT`/`ROLLBACK`), esquema inicial, migraciones y configuración de `Pool` con aislamiento de pruebas.
+4. **Presentación (`src/api`)**: rutas y controladores Express que validan parámetros HTTP y serializan respuestas JSON.
+5. **Composition Root (`src/index.ts`)**: inyección manual de dependencias, configuración de Express/CORS y registro de rutas.
+
+| Capa | Tecnologías |
 |---|---|
-| Backend | Node.js, TypeScript, Express 5, `pg` (node-postgres), CORS |
-| Base de datos | PostgreSQL 15, ejecutable localmente con Docker Compose |
-| Frontend | React 19, TypeScript, Vite 8, React Router 7, Axios |
-| Estilos | Tailwind CSS 3, PostCSS, Autoprefixer |
-| Pruebas | Jest 30, ts-jest, pruebas unitarias y de integración |
+| **Backend** | Node.js (ESM), TypeScript 5.9, Express 5, `pg` (node-postgres), CORS |
+| **Frontend** | React 19, TypeScript, Vite 8, React Router 7, Axios, Tailwind CSS 3, PostCSS, Autoprefixer |
+| **Base de datos** | PostgreSQL 15 (`postgres:15-alpine`) en Docker (`nova_db`, puerto `5432`) |
+| **Calidad y pruebas** | Jest 30, `ts-jest`, `oxlint` |
 
-### Interfaz frontend
-
-- `/servicio-tecnico`: busca clientes por nombre o apellido, selecciona técnicos por nombre, registra equipo/modelo/falla, fecha aproximada de salida e imprime las copias de recepción. El panel permite iniciar reparaciones, reasignar técnicos, registrar diagnóstico y presupuesto, administrar repuestos, consultar la línea de tiempo, finalizar, cobrar y entregar con impresión automática del comprobante.
-- `/ventas`: selecciona al vendedor, busca productos por código de barras, permite cambiar cantidades y quitar líneas, muestra descuentos/interés según la política y confirma el cobro. La compra de empleado aplica el 20 %. Tras el cobro se imprime el ticket y, para tarjeta, incluye una línea punteada para firma.
-- `/productos`: lista y busca el catálogo por código, código de barras o nombre; permite crear productos, editar código/nombre/precio, sumar unidades al stock y eliminar productos con baja lógica. Tras eliminar, `Ctrl+Z` (o el botón “Deshacer” del aviso) restaura el último producto eliminado. Si se vuelve a crear con el código o código de barras de un producto inactivo, el registro se reactiva y actualiza.
-- `/personal`: administra el personal activo con legajo automático, nombre, apellido y rol; permite registrar, editar y dar de baja lógica a vendedores y técnicos sin perder su historial.
-- `/gerencia`: presenta ventas del día, productos más vendidos y actividad de técnicos en tablas y gráficos simples.
-- La navegación superior permite alternar entre Servicio Técnico, Punto de Venta, Productos, Personal y Gerencia.
-
-## Modelo de dominio
-
-### Entidades principales
-
-- **Cliente**: identidad y datos de contacto; se asocia con órdenes de trabajo y opcionalmente con ventas.
-- **Empleado**: identifica vendedores y técnicos con legajo automático (`LEG-0001`), nombre, apellido, rol (`VENDEDOR`, `TECNICO`) y estado activo para baja lógica.
-- **Producto**: código interno, código de barras único, nombre, precio vigente, existencia de inventario y estado activo para baja lógica.
-- **Venta**: agrega detalles, vendedor, cliente opcional, método de pago, descuentos, interés y total.
-- **DetalleVenta**: producto, cantidad, precio unitario capturado y subtotal.
-- **OrdenTrabajo**: cliente, técnico asignado, equipo, modelo, falla reportada, fecha de creación, estado, mano de obra y repuestos utilizados.
-- **RepuestoUtilizado**: producto y cantidad utilizados en una orden; el precio unitario se conserva al persistir la línea.
-- **HistorialEstado**: conserva cada transición en `historial_estados_orden` (`id_orden`, `estado`, `fecha`) dentro de la misma transacción que actualiza la orden.
-
-### Estados y transiciones de una orden
-
-Los estados son `PENDIENTE`, `EN_REPARACION`, `FINALIZADO` y `ENTREGADO`. Las transiciones válidas son:
-
-```text
-PENDIENTE ──► EN_REPARACION ──► FINALIZADO ──► ENTREGADO
-```
-
-No se permite entregar una orden directamente desde `PENDIENTE`. Una orden `ENTREGADO` es terminal. Al finalizar, el total de la orden se calcula como mano de obra más la suma de precio unitario por cantidad para cada repuesto.
-
-### Reglas de venta
-
-- En efectivo se aplica el descuento comercial configurado (10 % por defecto).
-- La política de dominio contempla un descuento de empleado (20 %) y un porcentaje de interés para tarjeta de crédito.
-- Las compras con tarjeta requieren que el comprobante esté firmado.
-- La venta, sus detalles y las bajas de inventario se persisten dentro de una transacción SQL. Si falla una operación, se revierte la transacción.
-- Si una venta excede las existencias, se permite que el stock termine negativo, de acuerdo con la extensión 4a.
-
-El POS consulta `GET /api/ventas/politica` para reflejar los porcentajes configurados. La política predeterminada tiene 10 % de descuento en efectivo, 20 % para compradores empleados e interés de tarjeta en 0 %. Se configura con `INTERES_TARJETA_PORCENTAJE`, `DESCUENTO_EFECTIVO_PORCENTAJE` y `DESCUENTO_EMPLEADO_PORCENTAJE`.
-
-## API REST
-
-Base URL local: `http://localhost:3000`.
-
-Todas las solicitudes con body deben usar `Content-Type: application/json`. Los errores de validación o de dominio suelen responder `400` con `{ "error": "..." }`.
-
-| Método | Ruta | Descripción | Éxito |
-|---|---|---|---|
-| `GET` | `/api/ventas/politica` | Devuelve descuentos e interés configurados para el POS. | `200` |
-| `POST` | `/api/ventas` | Registra una venta, sus detalles y actualiza stock transaccionalmente. | `201` |
-| `GET` | `/api/productos?q=:texto` | Lista el catálogo o busca por código, código de barras o nombre. | `200` |
-| `POST` | `/api/productos` | Crea un producto o reactiva uno inactivo con el mismo código o código de barras. | `201` / `200` |
-| `PUT` | `/api/productos/:id` | Actualiza código, código de barras, nombre y/o precio de un producto. | `200` |
-| `PATCH` | `/api/productos/:id/stock` | Suma una cantidad entera positiva al stock existente. | `200` |
-| `DELETE` | `/api/productos/:id` | Aplica baja lógica (`activo = false`) sin borrar ventas históricas. | `200` |
-| `PATCH` | `/api/productos/:id/restaurar` | Reactiva un producto dado de baja (`activo = true`). | `200` |
-| `GET` | `/api/productos/:codigo` | Busca un producto activo por código interno o código de barras para el punto de venta. | `200` |
-| `GET` | `/api/empleados` | Lista empleados activos con legajo, nombre, apellido y rol. | `200` |
-| `POST` | `/api/empleados` | Registra un empleado; el legajo se genera automáticamente. | `201` |
-| `PUT` | `/api/empleados/:id` | Actualiza nombre, apellido y/o rol de un empleado activo. | `200` |
-| `DELETE` | `/api/empleados/:id` | Aplica baja lógica (`activo = false`) y conserva el historial asociado. | `200` |
-| `GET` | `/api/clientes/buscar?q=:nombre` | Busca coincidencias parciales en nombre, apellido o nombre completo (`ILIKE`). | `200` |
-| `POST` | `/api/clientes` | Registra un cliente con todos sus datos obligatorios. | `201` |
-| `GET` | `/api/ordenes-trabajo` | Lista órdenes con cliente, falla, estado y costo total. | `200` |
-| `POST` | `/api/ordenes-trabajo` | Registra una recepción de equipo en estado `PENDIENTE`. | `201` |
-| `PATCH` | `/api/ordenes-trabajo/:id/tecnico` | Asigna un técnico existente a la orden. | `200` |
-| `PATCH` | `/api/ordenes-trabajo/:id/estado` | Cambia el estado si la transición está permitida. | `200` |
-| `POST` | `/api/ordenes-trabajo/:id/repuestos` | Agrega un repuesto y descuenta su stock dentro de una transacción. | `200` |
-| `PATCH` | `/api/ordenes-trabajo/:id/diagnostico` | Registra diagnóstico y presupuesto de una orden en reparación. | `200` |
-| `POST` | `/api/ordenes-trabajo/:id/finalizar` | Asigna mano de obra y pasa la orden a `FINALIZADO`. | `200` |
-| `POST` | `/api/ordenes-trabajo/:id/entregar` | Registra la entrega y el cobro y pasa la orden a `ENTREGADO`. | `200` |
-| `GET` | `/api/ordenes-trabajo/:id/historial` | Devuelve los estados de la orden y sus fechas de cambio. | `200` |
-| `GET` | `/api/reportes/ventas-dia` | Totales y medios de pago del día, consolidando ventas y cobros técnicos entregados. | `200` |
-| `GET` | `/api/reportes/top-productos` | Ranking histórico de productos por unidades e importe vendido. | `200` |
-| `GET` | `/api/reportes/trabajos-tecnicos` | Órdenes por técnico, agrupadas por estado. | `200` |
-
-### Registrar una venta
-
-`POST /api/ventas`
-
-```json
-{
-  "idEmpleado": 2,
-  "metodoPago": "EFECTIVO",
-  "detalles": [
-    {
-      "codigoProducto": "7790000000013",
-      "cantidad": 2
-    }
-  ]
-}
-```
-
-`codigoProducto` acepta el código interno o el código de barras. El precio y stock se consultan en el catálogo; el campo heredado `precioUnitario`, si se envía, no reemplaza el precio persistido. `metodoPago` acepta `EFECTIVO`, `TRANSFERENCIA` o `TARJETA_CREDITO`. Para tarjeta se debe enviar además `"comprobanteTarjetaFirmado": true`. La respuesta `201` incluye `nroTicket` y un mensaje de confirmación.
-
-La consulta de catálogo acepta, por ejemplo, `GET /api/productos/7790000000013` y devuelve código interno, código de barras, nombre, precio unitario y stock. El listado `GET /api/productos?q=ram` devuelve las coincidencias parciales por código, código de barras o nombre, siempre ordenadas de forma ascendente por código.
-
-Para crear un producto, `POST /api/productos` recibe `{ "codigo": "P002", "codigoBarras": "7790000000020", "nombre": "SSD 1 TB", "precioUnitario": 120000, "stock": 5 }`; `codigoBarras` es opcional y, si se omite, usa el código interno. Si el código o el código de barras pertenece a un producto inactivo, el registro se reactiva y actualiza con los datos enviados, respondiendo `200`; si pertenece a uno activo, responde `400`. `PUT /api/productos/P002` acepta los mismos campos de datos (sin stock) y usa el código actual como identificador. `PATCH /api/productos/P002/stock` recibe `{ "cantidad": 10 }` y suma atómicamente las unidades al stock, sin reemplazar el valor existente.
-
-La eliminación es lógica: `DELETE /api/productos/P002` marca el producto como inactivo y `PATCH /api/productos/P002/restaurar` lo vuelve a activar. El listado y la búsqueda del punto de venta solo devuelven productos con `activo = true`; los registros inactivos permanecen en la tabla para conservar la integridad de ventas y repuestos históricos.
-
-La búsqueda de clientes se realiza mientras se escribe, por ejemplo `GET /api/clientes/buscar?q=ana`. La recepción requiere seleccionar un cliente de los resultados; no acepta solo texto libre.
-
-### Registrar una orden de trabajo
-
-`POST /api/ordenes-trabajo`
-
-```json
-{
-  "idCliente": 1,
-  "idVendedor": 2,
-  "idTecnico": 1,
-  "equipo": "Notebook",
-  "modelo": "ThinkPad E14",
-  "fallaReportada": "El equipo no enciende",
-  "fechaAproxSalida": "2026-11-20T23:59:00.000Z"
-}
-```
-
-`idCliente` debe existir en `cliente`; `idVendedor` debe identificar un empleado con rol `VENDEDOR` y `idTecnico` uno con rol `TECNICO`. Equipo, modelo y falla son obligatorios; `fechaAproxSalida` es opcional y se imprime en el comprobante de recepción. La respuesta `201` incluye `nroOrden` y el estado inicial `PENDIENTE`.
-
-### Registrar un cliente
-
-`POST /api/clientes`
-
-```json
-{
-  "nombre": "Ana",
-  "apellido": "Pérez",
-  "dni": "30200100",
-  "direccion": "Av. Central 123",
-  "telefono": "3514001000",
-  "codigoPostal": "5000"
-}
-```
-
-Los seis datos son obligatorios; DNI es único. La respuesta `201` incluye `idCliente` y los datos guardados.
-
-### Gestionar personal
-
-`POST /api/empleados`
-
-```json
-{
-  "nombre": "Ana",
-  "apellido": "García",
-  "rol": "VENDEDOR"
-}
-```
-
-`rol` solo acepta `VENDEDOR` o `TECNICO`. El legajo se genera automáticamente con el patrón `LEG-0001` y no se modifica desde la API. `PUT /api/empleados/:id` acepta cambios parciales de `nombre`, `apellido` y `rol`; `DELETE /api/empleados/:id` aplica baja lógica y el empleado deja de aparecer en `GET /api/empleados`, conservando sus ventas y órdenes históricas.
-
-### Listar órdenes
-
-`GET /api/ordenes-trabajo` devuelve un arreglo con esta forma:
-
-```json
-[
-  {
-    "nroOrden": 1,
-    "idCliente": 1,
-    "equipo": "Notebook",
-    "modelo": "ThinkPad E14",
-    "fallaReportada": "El equipo no enciende",
-    "estado": "PENDIENTE",
-    "costoTotal": 0,
-    "fechaAproxSalida": "2026-11-20T23:59:00.000Z",
-    "diagnostico": null,
-    "presupuesto": null,
-    "fechaEntrega": null,
-    "metodoPagoEntrega": null
-  }
-]
-```
-
-### Cambiar el estado
-
-`PATCH /api/ordenes-trabajo/1/estado`
-
-```json
-{ "estado": "EN_REPARACION", "idEmpleado": 1 }
-```
-
-El estado debe pertenecer al enum de órdenes y respetar el grafo de transiciones del dominio. Solo un empleado con rol `TECNICO` puede accionar el cambio; la entrega se realiza exclusivamente con `POST /:id/entregar`.
-
-### Agregar un repuesto
-
-`POST /api/ordenes-trabajo/1/repuestos`
-
-```json
-{
-  "codigoProducto": "P001",
-  "cantidad": 1,
-  "idEmpleado": 1
-}
-```
-
-`idEmpleado` debe identificar un técnico y la orden debe estar estrictamente en `EN_REPARACION`. La verificación de stock, el descuento en `producto`, la actualización del costo en `orden_trabajo` y el alta del repuesto se ejecutan en una única transacción con `ROLLBACK` ante cualquier fallo. La respuesta contiene `nroOrden`, `costoTotal` y `cantidadRepuestos`.
-
-### Registrar diagnóstico y presupuesto
-
-`PATCH /api/ordenes-trabajo/1/diagnostico`
-
-```json
-{ "diagnostico": "Placa de video dañada", "presupuesto": 45000, "idEmpleado": 1 }
-```
-
-Solo un técnico puede registrar el diagnóstico con la orden en `EN_REPARACION`. El diagnóstico y el presupuesto se guardan en la orden, se muestran en el panel y se imprimen en el comprobante de entrega.
-
-### Finalizar una orden
-
-`POST /api/ordenes-trabajo/1/finalizar`
-
-```json
-{ "costoManoObra": 12000, "idEmpleado": 1 }
-```
-
-El costo debe ser un número no negativo, `idEmpleado` debe identificar un técnico y la transición actual a `FINALIZADO` debe estar permitida. La respuesta incluye número, estado y costo total.
-
-### Entregar y cobrar una orden
-
-`POST /api/ordenes-trabajo/1/entregar`
-
-```json
-{ "idVendedor": 2, "metodoPago": "TRANSFERENCIA" }
-```
-
-Solo un empleado con rol `VENDEDOR` puede registrar la entrega de una orden en estado `FINALIZADO`. En una misma transacción se actualiza la orden a `ENTREGADO`, se guarda el cobro en `cobro_orden`, se asocia el vendedor y se agrega el estado al historial. La respuesta incluye `nroOrden`, `estado`, `importeCobrado`, `metodoPago`, `idVendedor` y `fechaEntrega`.
+---
 
 ## Puesta en marcha
 
-### Requisitos
+### Requisitos previos
 
-- Node.js 20 o superior y npm.
-- Docker con Docker Compose, o una instancia PostgreSQL 15 accesible.
+- **Node.js** 20 o superior y **npm**.
+- **Docker** y **Docker Compose** (o una instancia local de PostgreSQL 15).
 
-Las credenciales predeterminadas de PostgreSQL son para desarrollo local; deben cambiarse para cualquier entorno compartido o desplegado.
-
-### Base de datos
+### 1. Levantar PostgreSQL con Docker
 
 Desde la raíz del repositorio:
 
 ```bash
-docker compose --project-directory . -f src/docker-compose.yml up -d
+docker compose up -d
 ```
 
-El esquema está en `src/infrastructure/database/init.sql`. En una base nueva, PostgreSQL lo ejecuta al inicializar el volumen. El script crea tablas, restricciones, índices, migra estados e historial de órdenes anteriores y agrega seeds de desarrollo: técnico `1` (Nov@ Técnico), vendedor `2` (Nov@ Vendedor), cliente `1`, clientes de ejemplo Ana Pérez y Luis Gómez, y producto `P001` (`código de barras = 7790000000013`, `precio = 50000`, `stock = 10`). Los inserts de seed son idempotentes. Si el volumen ya existía y se modificó el esquema, se puede volver a aplicar el script:
+Esto inicia el contenedor `nova_db` en `localhost:5432` con zona horaria `America/Argentina/Tucuman` y volumen persistente `pgdata`.
+
+### 2. Esquema inicial y migraciones
+
+- **Base nueva**: PostgreSQL ejecuta automáticamente `src/infrastructure/database/init.sql` al crear el volumen, generando tablas, restricciones, índices y datos semilla idempotentes (técnico `1`, vendedor `2`, clientes de prueba y producto `P001`).
+- **Base existente**: tanto el esquema inicial como la migración disponible (`src/infrastructure/database/migrations/001_alineacion_tfi.sql`, idempotente y no destructiva) pueden aplicarse sin perder datos:
 
 ```bash
-docker compose --project-directory . -f src/docker-compose.yml exec -T postgres \
-  psql -U nova_admin -d nova_computacion < src/infrastructure/database/init.sql
+docker exec -i nova_db psql -U nova_admin -d nova_computacion -v ON_ERROR_STOP=1 < src/infrastructure/database/init.sql
+docker exec -i nova_db psql -U nova_admin -d nova_computacion -v ON_ERROR_STOP=1 < src/infrastructure/database/migrations/001_alineacion_tfi.sql
 ```
 
-### Backend
+### 3. Variables de entorno
 
-Instala dependencias desde la raíz:
+El backend y Docker Compose admiten las siguientes variables (todas con valores por defecto para desarrollo local):
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `PGHOST` | `localhost` | Host de PostgreSQL |
+| `PGPORT` | `5432` | Puerto de PostgreSQL |
+| `PGDATABASE` | `nova_computacion` | Base de datos de desarrollo (`nova_computacion_test` en `NODE_ENV=test`) |
+| `PGDATABASE_TEST` | `nova_computacion_test` | Base exclusiva para pruebas de integración |
+| `PGUSER` | `nova_admin` | Usuario de PostgreSQL |
+| `PGPASSWORD` | `nova_password` | Contraseña de PostgreSQL (solo desarrollo local) |
+| `TZ` / `PGTZ` | `America/Argentina/Tucuman` | Zona horaria del contenedor `nova_db` y sesiones PostgreSQL |
+| `PORT` | `3000` | Puerto HTTP de la API Express |
+| `DESCUENTO_EFECTIVO_PORCENTAJE` | `10` | Porcentaje de descuento por pago en efectivo |
+| `DESCUENTO_EMPLEADO_PORCENTAJE` | `20` | Porcentaje de descuento para compras de empleados |
+| `INTERES_TARJETA_PORCENTAJE` | `0` | Porcentaje de interés para tarjeta de crédito |
+
+### 4. Iniciar Backend y Frontend
+
+**Backend (desarrollo):**
 
 ```bash
 npm install
-```
-
-Inicia la API en modo local:
-
-```bash
 npx --yes tsx src/index.ts
 ```
 
-Por defecto el servidor escucha en `http://localhost:3000`.
+La API queda disponible en `http://localhost:3000`.
 
-### Frontend
-
-En otra terminal:
+**Frontend (desarrollo):**
 
 ```bash
-cd frontend
-npm install
-npm run dev
+npm --prefix frontend install
+npm --prefix frontend run dev
 ```
 
-Vite muestra la URL local (por defecto `http://localhost:5173`). La interfaz consume el backend en `http://localhost:3000`; Express habilita CORS.
+Vite sirve la interfaz en `http://localhost:5173` (consumiendo la API en `http://localhost:3000`).
 
-### Variables de entorno
-
-El backend admite las siguientes variables y usa estos valores por defecto:
-
-| Variable | Default |
-|---|---|
-| `PGHOST` | `localhost` |
-| `PGPORT` | `5432` |
-| `PGDATABASE` | `nova_computacion` |
-| `PGUSER` | `nova_admin` |
-| `PGPASSWORD` | `nova_password` |
-| `PORT` | `3000` |
-| `DESCUENTO_EFECTIVO_PORCENTAJE` | `10` |
-| `DESCUENTO_EMPLEADO_PORCENTAJE` | `20` |
-| `INTERES_TARJETA_PORCENTAJE` | `0` |
-
-Para ejecutar las pruebas de integración contra otra base, se pueden configurar las mismas variables en el entorno antes de ejecutar Jest.
-
-## Pruebas y build
-
-Desde la raíz, con PostgreSQL disponible para las pruebas de integración:
+**Frontend (build de producción y vista previa):**
 
 ```bash
+npm --prefix frontend run build
+npm --prefix frontend run preview
+```
+
+---
+
+## API REST
+
+URL base local: `http://localhost:3000`. Las solicitudes con cuerpo utilizan `Content-Type: application/json` y los errores de validación devuelven `{ "error": "..." }`.
+
+### Ventas (`/api/ventas`)
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/ventas/politica` | Obtiene los porcentajes vigentes de descuentos e interés. |
+| `PUT` | `/api/ventas/politica` | Actualiza en memoria la política comercial de descuentos e interés. |
+| `POST` | `/api/ventas` | Registra una venta, sus detalles y actualiza el stock en una transacción. |
+
+### Clientes (`/api/clientes`)
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/clientes/buscar?q=:texto` | Busca clientes por coincidencia parcial en nombre o apellido (mínimo 2 caracteres). |
+| `POST` | `/api/clientes` | Registra un cliente (DNI único y correo electrónico opcional). |
+| `PUT` | `/api/clientes/:id` | Actualiza datos de un cliente existente. |
+
+### Productos (`/api/productos`)
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/productos?q=:texto` | Lista productos activos ordenados por código o filtra por código, código de barras o nombre. |
+| `GET` | `/api/productos/:codigo` | Obtiene un producto activo por código interno o código de barras. |
+| `POST` | `/api/productos` | Crea un producto o reactiva uno inactivo con el mismo código o código de barras. |
+| `PUT` | `/api/productos/:id` | Actualiza código interno, código de barras, nombre y/o precio. |
+| `PATCH` | `/api/productos/:id/stock` | Suma atómicamente una cantidad entera positiva al stock actual. |
+| `DELETE` | `/api/productos/:id` | Aplica baja lógica (`activo = false`) preservando el historial. |
+| `PATCH` | `/api/productos/:id/restaurar` | Reactiva un producto dado de baja (`activo = true`). |
+
+### Personal (`/api/empleados`)
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/empleados` | Lista empleados activos con legajo autogenerado, nombre, apellido y rol. |
+| `POST` | `/api/empleados` | Registra un empleado (`VENDEDOR` o `TECNICO`). |
+| `PUT` | `/api/empleados/:id` | Actualiza nombre, apellido y/o rol de un empleado activo. |
+| `DELETE` | `/api/empleados/:id` | Aplica baja lógica (`activo = false`) conservando su historial. |
+
+### Servicio Técnico (`/api/ordenes-trabajo`)
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/ordenes-trabajo` | Lista las órdenes con cliente, técnico, estado, costos, repuestos y datos de entrega. |
+| `POST` | `/api/ordenes-trabajo` | Registra el ingreso de un equipo en estado `PENDIENTE`. |
+| `GET` | `/api/ordenes-trabajo/:id/historial` | Devuelve la línea de tiempo de transiciones de estado. |
+| `PATCH` | `/api/ordenes-trabajo/:id/tecnico` | Asigna o reasigna un técnico a la orden. |
+| `PATCH` | `/api/ordenes-trabajo/:id/estado` | Cambia el estado respetando las transiciones válidas y el rol técnico. |
+| `PATCH` | `/api/ordenes-trabajo/:id/diagnostico` | Registra diagnóstico y presupuesto sobre una orden en `EN_REPARACION`. |
+| `POST` | `/api/ordenes-trabajo/:id/repuestos` | Agrega un repuesto y descuenta su stock dentro de una transacción. |
+| `POST` | `/api/ordenes-trabajo/:id/finalizar` | Carga el costo de mano de obra y pasa la orden a `FINALIZADO`. |
+| `POST` | `/api/ordenes-trabajo/:id/entregar` | Registra entrega, cobro (`cobro_orden`) e historial, pasando a `ENTREGADO`. |
+
+### Reportes (`/api/reportes`)
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/reportes/ventas-dia?fecha=YYYY-MM-DD` | Consolida ventas y cobros técnicos entregados del día en `America/Argentina/Tucuman` (por defecto hoy; también acepta `?periodo=mes&mes=YYYY-MM`). |
+| `GET` | `/api/reportes/ventas-mensuales?mes=YYYY-MM` | Consolida ingresos, cantidad de operaciones y medios de pago de un mes completo en `America/Argentina/Tucuman` (por defecto el mes actual). |
+| `GET` | `/api/reportes/top-productos` | Ranking histórico de los 10 productos más vendidos por unidades e importe. |
+| `GET` | `/api/reportes/trabajos-tecnicos` | Resumen de órdenes agrupadas por técnico y estado. |
+
+---
+
+## Testing y validaciones
+
+### Validaciones estáticas y build
+
+```bash
+# Typecheck del backend y tests
+npx tsc --noEmit
+
+# Lint del frontend (oxlint)
+npm --prefix frontend run lint
+
+# Typecheck + build de producción del frontend
+npm --prefix frontend run build
+```
+
+### Suite de tests (`npm test`)
+
+Los tests están en `tests/` (unitarios en `tests/*.test.ts` y de integración en `tests/integration/*.test.ts`).
+
+- **Aislamiento de base de datos**: el script `npm test` ejecuta Jest con `NODE_ENV=test` y carga `tests/setup-test-db.ts` junto con `src/infrastructure/database/pg-config.ts`, forzando el uso exclusivo de **`nova_computacion_test`**. Existe una guarda de seguridad que aborta la ejecución si se intenta apuntar a `nova_computacion` o a cualquier otra base, protegiendo los datos locales dado que las pruebas de integración limpian tablas entre escenarios.
+- **Preparación de `nova_computacion_test`** (una sola vez dentro del contenedor `nova_db`):
+
+```bash
+docker exec nova_db psql -U nova_admin -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE nova_computacion_test;"
+docker exec -i nova_db psql -U nova_admin -d nova_computacion_test -v ON_ERROR_STOP=1 < src/infrastructure/database/init.sql
+docker exec -i nova_db psql -U nova_admin -d nova_computacion_test -v ON_ERROR_STOP=1 < src/infrastructure/database/migrations/001_alineacion_tfi.sql
+```
+
+- **Ejecución:**
+
+```bash
+# Suite completa (unitarios + integración contra nova_computacion_test)
 npm test
+
+# Solo tests unitarios (sin requerir PostgreSQL)
+npm test -- --testPathIgnorePatterns=tests/integration
 ```
 
-Las pruebas unitarias de dominio y las de integración de repositorios están en `tests/`. Las pruebas de integración utilizan la base `nova_computacion`; algunas limpian tablas para preparar sus escenarios, por lo que `PGDATABASE` debe apuntar a una base de pruebas aislada, nunca a una base con datos de negocio.
-
-Para verificar el frontend:
-
-```bash
-cd frontend
-npm run build
-npm run lint
-```
+---
 
 ## Estructura del proyecto
 
 ```text
-src/
-├── api/
-│   ├── controllers/
-│   └── routes/
-├── application/
-│   └── use-cases/
-├── core/
-│   ├── entities/
-│   └── shared/
-├── infrastructure/
-│   ├── database/
-│   └── repositories/
-└── index.ts                 # Composition Root del backend
-
-frontend/
-└── src/
-    ├── components/          # Formularios, tabla y modal de gestión
-    ├── pages/
-    ├── services/
-    └── App.tsx              # React Router
-
-tests/
-├── integration/
-└── *.test.ts
+.
+├── docker-compose.yml              # Servicio PostgreSQL 15 (nova_db, TZ Argentina)
+├── docs/                           # Documentación académica del TFI
+├── frontend/
+│   └── src/
+│       ├── components/             # Modales, formularios, tickets e impresión
+│       ├── pages/                  # ServicioTecnico, PuntoVenta, GestionProductos, GestionEmpleados, DashboardGerencia
+│       ├── services/               # Clientes HTTP (Axios)
+│       └── App.tsx                 # Enrutamiento (React Router)
+├── src/
+│   ├── api/
+│   │   ├── controllers/            # Controladores Express
+│   │   └── routes/                 # Definición de rutas REST
+│   ├── application/
+│   │   ├── ports/                  # Contratos de persistencia
+│   │   └── use-cases/              # Casos de uso por módulo
+│   ├── core/
+│   │   ├── entities/               # Entidades de dominio
+│   │   └── shared/                 # Dinero y utilidades de fecha/mes Argentina
+│   ├── infrastructure/
+│   │   ├── database/               # init.sql, migrations/ y pg-config.ts
+│   │   └── repositories/           # Repositorios PostgreSQL
+│   └── index.ts                    # Composition Root del backend
+└── tests/
+    ├── integration/                # Tests de repositorios contra nova_computacion_test
+    ├── setup-test-db.ts            # Guarda de seguridad para Jest
+    └── *.test.ts                   # Tests unitarios de dominio, casos de uso y controladores
 ```
+
+---
+
+## Documentación del TFI
+
+- [Tercer Avance TFI — Casos de Uso y Diseño](docs/casos_de_uso/tercer_avance_tfi.md)
+- [Modelo de Base de Datos](docs/arquitectura/modelo_base_datos.md)
+- [Documento de Visión](docs/requisitos/documento_vision.md)
+- [Especificación Complementaria](docs/requisitos/especificacion_complementaria.md)

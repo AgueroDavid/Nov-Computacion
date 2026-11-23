@@ -7,9 +7,16 @@ interface ModalGestionOrdenProps {
   idTecnico: number;
   diagnosticoInicial?: string | null;
   presupuestoInicial?: number | null;
+  costoTotalActual?: number;
   onClose: () => void;
   onSuccess: () => void | Promise<void>;
 }
+
+const formatoMoneda = new Intl.NumberFormat("es-AR", {
+  style: "currency",
+  currency: "ARS",
+  maximumFractionDigits: 2,
+});
 
 interface ApiErrorRespuesta {
   error?: string;
@@ -30,6 +37,7 @@ export default function ModalGestionOrden({
   idTecnico,
   diagnosticoInicial = null,
   presupuestoInicial = null,
+  costoTotalActual = 0,
   onClose,
   onSuccess,
 }: ModalGestionOrdenProps) {
@@ -139,10 +147,19 @@ export default function ModalGestionOrden({
       setError("Selecciona el técnico que realiza la reparación.");
       return;
     }
+    if (!codigoProducto.trim()) {
+      setError("Ingresa el código del repuesto.");
+      return;
+    }
+    const cantidadEntera = Number(cantidad);
+    if (!Number.isInteger(cantidadEntera) || cantidadEntera <= 0) {
+      setError("La cantidad del repuesto debe ser un entero mayor a cero.");
+      return;
+    }
     return completarOperacion("repuesto", () =>
       axios.post(`http://localhost:3000/api/ordenes-trabajo/${idOrden}/repuestos`, {
         codigoProducto: codigoProducto.trim(),
-        cantidad: Number.parseInt(cantidad, 10),
+        cantidad: cantidadEntera,
         idEmpleado: Number(tecnicoSeleccionado),
       }),
     );
@@ -154,9 +171,14 @@ export default function ModalGestionOrden({
       setError("Selecciona el técnico que realiza la reparación.");
       return;
     }
+    const costoNumerico = Number(costoManoObra);
+    if (costoManoObra.trim() === "" || !Number.isFinite(costoNumerico) || costoNumerico <= 0) {
+      setError("El costo de mano de obra debe ser un valor numérico mayor a cero.");
+      return;
+    }
     return completarOperacion("finalizar", () =>
       axios.post(`http://localhost:3000/api/ordenes-trabajo/${idOrden}/finalizar`, {
-        costoManoObra: Number(costoManoObra),
+        costoManoObra: costoNumerico,
         idEmpleado: Number(tecnicoSeleccionado),
       }),
     );
@@ -194,7 +216,9 @@ export default function ModalGestionOrden({
       >
         <header className="flex items-start justify-between border-b border-slate-200 px-6 py-5">
           <div>
-            <p className="text-sm font-medium text-blue-700">Orden #{idOrden}</p>
+            <p className="text-sm font-medium text-blue-700">
+              Orden #{idOrden} · Costo parcial: {formatoMoneda.format(costoTotalActual)}
+            </p>
             <h2 id="modal-orden-titulo" className="mt-1 text-xl font-semibold text-slate-900">
               Gestionar reparación
             </h2>
@@ -363,7 +387,7 @@ export default function ModalGestionOrden({
                     id="costo-mano-obra"
                     className={clasesInput}
                     type="number"
-                    min={0}
+                    min={0.01}
                     step="0.01"
                     required
                     value={costoManoObra}

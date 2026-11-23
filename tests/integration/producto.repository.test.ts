@@ -1,6 +1,7 @@
-import { Pool } from "pg";
+import type { Pool } from "pg";
 import { Dinero } from "../../src/core/shared/dinero";
 import { Producto } from "../../src/core/entities/producto";
+import { crearPoolPruebas } from "../../src/infrastructure/database/pg-config";
 import { ProductoRepository } from "../../src/infrastructure/repositories/producto.repository";
 
 describe("Integración: ProductoRepository con PostgreSQL Docker", () => {
@@ -8,13 +9,7 @@ describe("Integración: ProductoRepository con PostgreSQL Docker", () => {
   let repo: ProductoRepository;
 
   beforeAll(() => {
-    pool = new Pool({
-      host: process.env.PGHOST ?? "localhost",
-      port: Number(process.env.PGPORT ?? 5432),
-      database: process.env.PGDATABASE ?? "nova_computacion",
-      user: process.env.PGUSER ?? "nova_admin",
-      password: process.env.PGPASSWORD ?? "nova_password",
-    });
+    pool = crearPoolPruebas();
     repo = new ProductoRepository(pool);
   });
 

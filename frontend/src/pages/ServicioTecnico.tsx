@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FormularioRecepcion from "../components/FormularioRecepcion";
 import ModalNuevoCliente from "../components/ModalNuevoCliente";
 import PanelOrdenes from "../components/PanelOrdenes";
@@ -6,6 +6,13 @@ import PanelOrdenes from "../components/PanelOrdenes";
 export default function ServicioTecnico() {
   const [modalClienteAbierto, setModalClienteAbierto] = useState(false);
   const [mensajeCliente, setMensajeCliente] = useState("");
+  const [refreshOrdenes, setRefreshOrdenes] = useState(0);
+
+  useEffect(() => {
+    if (!mensajeCliente) return;
+    const timer = window.setTimeout(() => setMensajeCliente(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [mensajeCliente]);
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
@@ -24,22 +31,33 @@ export default function ServicioTecnico() {
 
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
           <div className="min-w-0 xl:col-span-8">
-            <PanelOrdenes />
+            <PanelOrdenes refreshKey={refreshOrdenes} />
           </div>
 
           <aside className="xl:sticky xl:top-4 xl:col-span-4">
-            <FormularioRecepcion onNuevoCliente={() => setModalClienteAbierto(true)} />
+            <FormularioRecepcion
+              onNuevoCliente={() => setModalClienteAbierto(true)}
+              onOrdenCreada={() => setRefreshOrdenes((actual) => actual + 1)}
+            />
           </aside>
         </div>
       </div>
 
       {mensajeCliente && (
-        <p
-          className="fixed right-8 top-24 z-50 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 shadow-lg"
+        <div
+          className="fixed right-8 top-24 z-50 flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 shadow-lg"
           role="status"
         >
-          {mensajeCliente}
-        </p>
+          <span>{mensajeCliente}</span>
+          <button
+            aria-label="Cerrar notificación"
+            className="rounded px-1.5 text-base leading-none text-emerald-700/80 hover:bg-emerald-100"
+            type="button"
+            onClick={() => setMensajeCliente("")}
+          >
+            ×
+          </button>
+        </div>
       )}
 
       {modalClienteAbierto && (

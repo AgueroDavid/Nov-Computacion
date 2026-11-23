@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS cliente (
     direccion       VARCHAR(250) NOT NULL,
     telefono        VARCHAR(30)  NOT NULL,
     codigo_postal   VARCHAR(20)  NOT NULL,
+    correo          VARCHAR(150),
     CONSTRAINT ck_cliente_dni_no_vacio CHECK (length(trim(dni)) > 0),
     CONSTRAINT ck_cliente_nombre_no_vacio CHECK (length(trim(nombre)) > 0),
     CONSTRAINT ck_cliente_apellido_no_vacio CHECK (length(trim(apellido)) > 0),
@@ -50,12 +51,14 @@ CREATE TABLE IF NOT EXISTS producto (
 CREATE TABLE IF NOT EXISTS venta (
     nro_ticket      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     fecha_hora      TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    subtotal        NUMERIC(12, 2) NOT NULL DEFAULT 0,
     total           NUMERIC(12, 2) NOT NULL,
     metodo_pago     VARCHAR(30) NOT NULL,
     descuento       NUMERIC(12, 2) NOT NULL DEFAULT 0,
     interes         NUMERIC(12, 2) NOT NULL DEFAULT 0,
     id_empleado     INTEGER NOT NULL,
     id_cliente      INTEGER,
+    CONSTRAINT ck_venta_subtotal_no_negativo CHECK (subtotal >= 0),
     CONSTRAINT ck_venta_total_no_negativo CHECK (total >= 0),
     CONSTRAINT ck_venta_descuento_no_negativo CHECK (descuento >= 0),
     CONSTRAINT ck_venta_interes_no_negativo CHECK (interes >= 0),
@@ -100,6 +103,7 @@ CREATE TABLE IF NOT EXISTS orden_trabajo (
     id_vendedor_registro  INTEGER,
     id_vendedor_entrega   INTEGER,
     fecha_entrega         TIMESTAMP WITH TIME ZONE,
+    nro_ticket_venta      INTEGER,
     CONSTRAINT ck_orden_equipo_no_vacio CHECK (length(trim(equipo)) > 0),
     CONSTRAINT ck_orden_modelo_no_vacio CHECK (length(trim(modelo)) > 0),
     CONSTRAINT ck_orden_estado CHECK (estado_actual IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO', 'ENTREGADO')),
@@ -114,7 +118,9 @@ CREATE TABLE IF NOT EXISTS orden_trabajo (
     CONSTRAINT fk_orden_vendedor_registro FOREIGN KEY (id_vendedor_registro)
         REFERENCES empleado (id_empleado) ON DELETE RESTRICT,
     CONSTRAINT fk_orden_vendedor_entrega FOREIGN KEY (id_vendedor_entrega)
-        REFERENCES empleado (id_empleado) ON DELETE RESTRICT
+        REFERENCES empleado (id_empleado) ON DELETE RESTRICT,
+    CONSTRAINT fk_orden_venta FOREIGN KEY (nro_ticket_venta)
+        REFERENCES venta (nro_ticket) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS historial_estado (
@@ -185,6 +191,7 @@ ALTER TABLE producto ADD CONSTRAINT ck_producto_codigo_barras_no_vacio
 -- Baja lógica: los productos inactivos se conservan para no romper las ventas históricas.
 ALTER TABLE producto ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT TRUE;
 
+ALTER TABLE cliente ADD COLUMN IF NOT EXISTS correo VARCHAR(150);
 ALTER TABLE cliente ALTER COLUMN nombre SET NOT NULL;
 ALTER TABLE cliente ALTER COLUMN apellido SET NOT NULL;
 ALTER TABLE cliente ALTER COLUMN dni SET NOT NULL;
@@ -203,6 +210,14 @@ ALTER TABLE cliente DROP CONSTRAINT IF EXISTS ck_cliente_telefono_no_vacio;
 ALTER TABLE cliente ADD CONSTRAINT ck_cliente_telefono_no_vacio CHECK (length(trim(telefono)) > 0);
 ALTER TABLE cliente DROP CONSTRAINT IF EXISTS ck_cliente_codigo_postal_no_vacio;
 ALTER TABLE cliente ADD CONSTRAINT ck_cliente_codigo_postal_no_vacio CHECK (length(trim(codigo_postal)) > 0);
+
+-- Subtotal histórico en venta (alineación con Modelo de Dominio).
+ALTER TABLE venta ADD COLUMN IF NOT EXISTS subtotal NUMERIC(12, 2) NOT NULL DEFAULT 0;
+UPDATE venta
+SET subtotal = GREATEST(total + descuento - interes, 0)
+WHERE subtotal = 0 AND total > 0;
+ALTER TABLE venta DROP CONSTRAINT IF EXISTS ck_venta_subtotal_no_negativo;
+ALTER TABLE venta ADD CONSTRAINT ck_venta_subtotal_no_negativo CHECK (subtotal >= 0);
 
 ALTER TABLE empleado ADD COLUMN IF NOT EXISTS apellido VARCHAR(100);
 UPDATE empleado SET apellido = 'No especificado' WHERE apellido IS NULL OR length(trim(apellido)) = 0;
@@ -237,6 +252,16 @@ ALTER TABLE orden_trabajo
     ADD COLUMN IF NOT EXISTS costo_mano_obra NUMERIC(12, 2) NOT NULL DEFAULT 0;
 ALTER TABLE orden_trabajo
     ADD COLUMN IF NOT EXISTS fecha_entrega TIMESTAMP WITH TIME ZONE;
+ALTER TABLE orden_trabajo
+    ADD COLUMN IF NOT EXISTS nro_ticket_venta INTEGER;
+ALTER TABLE orden_trabajo
+    DROP CONSTRAINT IF EXISTS fk_orden_venta;
+ALTER TABLE orden_trabajo
+    ADD CONSTRAINT fk_orden_venta FOREIGN KEY (nro_ticket_venta)
+    REFERENCES venta (nro_ticket) ON DELETE RESTRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_nro_ticket_venta
+    ON orden_trabajo (nro_ticket_venta)
+    WHERE nro_ticket_venta IS NOT NULL;
 UPDATE orden_trabajo
 SET equipo = COALESCE(NULLIF(trim(equipo), ''), 'Equipo no especificado'),
     modelo = COALESCE(NULLIF(trim(modelo), ''), 'Modelo no especificado')

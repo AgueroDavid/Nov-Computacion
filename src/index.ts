@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import { Pool } from "pg";
+import { obtenerConfiguracionPostgres } from "./infrastructure/database/pg-config";
 import {
   POLITICA_COMERCIAL_POR_DEFECTO,
   RegistrarVentaUseCase,
@@ -19,6 +20,7 @@ import { FinalizarOrdenUseCase } from "./application/use-cases/finalizar-orden.u
 import { ListarOrdenesUseCase } from "./application/use-cases/listar-ordenes.use-case";
 import { CrearClienteUseCase } from "./application/use-cases/crear-cliente.use-case";
 import { BuscarClientesUseCase } from "./application/use-cases/buscar-clientes.use-case";
+import { ActualizarClienteUseCase } from "./application/use-cases/actualizar-cliente.use-case";
 import { ClienteController } from "./api/controllers/cliente.controller";
 import { crearClienteRouter } from "./api/routes/cliente.routes";
 import { ClienteRepository } from "./infrastructure/repositories/cliente.repository";
@@ -52,30 +54,30 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const pool = new Pool({
-  host: process.env.PGHOST ?? "localhost",
-  port: Number(process.env.PGPORT ?? 5432),
-  database: process.env.PGDATABASE ?? "nova_computacion",
-  user: process.env.PGUSER ?? "nova_admin",
-  password: process.env.PGPASSWORD ?? "nova_password",
-});
+const pool = new Pool(obtenerConfiguracionPostgres());
 
 // Composition Root: conecta las implementaciones de infraestructura con la aplicación y la API.
 const ventaRepository = new VentaRepository(pool);
 const productoRepository = new ProductoRepository(pool);
 const empleadoRepository = new EmpleadoRepository(pool);
+function leerPorcentajeEnv(valor: string | undefined, defecto: number): number {
+  if (valor === undefined || valor.trim() === "") return defecto;
+  const numero = Number(valor);
+  return Number.isFinite(numero) && numero >= 0 ? numero : defecto;
+}
+
 const politicaComercial = {
-  descuentoEfectivoPorcentaje: Number(
-    process.env.DESCUENTO_EFECTIVO_PORCENTAJE
-      ?? POLITICA_COMERCIAL_POR_DEFECTO.descuentoEfectivoPorcentaje,
+  descuentoEfectivoPorcentaje: leerPorcentajeEnv(
+    process.env.DESCUENTO_EFECTIVO_PORCENTAJE,
+    POLITICA_COMERCIAL_POR_DEFECTO.descuentoEfectivoPorcentaje,
   ),
-  descuentoEmpleadoPorcentaje: Number(
-    process.env.DESCUENTO_EMPLEADO_PORCENTAJE
-      ?? POLITICA_COMERCIAL_POR_DEFECTO.descuentoEmpleadoPorcentaje,
+  descuentoEmpleadoPorcentaje: leerPorcentajeEnv(
+    process.env.DESCUENTO_EMPLEADO_PORCENTAJE,
+    POLITICA_COMERCIAL_POR_DEFECTO.descuentoEmpleadoPorcentaje,
   ),
-  interesTarjetaPorcentaje: Number(
-    process.env.INTERES_TARJETA_PORCENTAJE
-      ?? POLITICA_COMERCIAL_POR_DEFECTO.interesTarjetaPorcentaje,
+  interesTarjetaPorcentaje: leerPorcentajeEnv(
+    process.env.INTERES_TARJETA_PORCENTAJE,
+    POLITICA_COMERCIAL_POR_DEFECTO.interesTarjetaPorcentaje,
   ),
 };
 const registrarVentaUseCase = new RegistrarVentaUseCase(
@@ -134,7 +136,12 @@ app.use("/api/ordenes-trabajo", crearOrdenTrabajoRouter(ordenTrabajoController))
 const clienteRepository = new ClienteRepository(pool);
 const crearClienteUseCase = new CrearClienteUseCase(clienteRepository);
 const buscarClientesUseCase = new BuscarClientesUseCase(clienteRepository);
-const clienteController = new ClienteController(crearClienteUseCase, buscarClientesUseCase);
+const actualizarClienteUseCase = new ActualizarClienteUseCase(clienteRepository);
+const clienteController = new ClienteController(
+  crearClienteUseCase,
+  buscarClientesUseCase,
+  actualizarClienteUseCase,
+);
 app.use("/api/clientes", crearClienteRouter(clienteController));
 
 const obtenerProductoUseCase = new ObtenerProductoUseCase(productoRepository);

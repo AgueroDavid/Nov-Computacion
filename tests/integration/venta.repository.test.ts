@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import type { Pool } from "pg";
 import { Dinero } from "../../src/core/shared/dinero";
 import { Empleado, RolEmpleado } from "../../src/core/entities/empleado";
 import { Producto } from "../../src/core/entities/producto";
@@ -8,6 +8,7 @@ import {
   Venta,
   type PoliticaComercial,
 } from "../../src/core/entities/venta";
+import { crearPoolPruebas } from "../../src/infrastructure/database/pg-config";
 import { VentaRepository } from "../../src/infrastructure/repositories/venta.repository";
 
 describe("Integración: VentaRepository con PostgreSQL Docker", () => {
@@ -16,13 +17,7 @@ describe("Integración: VentaRepository con PostgreSQL Docker", () => {
   let vendedorId: number;
 
   beforeAll(() => {
-    pool = new Pool({
-      host: process.env.PGHOST ?? "localhost",
-      port: Number(process.env.PGPORT ?? 5432),
-      database: process.env.PGDATABASE ?? "nova_computacion",
-      user: process.env.PGUSER ?? "nova_admin",
-      password: process.env.PGPASSWORD ?? "nova_password",
-    });
+    pool = crearPoolPruebas();
     repo = new VentaRepository(pool);
   });
 
@@ -114,15 +109,17 @@ describe("Integración: VentaRepository con PostgreSQL Docker", () => {
     try {
       const resVenta = await client.query<{
         nro_ticket: number;
+        subtotal: string;
         total: string;
         metodo_pago: string;
         descuento: string;
       }>(
-        `SELECT nro_ticket, total, metodo_pago, descuento
+        `SELECT nro_ticket, subtotal, total, metodo_pago, descuento
          FROM venta`,
       );
 
       expect(resVenta.rows).toHaveLength(1);
+      expect(Number(resVenta.rows[0]?.subtotal)).toBe(100_000);
       expect(Number(resVenta.rows[0]?.total)).toBe(90_000);
       expect(resVenta.rows[0]?.metodo_pago).toBe("EFECTIVO");
       expect(Number(resVenta.rows[0]?.descuento)).toBe(10_000);
