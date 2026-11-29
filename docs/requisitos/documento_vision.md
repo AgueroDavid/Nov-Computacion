@@ -26,7 +26,7 @@ El Documento Visión tiene como propósito comunicar de manera concisa las grand
 ### 1.2 Alcance
 El sistema informático de **Nov@ Computación** comprende dos procesos principales de negocio:
 1. **Venta:** abarca desde el inicio del pedido en mostrador y la carga de productos hasta que la venta queda registrada definitivamente, el ticket de venta es emitido y el stock de los artículos se encuentra actualizado.
-2. **Servicio Técnico:** abarca desde el ingreso del equipo con el registro de datos del cliente y la generación de la orden de trabajo, pasando por el diagnóstico, el presupuesto y la reparación, hasta la entrega final del equipo, el cobro del servicio y la actualización de la orden a estado `"entregada"`.
+2. **Servicio Técnico:** abarca desde el ingreso del equipo con el registro de datos del cliente y la generación de la orden de trabajo (`PENDIENTE`), pasando por el diagnóstico, el presupuesto y la reparación (`EN_REPARACION`), hasta la finalización del trabajo (`FINALIZADO`), la entrega final del equipo y el registro del cobro del servicio.
 
 **Fuera de alcance:** quedan excluidas de esta etapa la **facturación electrónica** (ante organismo fiscal) y los **pagos online** mediante pasarelas web.
 

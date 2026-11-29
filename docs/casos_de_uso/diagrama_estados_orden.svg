@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1310 280" width="1310" height="280" role="img" aria-label="Diagrama de Transición de Estados - Orden de Trabajo">
+  <defs>
+    <marker id="arrow-state" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  
+  <rect width="1310" height="280" fill="#ffffff" />
+
+  
+  <text x="655" y="40" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Diagrama de Transición de Estados — Orden de Trabajo</text>
+
+  
+  <g stroke="#1e293b" stroke-width="2" fill="none">
+    
+    <line x1="63" y1="168" x2="232" y2="168" marker-end="url(#arrow-state)" />
+    
+    <line x1="366" y1="168" x2="538" y2="168" marker-end="url(#arrow-state)" />
+    
+    <line x1="808" y1="168" x2="1010" y2="168" marker-end="url(#arrow-state)" />
+    
+    <line x1="1188" y1="168" x2="1244" y2="168" marker-end="url(#arrow-state)" />
+  </g>
+
+  
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" text-anchor="middle">
+    
+    <text x="148" y="140" font-size="12.5" font-weight="700" fill="#0f172a">registrarIngreso()</text>
+    <text x="148" y="157" font-size="12" fill="#334155">/ crear orden</text>
+
+    
+    <text x="452" y="140" font-size="12.5" font-weight="700" fill="#0f172a">iniciarReparacion()</text>
+    <text x="452" y="157" font-size="12" fill="#334155">/ asignar técnico</text>
+
+    
+    <text x="909" y="140" font-size="12.5" font-weight="700" fill="#0f172a">finalizar() [manoObra &gt; 0]</text>
+    <text x="909" y="157" font-size="12" fill="#334155">/ sellar costo total</text>
+  </g>
+
+  
+  <circle cx="52" cy="168" r="11" fill="#0f172a" />
+
+  
+  <rect x="234" y="133" width="132" height="70" rx="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+  <text x="300" y="173" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">PENDIENTE</text>
+
+  
+  <rect x="540" y="112" width="268" height="112" rx="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+  <line x1="540" y1="148" x2="808" y2="148" stroke="#1e293b" stroke-width="1.5" />
+  <text x="674" y="135" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">EN_REPARACION</text>
+  <text x="674" y="176" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#1e293b">registrarDiagnostico(diag, presup)</text>
+  <text x="674" y="200" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#1e293b">agregarRepuesto(prod, cant) [ACID]</text>
+
+  
+  <rect x="1012" y="122" width="176" height="92" rx="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+  <line x1="1012" y1="158" x2="1188" y2="158" stroke="#1e293b" stroke-width="1.5" />
+  <text x="1100" y="145" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">FINALIZADO</text>
+  <text x="1100" y="189" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#334155">Bloqueado (inmutable)</text>
+
+  
+  <circle cx="1260" cy="168" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+  <circle cx="1260" cy="168" r="8.5" fill="#0f172a" />
+</svg>

@@ -75,7 +75,7 @@ El sistema de estudio comprende a **Nov@ Computación** subdividido en dos grand
 3. El equipo se deriva al **área técnica** para diagnóstico profundo, revisión de insumos necesarios y elaboración del **presupuesto**.
 4. Se informa el presupuesto al cliente para su **aceptación o rechazo**:
    - Si el cliente **rechaza**, se devuelve el equipo sin reparar y se cierra la gestión.
-   - Si el cliente **acepta**, el equipo pasa a estado **En Reparación**, el técnico realiza la intervención y optimización, y al finalizar notifica que el equipo está listo para retirar.
+   - Si el cliente **acepta**, el equipo pasa a estado **`EN_REPARACION`**, el técnico realiza la intervención y optimización, y al concluir la orden pasa a **`FINALIZADO`** y se notifica que el equipo está listo para retirar.
 5. En el retiro, se valida la identidad (DNI) y la orden, se cobra el importe del servicio, se cierra la OST y se entrega el equipo junto con su comprobante.
 
 ---

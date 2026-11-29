@@ -16,6 +16,14 @@
           <line x1="9" y1="3" x2="9" y2="21"></line>
         </svg>
       </button>
+      <button id="btn-projector-menu" class="btn-ghost sm projector-menu-btn" type="button" title="Abrir/cerrar menú lateral (Atajo: M)" aria-label="Abrir o cerrar menú lateral" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <span>Menú (M)</span>
+      </button>
       <a href="#portada" class="brand" data-nav="portada">
         <span class="brand-badge">TFI</span>
         <span class="brand-text">
@@ -37,6 +45,21 @@
     </div>
 
     <div class="topbar-right">
+      <button id="btn-projector-mode" class="btn-ghost sm projector-toggle-btn" type="button" title="Activar/desactivar Modo Proyector de alto contraste (Atajo: P)" aria-pressed="false">
+        <span class="projector-dot" aria-hidden="true"></span>
+        <span>Modo Proyector (P)</span>
+      </button>
+
+      <button id="btn-fullscreen" class="btn-ghost sm fullscreen-toggle-btn" type="button" title="Entrar o salir de pantalla completa (Atajo: F)" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <span>Pantalla completa (F)</span>
+      </button>
+
       <div class="font-controls" role="group" aria-label="Tamaño de letra para proyector">
         <button id="btn-font-dec" class="icon-btn sm" type="button" title="Reducir tamaño de texto">A-</button>
         <button id="btn-font-inc" class="icon-btn sm" type="button" title="Aumentar tamaño de texto para proyector">A+</button>
@@ -77,6 +100,7 @@
   </header>
 
   <div class="layout" id="app-layout">
+    <div id="projector-backdrop" class="projector-backdrop hidden" aria-hidden="true"></div>
     <!-- Barra lateral fija colapsable -->
     <aside class="sidebar" id="sidebar" aria-label="Índice de la presentación">
       <div class="sidebar-search">
@@ -286,7 +310,7 @@
             <div class="callout callout-ok">
               <h3>Solución Adecuada</h3>
               <p>
-                Un sistema informático centralizado que permita registrar <strong>ventas de mostrador</strong> (cargar productos, calcular totales y descuentos automáticamente, actualizar el stock y emitir tickets) y gestionar el <strong>servicio técnico</strong> mediante órdenes de trabajo con duplicado, seguimiento de estados (<code>recibida → diagnosticada → reparada → entregada</code>) y registro del cobro en base de datos, asegurando comprobantes formales para los clientes e información confiable y ordenada para la administración.
+                Un sistema informático centralizado que permita registrar <strong>ventas de mostrador</strong> (cargar productos, calcular totales y descuentos automáticamente, actualizar el stock y emitir tickets) y gestionar el <strong>servicio técnico</strong> mediante órdenes de trabajo con duplicado, seguimiento de estados (<code>PENDIENTE → EN_REPARACION → FINALIZADO</code>) y registro del cobro en base de datos, asegurando comprobantes formales para los clientes e información confiable y ordenada para la administración.
               </p>
             </div>
           </div>
@@ -538,7 +562,7 @@
                 <tr><td><span class="http patch">PATCH</span></td><td><code>/api/ordenes-trabajo/:id/diagnostico</code></td><td>Registra diagnóstico técnico y presupuesto solo en <code>EN_REPARACION</code>.</td></tr>
                 <tr><td><span class="http post">POST</span></td><td><code>/api/ordenes-trabajo/:id/repuestos</code></td><td>Asocia repuesto y descuenta stock atómicamente en <code>EN_REPARACION</code>.</td></tr>
                 <tr><td><span class="http post">POST</span></td><td><code>/api/ordenes-trabajo/:id/finalizar</code></td><td>Sella mano de obra (&gt; 0) y cierra la orden a <code>FINALIZADO</code>.</td></tr>
-                <tr><td><span class="http post">POST</span></td><td><code>/api/ordenes-trabajo/:id/entregar</code></td><td>Registra entrega, cobro (<code>cobro_orden</code>) e historial pasando a <code>ENTREGADO</code>.</td></tr>
+                <tr><td><span class="http post">POST</span></td><td><code>/api/ordenes-trabajo/:id/entregar</code></td><td>Registra entrega (<code>fecha_entrega</code>) y cobro (<code>cobro_orden</code>) sobre una orden en estado <code>FINALIZADO</code>.</td></tr>
 
                 <tr><td rowspan="7"><strong>Productos</strong></td><td><span class="http get">GET</span></td><td><code>/api/productos?q=</code></td><td>Lista catálogo activo o filtra por código interno, barras o nombre.</td></tr>
                 <tr><td><span class="http get">GET</span></td><td><code>/api/productos/:codigo</code></td><td>Lookup inmediato por código interno o lector de código de barras.</td></tr>
@@ -612,7 +636,7 @@
                   <td><strong>CU 3 · Registrar Entrega y Cobro</strong><br /><small>Cierre operativo y financiero</small></td>
                   <td><a class="trace-contract-link" href="#co-entrega" data-jump="co-entrega" data-uml-tab="contratos"><code>CO9–CO12</code></a><br /><small>IniciarEntrega, IngresarNumeroDeOrden, ConfirmarDetalleDelTrabajo, RealizarPago</small></td>
                   <td><code>OrdenDeTrabajo</code>, <code>Vendedor</code>, <code>Tecnico</code> (pasivo), <code>Pago</code>, <code>Venta</code> (0..1)</td>
-                  <td><span class="state-pill ok">FINALIZADO</span> → <span class="state-pill done">ENTREGADO</span> (estado terminal)</td>
+                  <td><span class="state-pill ok">FINALIZADO</span> (estado terminal; registra entrega y cobro)</td>
                   <td><code>orden_trabajo</code>, <code>cobro_orden</code>, <code>historial_estados_orden</code>, <code>empleado</code></td>
                   <td>
                     <code>GET /api/ordenes-trabajo/:id/historial</code><br />
@@ -667,7 +691,7 @@
               <div class="quality-badge">Dominio Blindado</div>
               <h3>Máquina de Estados e Inmutabilidad</h3>
               <p>
-                <code>OrdenTrabajo.cambiarEstado()</code> valida estrictamente las transiciones <code>PENDIENTE → EN_REPARACION → FINALIZADO → ENTREGADO</code> y la base lo refuerza con <code>CHECK</code> constraints. En <code>FINALIZADO</code> y <code>ENTREGADO</code>, el método <code>exigirEditable()</code> bloquea toda modificación de repuestos, técnico o mano de obra.
+                <code>OrdenTrabajo.cambiarEstado()</code> valida estrictamente las transiciones <code>PENDIENTE → EN_REPARACION → FINALIZADO</code> y la base lo refuerza con <code>CHECK</code> constraints. Una vez en estado <code>FINALIZADO</code>, el método <code>exigirEditable()</code> bloquea toda modificación de repuestos, técnico o mano de obra.
               </p>
             </div>
             <div class="quality-card">
@@ -752,6 +776,9 @@
       <div id="global-search-results" class="global-search-results"></div>
     </div>
   </div>
+
+  <!-- Toast flotante de atajos para Modo Proyector -->
+  <div id="projector-toast" class="projector-toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
   <!-- Scripts 100% locales (funcionan tanto en http://localhost:4173 como en file:// sin CORS) -->
   <script src="./vendor/marked.min.js"></script>

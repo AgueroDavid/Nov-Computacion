@@ -1435,6 +1435,392 @@ svg .actor-line {
   }
 }
 
+/* ==================== CONTROLES Y MODO PROYECTOR (AULA / CAÑÓN) ==================== */
+.projector-menu-btn {
+  display: none;
+}
+
+.projector-toggle-btn,
+.fullscreen-toggle-btn {
+  gap: 0.4rem;
+}
+
+.projector-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  display: inline-block;
+  flex-shrink: 0;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.projector-toggle-btn.is-active {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+
+.projector-toggle-btn.is-active:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.projector-toggle-btn.is-active .projector-dot {
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.3);
+}
+
+.fullscreen-toggle-btn.is-active {
+  background: var(--bg-accent-soft);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.projector-backdrop {
+  position: fixed;
+  inset: var(--topbar-height) 0 0 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(2px);
+  z-index: 75;
+}
+
+.projector-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 120;
+  background: #0f172a;
+  color: #ffffff;
+  border: 1.5px solid #38bdf8;
+  border-radius: 10px;
+  padding: 0.72rem 1.1rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.35);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.projector-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1260px) {
+  .topbar {
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+  }
+  .topbar-center {
+    max-width: 240px;
+  }
+  .brand-text small {
+    display: none;
+  }
+  .proto-btn span {
+    display: none;
+  }
+}
+
+/* Estilos activos SOLO cuando body.projector-mode está encendido */
+body.projector-mode {
+  background: #f8fafc;
+  color: #000000;
+  font-size: 18.5px;
+  line-height: 1.55;
+}
+
+body.projector-mode .topbar {
+  background: #ffffff;
+  border-bottom: 2px solid #334155;
+}
+
+body.projector-mode #btn-toggle-sidebar {
+  display: none;
+}
+
+body.projector-mode #btn-projector-menu {
+  display: inline-flex;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border: 1.5px solid #1e3a8a;
+  font-weight: 700;
+}
+
+body.projector-mode #btn-projector-menu:hover {
+  background: #dbeafe;
+}
+
+body.projector-mode .sidebar {
+  transform: translateX(-100%);
+  z-index: 80;
+  background: #ffffff;
+  border-right: 2px solid #334155;
+  box-shadow: 0 20px 52px rgba(15, 23, 42, 0.38);
+}
+
+body.projector-mode.projector-drawer-open .sidebar {
+  transform: translateX(0);
+}
+
+body.projector-mode .main-content {
+  margin-left: 0 !important;
+  padding: 1.5rem 2vw 3.5rem;
+}
+
+body.projector-mode .page-section,
+body.projector-mode .page-footer {
+  max-width: min(1400px, 96vw);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body.projector-mode .section-header {
+  border-bottom: 2.5px solid #334155;
+}
+
+body.projector-mode .section-kicker,
+body.projector-mode .hero-kicker {
+  font-size: 0.88rem;
+  color: #1e3a8a;
+  font-weight: 800;
+}
+
+body.projector-mode .section-header h1,
+body.projector-mode .hero-title {
+  font-size: 34px;
+  line-height: 1.2;
+  color: #000000;
+}
+
+body.projector-mode .content-card h2,
+body.projector-mode .markdown-body h2 {
+  font-size: 30px;
+  line-height: 1.25;
+  color: #000000;
+  border-bottom: 2px solid #475569;
+}
+
+body.projector-mode h3,
+body.projector-mode .markdown-body h3,
+body.projector-mode .stack-card h3,
+body.projector-mode .quality-card h3,
+body.projector-mode .quick-card h3 {
+  font-size: 23px;
+  line-height: 1.3;
+  color: #000000;
+}
+
+body.projector-mode p,
+body.projector-mode li,
+body.projector-mode strong,
+body.projector-mode .markdown-body p,
+body.projector-mode .markdown-body li,
+body.projector-mode .section-header p,
+body.projector-mode .stack-card p,
+body.projector-mode .quality-card p,
+body.projector-mode .quick-card p,
+body.projector-mode .hero-subtitle {
+  color: #000000;
+  font-size: 18.5px;
+  line-height: 1.55;
+}
+
+body.projector-mode .meta-label,
+body.projector-mode .kpi-label,
+body.projector-mode .section-lead,
+body.projector-mode .page-footer,
+body.projector-mode small,
+body.projector-mode .nav-sublist a {
+  color: #1e293b;
+}
+
+body.projector-mode .content-card,
+body.projector-mode .hero-card,
+body.projector-mode .stack-card,
+body.projector-mode .quality-card,
+body.projector-mode .meta-item,
+body.projector-mode .team-box,
+body.projector-mode .kpi-card,
+body.projector-mode .quick-card {
+  background: #ffffff;
+  border: 1.5px solid #334155;
+  color: #000000;
+}
+
+body.projector-mode code {
+  background: #e2e8f0;
+  color: #000000;
+  border: 1px solid #64748b;
+  font-size: 0.92em;
+}
+
+/* Tablas de alto contraste y resaltado de fila guía para cañón */
+body.projector-mode table {
+  font-size: 16.5px;
+  line-height: 1.48;
+  border: 1.5px solid #334155;
+  color: #000000;
+}
+
+body.projector-mode thead th {
+  background: #1e3a8a !important;
+  color: #ffffff !important;
+  border: 1.5px solid #1e3a8a;
+  padding: 0.78rem 0.95rem;
+  font-weight: 800;
+}
+
+body.projector-mode tbody td {
+  padding: 0.72rem 0.95rem;
+  border: 1.5px solid #475569;
+  color: #000000;
+}
+
+body.projector-mode tbody tr:nth-child(even) {
+  background: #f1f5f9;
+}
+
+body.projector-mode tbody tr:hover,
+body.projector-mode tbody tr:hover td {
+  background: #dbeafe !important;
+  color: #000000 !important;
+}
+
+/* Badges de alto contraste */
+body.projector-mode .quick-badge,
+body.projector-mode .stack-tag,
+body.projector-mode .quality-badge,
+body.projector-mode .nav-badge-anexo {
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 0.82rem;
+  padding: 0.22rem 0.65rem;
+}
+
+body.projector-mode .state-pill {
+  border: 1.5px solid #334155;
+  font-size: 0.86rem;
+  padding: 0.2rem 0.55rem;
+  color: #000000;
+}
+
+body.projector-mode .state-pill.info { background: #bae6fd; color: #0c4a6e; border-color: #0369a1; }
+body.projector-mode .state-pill.warn { background: #fde68a; color: #78350f; border-color: #b45309; }
+body.projector-mode .state-pill.ok { background: #bbf7d0; color: #14532d; border-color: #15803d; }
+body.projector-mode .state-pill.done { background: #ddd6fe; color: #4c1d95; border-color: #6d28d9; }
+
+body.projector-mode .http {
+  font-size: 0.86rem;
+  padding: 0.2rem 0.55rem;
+  border: 1.5px solid currentColor;
+}
+
+body.projector-mode .http.get { background: #dbeafe; color: #1e3a8a; }
+body.projector-mode .http.post { background: #bbf7d0; color: #14532d; }
+body.projector-mode .http.put,
+body.projector-mode .http.patch { background: #fde68a; color: #78350f; }
+body.projector-mode .http.delete { background: #fecaca; color: #7f1d1d; }
+
+/* Diagramas y Vista Ampliada optimizados para proyector */
+body.projector-mode .diagram-card {
+  width: 100%;
+  background: #ffffff;
+  border: 2px solid #334155;
+}
+
+body.projector-mode .diagram-header {
+  background: #e2e8f0;
+  border-bottom: 1.5px solid #475569;
+  padding: 0.75rem 1.15rem;
+}
+
+body.projector-mode .diagram-title {
+  font-size: 1.05rem;
+  color: #000000;
+}
+
+body.projector-mode .diagram-viewport {
+  background: #ffffff !important;
+  padding: 1.4rem;
+  width: 100%;
+}
+
+body.projector-mode .diagram-viewport svg,
+body.projector-mode .modal-stage svg {
+  filter: contrast(1.12);
+}
+
+body.projector-mode .diagram-viewport svg .edgeLabel text,
+body.projector-mode .modal-stage svg .edgeLabel text,
+body.projector-mode .diagram-viewport svg .edgeLabel tspan,
+body.projector-mode .modal-stage svg .edgeLabel tspan {
+  fill: #000000 !important;
+  color: #000000 !important;
+}
+
+body.projector-mode .diagram-viewport svg .edgeLabel rect,
+body.projector-mode .modal-stage svg .edgeLabel rect,
+body.projector-mode .diagram-viewport svg .relationshipLabelBox,
+body.projector-mode .modal-stage svg .relationshipLabelBox {
+  fill: #ffffff !important;
+  stroke: #475569 !important;
+}
+
+body.projector-mode .diagram-viewport svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+body.projector-mode .modal-shell {
+  width: 97vw;
+  height: 96vh;
+  border: 2px solid #1e293b;
+  background: #ffffff;
+}
+
+body.projector-mode .modal-header,
+body.projector-mode .modal-footer {
+  background: #e2e8f0;
+  border-color: #475569;
+  color: #000000;
+}
+
+body.projector-mode .modal-title-wrap h3 {
+  font-size: 1.2rem;
+  color: #000000;
+}
+
+body.projector-mode .modal-controls {
+  gap: 0.65rem;
+}
+
+body.projector-mode .modal-controls .icon-btn,
+body.projector-mode .modal-controls .btn-ghost,
+body.projector-mode .modal-controls .btn-danger {
+  min-width: 48px;
+  height: 46px;
+  padding: 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: 1.5px solid #334155;
+}
+
+body.projector-mode .modal-controls .zoom-readout {
+  font-size: 1.05rem;
+  min-width: 68px;
+  color: #000000;
+}
+
+body.projector-mode .modal-canvas {
+  background: #ffffff !important;
+}
+
 @media print {
   .topbar, .sidebar, .subtabs, #btn-edit-portada {
     display: none !important;

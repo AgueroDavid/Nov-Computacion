@@ -47,32 +47,8 @@ function extractMermaidBlocks(markdown, sourceName) {
 
 const EXTRA_BLOCKS = [
   {
-    source: "presentacion/app.js (Estados OrdenTrabajo)",
-    index: 1,
-    code: [
-      "stateDiagram-v2",
-      "    direction LR",
-      "",
-      '    state "PENDIENTE" as PENDIENTE',
-      '    state "EN_REPARACION" as EN_REPARACION',
-      "    EN_REPARACION : registrarDiagnostico(diag, presup)",
-      "    EN_REPARACION : agregarRepuesto(prod, cant) [ACID]",
-      "",
-      '    state "FINALIZADO" as FINALIZADO',
-      "    FINALIZADO : Bloqueado (inmutable)",
-      "",
-      '    state "ENTREGADO" as ENTREGADO',
-      "",
-      "    [*] --> PENDIENTE : registrarIngreso()<br/>/ vendedor",
-      "    PENDIENTE --> EN_REPARACION : iniciarReparacion()<br/>/ técnico",
-      "    EN_REPARACION --> FINALIZADO : finalizar(manoObra > 0)<br/>/ sella costo total",
-      "    FINALIZADO --> ENTREGADO : entregar(vendedor, pago)<br/>/ cobro_orden [ACID]",
-      "    ENTREGADO --> [*]",
-    ].join("\n"),
-  },
-  {
     source: "presentacion/app.js (Clean Architecture)",
-    index: 2,
+    index: 1,
     code: [
       "flowchart LR",
       '    UI["Frontend SPA<br/>React 19 + Vite + Tailwind<br/>(Puerto 5173)"] -->|Axios HTTP JSON| API["Presentación API<br/>Express 5 Controllers & Routes<br/>src/api (Puerto 3000)"]',

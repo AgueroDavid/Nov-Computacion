@@ -48,7 +48,7 @@ Comprende los términos del dominio y el diccionario de datos correspondientes a
 | 10 | **Diagnóstico** | Evaluación técnica realizada sobre un equipo ingresado para identificar la causa de la falla y determinar los trabajos o repuestos necesarios. | Informe técnico |
 | 11 | **Duplicado de orden** | Copia impresa de la orden de trabajo que se entrega firmada al cliente como constancia de recepción de su equipo. | Copia de orden / Talón del cliente |
 | 12 | **Equipo** | Dispositivo electrónico o informático (PC, notebook, periférico, etc.) entregado por un cliente al servicio técnico para su reparación. | Dispositivo / Artículo a reparar |
-| 13 | **Estado de la orden** | Situación vigente en el ciclo de vida de una orden de trabajo (`PENDIENTE` / recibida, `EN_REPARACION`, `FINALIZADO`, `ENTREGADO`). | Estado OST |
+| 13 | **Estado de la orden** | Situación vigente en el ciclo de vida de una orden de trabajo (`PENDIENTE`, `EN_REPARACION`, `FINALIZADO`). | Estado OST |
 | 14 | **Fecha aproximada de salida** | Fecha estimada de finalización y entrega del equipo informada al cliente al momento de registrar el ingreso. | Fecha estimada de entrega |
 | 15 | **Interés de tarjeta** | Recargo porcentual vigente establecido para operaciones abonadas con tarjeta de crédito. | Recargo financiero |
 | 16 | **Lector de código de barras** | Dispositivo periférico de entrada que escanea el código de barras de los productos para agilizar su carga en el punto de venta. | Escáner |
@@ -111,7 +111,7 @@ Comprende los términos del dominio y el diccionario de datos correspondientes a
 | `fallaReportada` | Descripción del problema informado por el cliente al ingresar el equipo. | Texto libre (`Text`) | Hasta 500 caracteres |
 | `diagnostico` | Detalle técnico de la falla detectada en el taller. | Texto libre (`Text`) | Hasta 1000 caracteres (registrado en reparación) |
 | `presupuesto` | Importe estimado de reparación informado al cliente. | Moneda (`Decimal(12,2)`) | `>= 0.00` |
-| `estado` | Estado vigente dentro del ciclo de vida de la orden. | Enumeración (`String`) | `PENDIENTE` (recibida), `EN_REPARACION`, `FINALIZADO`, `ENTREGADO` (entregada) |
+| `estado` | Estado vigente dentro del ciclo de vida de la orden. | Enumeración (`String`) | `PENDIENTE`, `EN_REPARACION`, `FINALIZADO` |
 
 ### 3.6 Producto
 | Atributo | Descripción | Formato | Rango de Valores |

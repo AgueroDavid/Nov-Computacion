@@ -24,7 +24,9 @@
     fontSize: "nova_pres_fontsize",
     protoUrl: "nova_pres_proto_url",
     portada: "nova_pres_portada_v2",
+    projectorSession: "nova_pres_projector_mode",
   };
+  let projectorToastTimer = null;
 
   // Almacén de diagramas Mermaid (id -> { source, title })
   const diagramRegistry = new Map();
@@ -289,6 +291,12 @@
     const estadosVenta = extractSection(
       md,
       /### 4\. Diagrama de Transición de Estados: Venta/i,
+      /\n(?:#### Diagrama de Transición de Estados: Orden de Trabajo|---\s*\n\s*### 5\. Modelo de Análisis)/i,
+    );
+
+    const estadosOrdenSection = extractSection(
+      md,
+      /#### Diagrama de Transición de Estados: Orden de Trabajo/i,
       /\n---\s*\n\s*### 5\. Modelo de Análisis/i,
     );
 
@@ -298,31 +306,16 @@
       null,
     );
 
-    const estadosOrdenMd = [
-      "### 5. Diagrama de Transición de Estados: Orden de Trabajo (Sincronizado con Código)",
-      "Refleja la máquina de estados estricta implementada en `src/core/entities/orden-trabajo.ts` y validada por `CHECK` en PostgreSQL (`historial_estados_orden`).",
-      "",
-      "```mermaid",
-      "stateDiagram-v2",
-      "    direction LR",
-      "",
-      '    state "PENDIENTE" as PENDIENTE',
-      '    state "EN_REPARACION" as EN_REPARACION',
-      "    EN_REPARACION : registrarDiagnostico(diag, presup)",
-      "    EN_REPARACION : agregarRepuesto(prod, cant) [ACID]",
-      "",
-      '    state "FINALIZADO" as FINALIZADO',
-      "    FINALIZADO : Bloqueado (inmutable)",
-      "",
-      '    state "ENTREGADO" as ENTREGADO',
-      "",
-      "    [*] --> PENDIENTE : registrarIngreso()<br/>/ vendedor",
-      "    PENDIENTE --> EN_REPARACION : iniciarReparacion()<br/>/ técnico",
-      "    EN_REPARACION --> FINALIZADO : finalizar(manoObra > 0)<br/>/ sella costo total",
-      "    FINALIZADO --> ENTREGADO : entregar(vendedor, pago)<br/>/ cobro_orden [ACID]",
-      "    ENTREGADO --> [*]",
-      "```",
-    ].join("\n");
+    const estadosOrdenMd = estadosOrdenSection
+      ? estadosOrdenSection.replace(
+          /^#### Diagrama de Transición de Estados: Orden de Trabajo/im,
+          "### 4.2 Diagrama de Transición de Estados: Orden de Trabajo",
+        )
+      : [
+          "### 4.2 Diagrama de Transición de Estados: Orden de Trabajo",
+          "",
+          "![Diagrama de Transición de Estados — Orden de Trabajo](./diagrama_estados_orden.svg)",
+        ].join("\n");
 
     const blocks = [
       { id: "cu-registrar-venta", group: "casos-uso", badge: "CU 1 · Punto de Venta", md: cu1 },
@@ -1206,10 +1199,11 @@
       }
     });
 
-    // Atajos globales: Ctrl+K, /, B, ESC, +, -, 0
+    // Atajos globales: Ctrl+K, /, B, P, M, F, Alt+←/→, ESC, +, -, 0
     document.addEventListener("keydown", (e) => {
       const tag = (e.target?.tagName || "").toLowerCase();
       const typing = tag === "input" || tag === "textarea" || e.target?.isContentEditable;
+      const searchOpen = Boolean(modal && !modal.classList.contains("hidden"));
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -1219,8 +1213,11 @@
 
       if (e.key === "Escape") {
         if (modalState.open) closeDiagramModal();
-        if (!modal.classList.contains("hidden")) closeSearchModal();
+        if (searchOpen) closeSearchModal();
         if (sideResults) sideResults.classList.add("hidden");
+        if (document.body.classList.contains("projector-drawer-open")) {
+          setProjectorDrawer(false);
+        }
         return;
       }
 
@@ -1237,13 +1234,184 @@
         return;
       }
 
-      if (!typing && e.key === "/") {
+      if (typing || searchOpen) return;
+
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          navigateSectionRelative(1);
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          navigateSectionRelative(-1);
+          return;
+        }
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const lower = e.key.toLowerCase();
+      if (e.key === "/") {
         e.preventDefault();
         openSearchModal();
-      } else if (!typing && e.key.toLowerCase() === "b") {
-        toggleSidebar();
+      } else if (lower === "p") {
+        e.preventDefault();
+        toggleProjectorMode();
+      } else if (lower === "m" && document.body.classList.contains("projector-mode")) {
+        e.preventDefault();
+        toggleProjectorDrawer();
+      } else if (lower === "f") {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (lower === "b") {
+        if (document.body.classList.contains("projector-mode")) {
+          toggleProjectorDrawer();
+        } else {
+          toggleSidebar();
+        }
       }
     });
+  }
+
+  // =========================================================================
+  // MODO PROYECTOR (AULA / CAÑÓN), DRAWER, PANTALLA COMPLETA Y NAVEGACIÓN ALT+←/→
+  // =========================================================================
+  function showProjectorToast(message, durationMs = 3000) {
+    const toast = document.getElementById("projector-toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.setAttribute("aria-hidden", "false");
+    toast.classList.add("visible");
+    if (projectorToastTimer) clearTimeout(projectorToastTimer);
+    projectorToastTimer = setTimeout(() => {
+      toast.classList.remove("visible");
+      toast.setAttribute("aria-hidden", "true");
+    }, durationMs);
+  }
+
+  function setProjectorDrawer(open) {
+    const isProjector = document.body.classList.contains("projector-mode");
+    const shouldOpen = Boolean(open && isProjector);
+    document.body.classList.toggle("projector-drawer-open", shouldOpen);
+    const backdrop = document.getElementById("projector-backdrop");
+    const menuBtn = document.getElementById("btn-projector-menu");
+    if (backdrop) {
+      backdrop.classList.toggle("hidden", !shouldOpen);
+      backdrop.setAttribute("aria-hidden", String(!shouldOpen));
+    }
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", String(shouldOpen));
+    }
+  }
+
+  function toggleProjectorDrawer() {
+    if (!document.body.classList.contains("projector-mode")) return;
+    setProjectorDrawer(!document.body.classList.contains("projector-drawer-open"));
+  }
+
+  function applyProjectorMode(active, { announce = false } = {}) {
+    const enabled = Boolean(active);
+    document.body.classList.toggle("projector-mode", enabled);
+    setProjectorDrawer(false);
+
+    const btn = document.getElementById("btn-projector-mode");
+    if (btn) {
+      btn.classList.toggle("is-active", enabled);
+      btn.setAttribute("aria-pressed", String(enabled));
+    }
+
+    try {
+      sessionStorage.setItem(STORAGE_KEYS.projectorSession, enabled ? "1" : "0");
+    } catch {
+      // sessionStorage no disponible
+    }
+
+    if (enabled && announce) {
+      showProjectorToast("P: Proyector · M: Menú · F: Pantalla completa · Alt+←/→: Secciones", 3000);
+    }
+  }
+
+  function toggleProjectorMode() {
+    const next = !document.body.classList.contains("projector-mode");
+    applyProjectorMode(next, { announce: next });
+  }
+
+  function syncFullscreenButton() {
+    const isFs = Boolean(document.fullscreenElement);
+    const btn = document.getElementById("btn-fullscreen");
+    if (btn) {
+      btn.classList.toggle("is-active", isFs);
+      btn.setAttribute("aria-pressed", String(isFs));
+    }
+  }
+
+  function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        const req = document.documentElement.requestFullscreen?.();
+        if (req && typeof req.catch === "function") req.catch(() => {});
+      } else {
+        const ex = document.exitFullscreen?.();
+        if (ex && typeof ex.catch === "function") ex.catch(() => {});
+      }
+    } catch {
+      // Fullscreen API no soportada o bloqueada
+    }
+  }
+
+  function navigateSectionRelative(delta) {
+    const sections = Array.from(document.querySelectorAll("main > section[id]"));
+    if (!sections.length) return;
+
+    const activeLink = document.querySelector(".nav-section.active[data-section]");
+    let idx = activeLink
+      ? sections.findIndex((s) => s.id === activeLink.getAttribute("data-section"))
+      : -1;
+
+    if (idx === -1) {
+      let bestDist = Infinity;
+      sections.forEach((sec, i) => {
+        const dist = Math.abs(sec.getBoundingClientRect().top - 90);
+        if (dist < bestDist) {
+          bestDist = dist;
+          idx = i;
+        }
+      });
+    }
+
+    const nextIdx = Math.max(0, Math.min(sections.length - 1, idx + delta));
+    const target = sections[nextIdx];
+    if (target) {
+      setProjectorDrawer(false);
+      jumpToElement(target.id);
+    }
+  }
+
+  function setupProjectorMode() {
+    document.getElementById("btn-projector-mode")?.addEventListener("click", toggleProjectorMode);
+    document.getElementById("btn-projector-menu")?.addEventListener("click", toggleProjectorDrawer);
+    document.getElementById("btn-fullscreen")?.addEventListener("click", toggleFullscreen);
+    document.getElementById("projector-backdrop")?.addEventListener("click", () => setProjectorDrawer(false));
+    document.addEventListener("fullscreenchange", syncFullscreenButton);
+
+    // Cerrar drawer automáticamente al elegir cualquier sección o subítem del menú lateral
+    const sidebarNav = document.getElementById("sidebar-nav");
+    sidebarNav?.addEventListener("click", (e) => {
+      if (e.target.closest("a")) {
+        setProjectorDrawer(false);
+      }
+    });
+
+    // Restaurar únicamente desde sessionStorage (arranca desactivado en sesión nueva)
+    let saved = false;
+    try {
+      saved = sessionStorage.getItem(STORAGE_KEYS.projectorSession) === "1";
+    } catch {
+      saved = false;
+    }
+    applyProjectorMode(saved, { announce: false });
+    syncFullscreenButton();
   }
 
   // =========================================================================
@@ -1459,6 +1627,7 @@
   // =========================================================================
   async function init() {
     setupTopbarControls();
+    setupProjectorMode();
     setupPortadaEditor();
     buildDocsContent();
     setupGlossaryFilter();

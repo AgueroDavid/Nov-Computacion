@@ -144,10 +144,10 @@
 - **Actores:** Vendedor (principal), Tecnico (pasivo)
 - **Precondiciones:**
   - El vendedor debe estar identificado y autenticado en el sistema.
-  - Existe una orden de trabajo con presupuesto aceptado por el cliente y reparación finalizada.
+  - Existe una orden de trabajo en estado `FINALIZADO` con presupuesto aceptado por el cliente.
   - Se le avisa al cliente que el equipo ya está listo para retirar.
 - **Postcondiciones:**
-  - La entrega del equipo queda registrada y la orden pasa a estado “entregada”.
+  - La entrega del equipo queda registrada (asociada al vendedor y fecha de entrega) sobre la orden en estado `FINALIZADO`.
   - El cobro del servicio queda registrado.
   - El sistema genera un ticket.
   - La orden queda asociada al vendedor que realizó la entrega.
@@ -161,7 +161,7 @@
 6. El vendedor informa el importe al cliente y consulta el medio de pago.
 7. El cliente elige el medio de pago.
 8. El vendedor recibe y confirma el cobro.
-9. El sistema registra la entrega y el cobro, cambia el estado de la orden a “entregada” y genera un ticket.
+9. El sistema registra la entrega y el cobro asociados a la orden en estado `FINALIZADO` y genera un ticket.
 10. El técnico entrega el equipo y el ticket, y el cliente se retira.
 
 **Extensiones:**
@@ -196,7 +196,7 @@
 **Requisitos especiales:**
 - La entrega debe quedar asociada al empleado que la realizó.
 - La entrega y el cobro se guardan juntos. Si uno falla, el otro no se registra.
-- La orden conserva el historial de sus estados (`PENDIENTE`, `EN_REPARACION`, `FINALIZADO`, `ENTREGADO`) con fecha de cada cambio.
+- La orden conserva el historial de sus estados (`PENDIENTE`, `EN_REPARACION`, `FINALIZADO`) con fecha de cada cambio.
 
 **Lista de tecnologías:**
 - Servidor
@@ -316,7 +316,7 @@
 - **Precondiciones:** Hay una orden de trabajo en curso con un `Cliente` y al menos un `Equipo` asociados.
 - **Postcondiciones:**
   - `o.nroOrden` pasó a ser un número único generado por el sistema *(modificación de atributos)*.
-  - `o.estado` pasó a ser `"recibida"` *(modificación de atributos)*.
+  - `o.estado` pasó a ser `"PENDIENTE"` *(modificación de atributos)*.
 
 #### Caso de Uso: Registrar Entrega de Equipo y Cobro del Servicio
 
@@ -338,7 +338,7 @@
 ##### Contrato CO11: ConfirmarDetalleDelTrabajo
 - **Operación:** `confirmarDetalleDeTrabajo()`
 - **Referencias cruzadas:** Caso de uso: Registrar entrega de equipo y cobro del servicio
-- **Precondiciones:** Hay una entrega en curso con una `OrdenDeTrabajo` identificada, con reparación finalizada y presupuesto aceptado.
+- **Precondiciones:** Hay una entrega en curso con una `OrdenDeTrabajo` identificada en estado `FINALIZADO` y con presupuesto aceptado.
 - **Postcondiciones:**
   - `v.fecha` y `v.hora` pasaron a ser la fecha y hora actuales *(modificación de atributos)*.
   - `v.total` pasó a ser el presupuesto de `o` *(modificación de atributos)*.
@@ -346,13 +346,13 @@
 ##### Contrato CO12: RealizarPago (Entrega de Equipo)
 - **Operación:** `realizarPago(medioDePago: String, monto: Moneda)`
 - **Referencias cruzadas:** Caso de uso: Registrar entrega de equipo y cobro del servicio
-- **Precondiciones:** Hay una entrega en curso con el importe total ya calculado (`Venta` asociada a la `OrdenDeTrabajo`).
+- **Precondiciones:** Hay una entrega en curso con el importe total ya calculado (`Venta` asociada a la `OrdenDeTrabajo` en estado `FINALIZADO`).
 - **Postcondiciones:**
   - Se creó una instancia de `Pago` `p` *(creación de instancias)*.
   - `p.monto` pasó a ser `monto` *(modificación de atributos)*.
   - `p.medioDePago` pasó a ser `medioDePago` *(modificación de atributos)*.
   - `p` se asoció con la `Venta` de la entrega *(formación de asociaciones)*.
-  - `orden.estado` pasó a ser `"entregada"` *(modificación de atributos)*.
+  - Quedó registrada la entrega y el cobro asociados a la `OrdenDeTrabajo` `o` (manteniendo su estado `FINALIZADO`) *(formación de asociaciones)*.
 
 ---
 
@@ -375,6 +375,10 @@ stateDiagram-v2
     Cancelado --> [*]
     Aprobado --> [*]
 ```
+
+#### Diagrama de Transición de Estados: Orden de Trabajo
+
+![Diagrama de Transición de Estados — Orden de Trabajo](./diagrama_estados_orden.svg)
 
 ---
 

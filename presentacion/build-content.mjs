@@ -48,7 +48,6 @@ function buildContentBundle() {
     viabilidad: readDoc("docs/viabilidad/informe_viabilidad.md"),
     glosario: readDoc("docs/glosario/glosario_diccionario.md"),
     anexos: readDoc("docs/anexos/conclusion_y_anexos.md"),
-    readme: fs.existsSync(path.join(ROOT, "README.md")) ? readDoc("README.md") : "",
   };
 
   const assets = {
@@ -62,6 +61,7 @@ function buildContentBundle() {
     "dss_registrar_venta.svg": readDoc("docs/casos_de_uso/dss_registrar_venta.svg"),
     "dss_ingreso_equipo.svg": readDoc("docs/casos_de_uso/dss_ingreso_equipo.svg"),
     "dss_entrega_equipo.svg": readDoc("docs/casos_de_uso/dss_entrega_equipo.svg"),
+    "diagrama_estados_orden.svg": readDoc("docs/casos_de_uso/diagrama_estados_orden.svg"),
     "modelo_analisis_general.svg": readDoc("docs/casos_de_uso/modelo_analisis_general.svg"),
     "gantt_estimacion.svg": readDoc("docs/viabilidad/gantt_estimacion.svg"),
     "gantt_real.svg": readDoc("docs/viabilidad/gantt_real.svg"),
@@ -86,6 +86,7 @@ function buildContentBundle() {
       "docs/casos_de_uso/dss_registrar_venta.svg",
       "docs/casos_de_uso/dss_ingreso_equipo.svg",
       "docs/casos_de_uso/dss_entrega_equipo.svg",
+      "docs/casos_de_uso/diagrama_estados_orden.svg",
       "docs/casos_de_uso/modelo_analisis_general.svg",
       "docs/arquitectura/modelo_base_datos.md",
       "docs/viabilidad/informe_viabilidad.md",
@@ -93,7 +94,6 @@ function buildContentBundle() {
       "docs/viabilidad/gantt_real.svg",
       "docs/glosario/glosario_diccionario.md",
       "docs/anexos/conclusion_y_anexos.md",
-      "README.md",
     ],
   };
 
