@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 980" width="1060" height="980" role="img" aria-label="Modelo de Análisis General - Nov@ Computación">
+  <rect width="1060" height="980" fill="#ffffff"/>
+
+  <!-- Título principal -->
+  <text x="530" y="36" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Modelo de Análisis General — Nov@ Computación</text>
+
+  <!-- Encabezados sutiles de capas -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.6" text-anchor="middle">
+    <text x="85" y="68">ACTOR</text>
+    <text x="310" y="68">INTERFAZ O BORDE</text>
+    <text x="560" y="68">CONTROL</text>
+    <text x="920" y="68">ENTIDADES / BORDE EXTERNO</text>
+  </g>
+
+  <!-- ================= CONEXIONES (LÍNEAS RECTAS SIN PUNTA DE FLECHA) ================= -->
+  <g stroke="#1e293b" stroke-width="1.75" fill="none">
+    <!-- Actor Vendedor — 3 Interfaces de Usuario -->
+    <line x1="115" y1="476" x2="262" y2="225"/>
+    <line x1="115" y1="500" x2="262" y2="500"/>
+    <line x1="115" y1="524" x2="262" y2="775"/>
+
+    <!-- Interfaces de Usuario — Controladores -->
+    <line x1="340" y1="225" x2="530" y2="225"/>
+    <line x1="340" y1="500" x2="530" y2="500"/>
+    <line x1="340" y1="775" x2="530" y2="775"/>
+
+    <!-- Gestor Ingreso de Equipo — Entidades -->
+    <line x1="560" y1="225" x2="920" y2="110"/>
+    <line x1="560" y1="225" x2="920" y2="222"/>
+    <line x1="560" y1="225" x2="920" y2="334"/>
+
+    <!-- Gestor Entrega y Cobro — Entidades e Interfaz externa -->
+    <line x1="560" y1="500" x2="920" y2="334"/>
+    <line x1="560" y1="500" x2="920" y2="446"/>
+    <line x1="560" y1="500" x2="920" y2="558"/>
+    <line x1="560" y1="500" x2="920" y2="670"/>
+
+    <!-- Gestor Registrar Venta — Entidades e Interfaz externa -->
+    <line x1="560" y1="775" x2="920" y2="446"/>
+    <line x1="560" y1="775" x2="920" y2="558"/>
+    <line x1="560" y1="775" x2="920" y2="670"/>
+    <line x1="560" y1="775" x2="920" y2="782"/>
+    <line x1="560" y1="775" x2="920" y2="894"/>
+  </g>
+
+  <!-- Fondos blancos limpios detrás de las etiquetas sobre líneas inclinadas -->
+  <g fill="#ffffff">
+    <rect x="128" y="339" width="116" height="22" rx="4"/>
+    <rect x="130" y="639" width="112" height="22" rx="4"/>
+
+    <rect x="652" y="156" width="176" height="22" rx="4"/>
+    <rect x="680" y="212" width="120" height="22" rx="4"/>
+    <rect x="656" y="268" width="168" height="22" rx="4"/>
+
+    <rect x="650" y="406" width="180" height="22" rx="4"/>
+    <rect x="656" y="466" width="110" height="22" rx="4"/>
+    <rect x="633" y="509" width="106" height="22" rx="4"/>
+    <rect x="629" y="547" width="106" height="22" rx="4"/>
+
+    <rect x="606" y="672" width="110" height="22" rx="4"/>
+    <rect x="716" y="638" width="106" height="22" rx="4"/>
+    <rect x="687" y="711" width="106" height="22" rx="4"/>
+    <rect x="685" y="767" width="110" height="22" rx="4"/>
+    <rect x="653" y="823" width="174" height="22" rx="4"/>
+  </g>
+
+  <!-- ================= ETIQUETAS DE INTERACCIÓN ================= -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle">
+    <!-- Actor -> IU -->
+    <text x="186" y="354">Ingresar equipo</text>
+    <text x="186" y="488">Registrar entrega</text>
+    <text x="186" y="654">Registrar venta</text>
+
+    <!-- IU -> Control -->
+    <text x="435" y="213">Registrar ingreso</text>
+    <text x="435" y="488">Gestionar entrega</text>
+    <text x="435" y="763">Registrar venta</text>
+
+    <!-- Control 1 -> Entidades -->
+    <text x="740" y="171">Buscar / registrar cliente</text>
+    <text x="740" y="227">Registrar equipo</text>
+    <text x="740" y="283">Generar orden de trabajo</text>
+
+    <!-- Control 2 -> Entidades / Borde -->
+    <text x="740" y="421">Buscar y actualizar estado</text>
+    <text x="711" y="481">Registrar venta</text>
+    <text x="686" y="524">Registrar pago</text>
+    <text x="682" y="562">Autorizar pago</text>
+
+    <!-- Control 3 -> Entidades / Borde -->
+    <text x="661" y="687">Registrar venta</text>
+    <text x="769" y="653">Registrar pago</text>
+    <text x="740" y="726">Autorizar pago</text>
+    <text x="740" y="782">Registrar ítems</text>
+    <text x="740" y="838">Buscar y actualizar stock</text>
+  </g>
+
+  <!-- ================= COL 1: ACTOR PRINCIPAL ================= -->
+  <g stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round">
+    <circle cx="85" cy="466" r="13" fill="#ffffff"/>
+    <line x1="85" y1="479" x2="85" y2="512"/>
+    <line x1="65" y1="490" x2="105" y2="490"/>
+    <line x1="85" y1="512" x2="68" y2="537"/>
+    <line x1="85" y1="512" x2="102" y2="537"/>
+  </g>
+  <text x="85" y="559" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" fill="#0f172a">Vendedor</text>
+
+  <!-- ================= COL 2: INTERFACES O BORDE (UI) ================= -->
+  <!-- 1. IU Registrar Ingreso -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <line x1="264" y1="195" x2="264" y2="255"/>
+    <line x1="264" y1="225" x2="280" y2="225"/>
+    <circle cx="310" cy="225" r="30" fill="#ffffff"/>
+  </g>
+  <text x="310" y="276" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">IU Registrar</text>
+  <text x="310" y="292" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Ingreso</text>
+
+  <!-- 2. IU Entrega y Cobro -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <line x1="264" y1="470" x2="264" y2="530"/>
+    <line x1="264" y1="500" x2="280" y2="500"/>
+    <circle cx="310" cy="500" r="30" fill="#ffffff"/>
+  </g>
+  <text x="310" y="551" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">IU Entrega</text>
+  <text x="310" y="567" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">y Cobro</text>
+
+  <!-- 3. IU Registrar Venta -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <line x1="264" y1="745" x2="264" y2="805"/>
+    <line x1="264" y1="775" x2="280" y2="775"/>
+    <circle cx="310" cy="775" r="30" fill="#ffffff"/>
+  </g>
+  <text x="310" y="826" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">IU Registrar</text>
+  <text x="310" y="842" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Venta</text>
+
+  <!-- ================= COL 3: CONTROL ================= -->
+  <!-- 1. Gestor Ingreso de Equipo -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="560" cy="225" r="30" fill="#ffffff"/>
+    <path d="M 567 187 L 556 195 L 567 203"/>
+  </g>
+  <text x="560" y="276" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Gestor Ingreso</text>
+  <text x="560" y="292" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">de Equipo</text>
+
+  <!-- 2. Gestor Entrega y Cobro -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="560" cy="500" r="30" fill="#ffffff"/>
+    <path d="M 567 462 L 556 470 L 567 478"/>
+  </g>
+  <text x="560" y="551" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Gestor Entrega</text>
+  <text x="560" y="567" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">y Cobro</text>
+
+  <!-- 3. Gestor Registrar Venta -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="560" cy="775" r="30" fill="#ffffff"/>
+    <path d="M 567 737 L 556 745 L 567 753"/>
+  </g>
+  <text x="560" y="826" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Gestor Registrar</text>
+  <text x="560" y="842" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Venta</text>
+
+  <!-- ================= COL 4: ENTIDADES E INTERFAZ EXTERNA ================= -->
+  <!-- 1. Cliente -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <circle cx="920" cy="110" r="28" fill="#ffffff"/>
+    <line x1="886" y1="138" x2="954" y2="138"/>
+  </g>
+  <text x="920" y="157" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Cliente</text>
+
+  <!-- 2. Equipo -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <circle cx="920" cy="222" r="28" fill="#ffffff"/>
+    <line x1="886" y1="250" x2="954" y2="250"/>
+  </g>
+  <text x="920" y="269" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Equipo</text>
+
+  <!-- 3. Orden de Trabajo (compartida) -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <circle cx="920" cy="334" r="28" fill="#ffffff"/>
+    <line x1="886" y1="362" x2="954" y2="362"/>
+  </g>
+  <text x="920" y="381" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Orden de Trabajo</text>
+
+  <!-- 4. Venta (compartida) -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <circle cx="920" cy="446" r="28" fill="#ffffff"/>
+    <line x1="886" y1="474" x2="954" y2="474"/>
+  </g>
+  <text x="920" y="493" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Venta</text>
+
+  <!-- 5. Pago (compartida) -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <circle cx="920" cy="558" r="28" fill="#ffffff"/>
+    <line x1="886" y1="586" x2="954" y2="586"/>
+  </g>
+  <text x="920" y="605" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Pago</text>
+
+  <!-- 6. Interfaz Sistema de Cobro (borde externo compartido) -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <circle cx="920" cy="670" r="28" fill="#ffffff"/>
+    <line x1="948" y1="670" x2="964" y2="670"/>
+    <line x1="964" y1="642" x2="964" y2="698"/>
+  </g>
+  <text x="920" y="717" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">Interfaz Sistema</text>
+  <text x="920" y="732" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">de Cobro</text>
+
+  <!-- 7. Línea de Venta -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <circle cx="920" cy="782" r="28" fill="#ffffff"/>
+    <line x1="886" y1="810" x2="954" y2="810"/>
+  </g>
+  <text x="920" y="829" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Línea de Venta</text>
+
+  <!-- 8. Producto -->
+  <g stroke="#1e293b" stroke-width="2.1" fill="none">
+    <circle cx="920" cy="894" r="28" fill="#ffffff"/>
+    <line x1="886" y1="922" x2="954" y2="922"/>
+  </g>
+  <text x="920" y="941" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">Producto</text>
+</svg>

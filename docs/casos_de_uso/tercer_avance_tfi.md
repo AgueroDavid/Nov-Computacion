@@ -27,8 +27,8 @@
 
 **Extensiones:**
 - **a*** En cualquier momento el sistema falla:
-  1. El sistema reconstruye desde el estado anterior.
-  2. El vendedor reinicia el sistema.
+  1. El vendedor reinicia el sistema.
+  2. El sistema reconstruye desde el estado anterior.
 - **b*** En cualquier momento el cliente decide cancelar la compra:
   1. El vendedor cancela la venta.
   2. El sistema descarta los datos de la venta en curso y vuelve al estado inicial.
@@ -140,51 +140,6 @@
 
 ---
 
-#### Caso de Uso: Gestionar Reparación de Equipo
-- **Actores:** Técnico (Principal)
-- **Precondiciones:**
-  - El técnico debe estar identificado y autenticado en el sistema.
-  - Existe al menos una orden de trabajo en estado `PENDIENTE` (registrada previamente por el vendedor).
-  - El sistema está operativo y conectado a la base de datos.
-- **Postcondiciones:**
-  - El estado de la orden cambia a `FINALIZADO` (cerrando su ciclo de modificación).
-  - Se descuenta de forma definitiva el stock de los repuestos utilizados.
-  - El sistema calcula y sella el costo total de la reparación (suma del valor de los repuestos + costo de mano de obra).
-
-**Escenario principal de éxito:**
-1. El técnico accede al módulo de Servicio Técnico y consulta la lista de órdenes de trabajo.
-2. El sistema recupera y muestra las órdenes activas, resaltando aquellas en estado `PENDIENTE`.
-3. El técnico selecciona la orden correspondiente al equipo que va a intervenir y acciona la opción "Iniciar Reparación".
-4. El sistema actualiza el estado de la orden a `EN_REPARACION` y habilita el panel de gestión de insumos.
-5. El técnico ingresa el código del repuesto a utilizar y la cantidad.
-6. El sistema verifica el stock, lo descuenta de la base de datos y suma el importe al costo total temporal de la orden.
-7. El técnico repite los pasos 5 y 6 por cada repuesto adicional que requiera el equipo.
-8. Una vez terminada la intervención física, el técnico ingresa el monto correspondiente al costo de la mano de obra y confirma la finalización.
-9. El sistema suma la mano de obra al costo total, cambia el estado de la orden a `FINALIZADO` y guarda la transacción de forma definitiva en el historial.
-10. El sistema muestra un mensaje de éxito indicando que la orden fue actualizada y el equipo está listo para entregarse.
-
-**Extensiones:**
-- **a*** En cualquier momento el sistema falla (pérdida de conexión o error de servidor):
-  1. El motor de base de datos ejecuta un *rollback* de la transacción en curso, revirtiendo cualquier descuento de stock o cambio de estado parcial para mantener la consistencia.
-  2. El técnico recarga la página web y reinicia el proceso desde el último estado válido guardado.
-- **6a)** El código del repuesto ingresado no existe o tiene stock insuficiente:
-  1. El sistema rechaza la operación, muestra un mensaje de error en pantalla indicando "Producto no encontrado" o "Stock insuficiente", y no modifica el costo ni la base de datos.
-  2. El técnico verifica el código tipeado o pone la reparación en pausa hasta que ingrese mercadería al local.
-- **8a)** El técnico ingresa un costo de mano de obra inválido (ej. vacío, cero o negativo):
-  1. El sistema valida el input en el frontend, bloquea el envío y solicita un valor numérico válido.
-  2. El técnico corrige el monto y vuelve a intentar la finalización.
-
-**Requisitos especiales:**
-- **Integridad Transaccional (ACID):** El registro de repuestos y la actualización del costo deben ejecutarse como una transacción única en PostgreSQL.
-- **Protección de Estados:** El backend solo debe permitir agregar repuestos si la orden se encuentra estrictamente en el estado `EN_REPARACION`.
-- **Inmutabilidad final:** Una vez que la orden pasa al estado `FINALIZADO`, la entidad queda bloqueada para modificaciones.
-
-**Lista de tecnologías:**
-- PC o Notebook en el área técnica (interfaz web).
-- Servidor (Backend Node.js/Express y Base de datos PostgreSQL).
-
----
-
 #### Caso de uso: Registrar entrega de equipo y cobro del servicio
 - **Actores:** Vendedor (principal), Tecnico (pasivo)
 - **Precondiciones:**
@@ -251,27 +206,7 @@
 
 ### 2. Diagrama de casos de uso
 
-```mermaid
-flowchart LR
-    Vendedor((Vendedor))
-    Tecnico((Técnico))
-    SistemaCobro((Sistema de<br>autorización<br>de pagos))
-
-    subgraph SG["Sistema de gestión de ventas y servicios"]
-        UC1([Registrar venta])
-        UC2([Registrar ingreso de equipo])
-        UC3([Gestionar reparación de equipo])
-        UC4([Registrar entrega de equipo y cobro del servicio])
-    end
-
-    Vendedor --- UC1
-    Vendedor --- UC2
-    Vendedor --- UC4
-    Tecnico --- UC3
-    Tecnico --- UC4
-    UC1 --- SistemaCobro
-    UC4 --- SistemaCobro
-```
+![Diagrama de Casos de Uso — Sistema de gestión de ventas y servicios](./diagrama_casos_de_uso.svg)
 
 ---
 
@@ -279,80 +214,7 @@ flowchart LR
 
 ### 1. Modelo del Dominio
 
-```mermaid
-classDiagram
-    class Cliente {
-        nombre
-        apellido
-        dni
-        telefono
-        direccion
-        codigoPostal
-        correo [opcional]
-    }
-
-    class Equipo {
-        modelo
-        tipo
-    }
-
-    class Vendedor {
-        legajo
-        nombre
-        apellido
-    }
-
-    class Tecnico {
-        legajo
-        nombre
-        apellido
-    }
-
-    class OrdenDeTrabajo {
-        nroDeOrden
-        fechaDeRecepcion
-        fechaAproximadaDeSalida
-        fallaReportada
-        diagnostico
-        presupuesto
-        estado
-    }
-
-    class Producto {
-        nombre
-        codigo
-        precio
-        stock
-    }
-
-    class LineaDeVenta {
-        cantidad
-        precioUnitario
-    }
-
-    class Venta {
-        fecha
-        hora
-        /subtotal
-        descuento
-        /total
-    }
-
-    class Pago {
-        monto
-        medioDePago
-    }
-
-    Cliente "1" -- "*" Equipo : Posee
-    Equipo "1" -- "*" OrdenDeTrabajo : Tiene
-    Vendedor "1" -- "*" OrdenDeTrabajo : Registra o Gestiona
-    Vendedor "1" -- "*" Venta : Registra
-    Tecnico "1" -- "*" OrdenDeTrabajo : Diagnostica o Repara
-    OrdenDeTrabajo "0..1" -- "0..1" Venta : Genera
-    Producto "1" -- "*" LineaDeVenta : Describe a
-    Venta "1" -- "1..*" LineaDeVenta : Contiene
-    Venta "1" -- "1..*" Pago : Se abona con
-```
+![Modelo del Dominio — Nov@ Computación](./diagrama_modelo_dominio.svg)
 
 ---
 
@@ -360,74 +222,15 @@ classDiagram
 
 #### Escenario: Registrar Venta
 
-```mermaid
-sequenceDiagram
-    actor Vendedor
-    participant S as :Sistema
-
-    Vendedor->>S: crearNuevaVenta()
-    loop Más artículos
-        Vendedor->>S: introducirArticulo(codigo, cantidad)
-        S-->>Vendedor: descripcion, precio, stock, subtotal
-    end
-    Vendedor->>S: finalizarVenta()
-    S-->>Vendedor: totalVenta
-    Vendedor->>S: realizarPago(medioDePago, monto)
-    S-->>Vendedor: ticketDeVenta
-```
+![DSS — Escenario: Registrar Venta](./dss_registrar_venta.svg)
 
 #### Escenario: Registrar Ingreso de Equipo
 
-```mermaid
-sequenceDiagram
-    actor Vendedor
-    participant S as :Sistema
-
-    Vendedor->>S: iniciarNuevaOrden()
-    Vendedor->>S: ingresarDatosCliente(nombre, apellido, dni, direccion, telefono, codigoPostal)
-    S-->>Vendedor: datosCliente
-    loop Más equipos
-        Vendedor->>S: ingresarDatosEquipo(tipo, modelo)
-        S-->>Vendedor: datosEquipo
-    end
-    Vendedor->>S: confirmarOrden()
-    S-->>Vendedor: ordenDeTrabajo y duplicado
-```
-
-#### Escenario: Gestionar Reparación de Equipo
-
-```mermaid
-sequenceDiagram
-    actor Tecnico as Técnico
-    participant S as :Sistema
-
-    Tecnico->>S: consultarOrdenesDeTrabajo()
-    S-->>Tecnico: listaOrdenesActivas
-    Tecnico->>S: iniciarReparacion(nroOrden)
-    S-->>Tecnico: ordenEnReparacion y panelInsumos
-    loop Más repuestos
-        Tecnico->>S: agregarRepuesto(codigoProducto, cantidad)
-        S-->>Tecnico: stockActualizado y costoParcial
-    end
-    Tecnico->>S: finalizarReparacion(costoManoDeObra)
-    S-->>Tecnico: confirmacionFinalizacion y costoTotal
-```
+![DSS — Escenario: Registrar Ingreso de Equipo](./dss_ingreso_equipo.svg)
 
 #### Escenario: Registrar Entrega del Equipo y Cobro del Servicio
 
-```mermaid
-sequenceDiagram
-    actor Vendedor
-    participant S as :Sistema
-
-    Vendedor->>S: iniciarEntrega()
-    Vendedor->>S: ingresarNumeroDeOrden(nroOrden)
-    S-->>Vendedor: datosOrden(cliente, equipo, diagnostico, presupuesto)
-    Vendedor->>S: confirmarDetalleDeTrabajo()
-    S-->>Vendedor: importeTotal
-    Vendedor->>S: realizarPago(medioDePago, monto)
-    S-->>Vendedor: confirmacionEntrega y ticket
-```
+![DSS — Escenario: Registrar Entrega del Equipo y Cobro del Servicio](./dss_entrega_equipo.svg)
 
 ---
 
@@ -442,7 +245,7 @@ sequenceDiagram
 - **Postcondiciones:**
   - Se creó una instancia de `Venta` `v` *(creación de instancias)*.
   - `v` se asoció con el `Vendedor` actual *(formación de asociaciones)*.
-  - Los atributos de `v` se inicializaron: `v.fecha` y `v.hora` con la fecha y hora actuales *(modificación de atributos)*.
+  - Los atributos de `v` se inicializan: `v.fecha` y `v.hora` con la fecha y hora actuales *(modificación de atributos)*.
   - `v.estado` pasó a ser `"en curso"` *(modificación de atributos)*.
 
 ##### Contrato CO2: IntroducirArticulo
@@ -572,3 +375,11 @@ stateDiagram-v2
     Cancelado --> [*]
     Aprobado --> [*]
 ```
+
+---
+
+### 5. Modelo de Análisis
+
+El Modelo de Análisis representa la realización de los casos de uso principales mediante clases de análisis con estereotipos **BCE** (*Boundary* / Frontera, *Control* / Coordinador y *Entity* / Entidad), manteniendo la correspondencia con los actores, el Modelo del Dominio y las operaciones del sistema.
+
+![Modelo de Análisis General](./modelo_analisis_general.svg)

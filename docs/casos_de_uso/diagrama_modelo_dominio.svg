@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 792" width="1280" height="792" role="img" aria-label="Modelo del Dominio - Nov@ Computación">
+  <rect width="1280" height="792" fill="#ffffff"/>
+
+  <!-- Título -->
+  <text x="640" y="36" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Modelo del Dominio — Nov@ Computación</text>
+
+  <g transform="translate(0, 32)">
+  <!-- ================= ASOCIACIONES (ORTOGONALES, CORTAS Y SIN CRUCES) ================= -->
+  <g fill="none" stroke="#1e293b" stroke-width="1.5">
+    <!-- 1. Cliente (1) — Posee ▼ — (*) Equipo -->
+    <line x1="130" y1="264" x2="130" y2="351"/>
+    <!-- 2. Equipo (1) — Tiene ▶ — (*) Orden de Trabajo -->
+    <line x1="230" y1="398" x2="340" y2="398"/>
+    <!-- 3. Vendedor (1) — Registra o Gestiona ▼ — (*) Orden de Trabajo -->
+    <path d="M 535 127 H 460 V 296"/>
+    <!-- 4. Vendedor (1) — Registra ▼ — (*) Venta -->
+    <path d="M 735 127 H 810 V 307"/>
+    <!-- 5. Orden de Trabajo (*) — ▲ Diagnostica o Repara — (1) Técnico -->
+    <line x1="460" y1="500" x2="460" y2="599"/>
+    <!-- 6. Orden de Trabajo (0..1) — Genera ▶ — (0..1) Venta -->
+    <line x1="580" y1="398" x2="710" y2="398"/>
+    <!-- 7. Venta (1) — Se abona con ▶ — (1..*) Pago -->
+    <line x1="910" y1="398" x2="1050" y2="398"/>
+    <!-- 8. Venta (1) — Contiene ▼ — (1..*) Línea de Venta -->
+    <line x1="810" y1="489" x2="810" y2="609"/>
+    <!-- 9. Línea de Venta (*) — ◀ Describe a — (1) Producto -->
+    <line x1="910" y1="656" x2="1050" y2="656"/>
+  </g>
+
+  <!-- ================= NOMBRES DE ASOCIACIONES (CON SENTIDO DE LECTURA LARMAN) Y MULTIPLICIDADES ================= -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#334155">
+    <!-- 1. Posee -->
+    <text x="118" y="282" text-anchor="end" font-weight="600" fill="#0f172a">1</text>
+    <text x="118" y="342" text-anchor="end" font-weight="600" fill="#0f172a">*</text>
+    <text x="142" y="312" text-anchor="start">Posee <tspan font-size="10" fill="#0f172a">▼</tspan></text>
+
+    <!-- 2. Tiene -->
+    <text x="240" y="388" text-anchor="start" font-weight="600" fill="#0f172a">1</text>
+    <text x="330" y="388" text-anchor="end" font-weight="600" fill="#0f172a">*</text>
+    <text x="285" y="418" text-anchor="middle">Tiene <tspan font-size="10" fill="#0f172a">▶</tspan></text>
+
+    <!-- 3. Registra o Gestiona -->
+    <text x="523" y="118" text-anchor="end" font-weight="600" fill="#0f172a">1</text>
+    <text x="448" y="286" text-anchor="end" font-weight="600" fill="#0f172a">*</text>
+    <text x="472" y="232" text-anchor="start">Registra o Gestiona <tspan font-size="10" fill="#0f172a">▼</tspan></text>
+
+    <!-- 4. Registra -->
+    <text x="747" y="118" text-anchor="start" font-weight="600" fill="#0f172a">1</text>
+    <text x="822" y="297" text-anchor="start" font-weight="600" fill="#0f172a">*</text>
+    <text x="822" y="232" text-anchor="start">Registra <tspan font-size="10" fill="#0f172a">▼</tspan></text>
+
+    <!-- 5. Diagnostica o Repara -->
+    <text x="448" y="518" text-anchor="end" font-weight="600" fill="#0f172a">*</text>
+    <text x="448" y="590" text-anchor="end" font-weight="600" fill="#0f172a">1</text>
+    <text x="472" y="554" text-anchor="start"><tspan font-size="10" fill="#0f172a">▲</tspan> Diagnostica o Repara</text>
+
+    <!-- 6. Genera -->
+    <text x="590" y="388" text-anchor="start" font-weight="600" fill="#0f172a">0..1</text>
+    <text x="700" y="388" text-anchor="end" font-weight="600" fill="#0f172a">0..1</text>
+    <text x="645" y="418" text-anchor="middle">Genera <tspan font-size="10" fill="#0f172a">▶</tspan></text>
+
+    <!-- 7. Se abona con -->
+    <text x="920" y="388" text-anchor="start" font-weight="600" fill="#0f172a">1</text>
+    <text x="1040" y="388" text-anchor="end" font-weight="600" fill="#0f172a">1..*</text>
+    <text x="980" y="418" text-anchor="middle">Se abona con <tspan font-size="10" fill="#0f172a">▶</tspan></text>
+
+    <!-- 8. Contiene -->
+    <text x="798" y="508" text-anchor="end" font-weight="600" fill="#0f172a">1</text>
+    <text x="798" y="599" text-anchor="end" font-weight="600" fill="#0f172a">1..*</text>
+    <text x="822" y="554" text-anchor="start">Contiene <tspan font-size="10" fill="#0f172a">▼</tspan></text>
+
+    <!-- 9. Describe a -->
+    <text x="920" y="646" text-anchor="start" font-weight="600" fill="#0f172a">*</text>
+    <text x="1040" y="646" text-anchor="end" font-weight="600" fill="#0f172a">1</text>
+    <text x="980" y="676" text-anchor="middle"><tspan font-size="10" fill="#0f172a">◀</tspan> Describe a</text>
+  </g>
+
+  <!-- ================= CLASES CONCEPTUALES (9 CLASES EN GRILLA 4x3) ================= -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif">
+    <!-- 1. Cliente (Fila 1, Col 1) -->
+    <rect x="30" y="62" width="200" height="202" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="30" y="62" width="200" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="130" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Cliente</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="44" y="116">Nombre</text>
+      <text x="44" y="138">Apellido</text>
+      <text x="44" y="160">DNI</text>
+      <text x="44" y="182">Teléfono</text>
+      <text x="44" y="204">Dirección</text>
+      <text x="44" y="226">Código Postal</text>
+      <text x="44" y="248" fill="#475569">Correo [opcional]</text>
+    </g>
+
+    <!-- 2. Vendedor (Fila 1, Centro entre Col 2 y Col 3) -->
+    <rect x="535" y="70" width="200" height="114" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="535" y="70" width="200" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="635" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Vendedor</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="549" y="124">Legajo</text>
+      <text x="549" y="146">Nombre</text>
+      <text x="549" y="168">Apellido</text>
+    </g>
+
+    <!-- 3. Equipo (Fila 2, Col 1) -->
+    <rect x="30" y="351" width="200" height="94" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="30" y="351" width="200" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="130" y="373" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Equipo</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="44" y="405">Modelo</text>
+      <text x="44" y="427">Tipo</text>
+    </g>
+
+    <!-- 4. Orden de Trabajo (Fila 2, Col 2) -->
+    <rect x="340" y="296" width="240" height="204" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="340" y="296" width="240" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="460" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Orden de Trabajo</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="354" y="350">Nro de orden</text>
+      <text x="354" y="372">Fecha de recepción</text>
+      <text x="354" y="394">Fecha aproximada de salida</text>
+      <text x="354" y="416">Falla reportada</text>
+      <text x="354" y="438">Diagnóstico</text>
+      <text x="354" y="460">Presupuesto</text>
+      <text x="354" y="482">Estado</text>
+    </g>
+
+    <!-- 5. Venta (Fila 2, Col 3) -->
+    <rect x="710" y="307" width="200" height="182" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="710" y="307" width="200" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="810" y="329" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Venta</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="724" y="361">Fecha</text>
+      <text x="724" y="383">Hora</text>
+      <text x="724" y="405">/Subtotal</text>
+      <text x="724" y="427">Descuento</text>
+      <text x="724" y="449">/Total</text>
+      <text x="724" y="471">Estado</text>
+    </g>
+
+    <!-- 6. Pago (Fila 2, Col 4) -->
+    <rect x="1050" y="351" width="200" height="94" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="1050" y="351" width="200" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="1150" y="373" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Pago</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="1064" y="405">Monto</text>
+      <text x="1064" y="427">Medio de Pago</text>
+    </g>
+
+    <!-- 7. Técnico (Fila 3, Col 2) -->
+    <rect x="365" y="599" width="190" height="114" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="365" y="599" width="190" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="460" y="621" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Técnico</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="379" y="653">Legajo</text>
+      <text x="379" y="675">Nombre</text>
+      <text x="379" y="697">Apellido</text>
+    </g>
+
+    <!-- 8. Línea de Venta (Fila 3, Col 3) -->
+    <rect x="710" y="609" width="200" height="94" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="710" y="609" width="200" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="810" y="631" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Línea de Venta</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="724" y="663">Cantidad</text>
+      <text x="724" y="685">Precio Unitario</text>
+    </g>
+
+    <!-- 9. Producto (Fila 3, Col 4) -->
+    <rect x="1050" y="587" width="200" height="138" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="1050" y="587" width="200" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="1150" y="609" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Producto</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="1064" y="641">Nombre</text>
+      <text x="1064" y="663">Código</text>
+      <text x="1064" y="685">Precio</text>
+      <text x="1064" y="707">Stock</text>
+    </g>
+  </g>
+  </g>
+</svg>

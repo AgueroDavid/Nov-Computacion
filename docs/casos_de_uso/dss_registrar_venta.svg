@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 572" width="760" height="572" role="img" aria-label="DSS - Escenario: Registrar Venta">
+  <defs>
+    <marker id="dss-venta-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+
+  <rect width="760" height="572" fill="#ffffff"/>
+
+  <!-- Actor: Vendedor (stickman UML) -->
+  <g stroke="#1e293b" stroke-width="1.8" fill="none" stroke-linecap="round">
+    <circle cx="130" cy="36" r="14" fill="#ffffff"/>
+    <line x1="130" y1="50" x2="130" y2="90"/>
+    <line x1="108" y1="64" x2="152" y2="64"/>
+    <line x1="130" y1="90" x2="110" y2="116"/>
+    <line x1="130" y1="90" x2="150" y2="116"/>
+  </g>
+  <text x="130" y="136" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a">Vendedor</text>
+
+  <!-- Participante: :Sistema -->
+  <rect x="545" y="46" width="170" height="54" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="630" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a">:Sistema</text>
+
+  <!-- Líneas de vida punteadas (sin flechas al pie) -->
+  <g stroke="#475569" stroke-width="1.5" stroke-dasharray="6,5">
+    <line x1="130" y1="148" x2="130" y2="550"/>
+    <line x1="630" y1="100" x2="630" y2="550"/>
+  </g>
+
+  <!-- Marco de iteración (notación Larman 2ª ed.) -->
+  <rect x="94" y="214" width="572" height="132" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+
+  <!-- Mensajes de entrada (sólidos) y retornos (punteados) -->
+  <g fill="none" stroke="#1e293b" stroke-width="1.5">
+    <!-- 1. crearNuevaVenta() -->
+    <line x1="130" y1="186" x2="628" y2="186" marker-end="url(#dss-venta-arrow)"/>
+
+    <!-- 2. introducirArticulo(codigo) -->
+    <line x1="130" y1="252" x2="628" y2="252" marker-end="url(#dss-venta-arrow)"/>
+    <!-- Retorno 1 -->
+    <line x1="630" y1="298" x2="132" y2="298" stroke-dasharray="6,4" marker-end="url(#dss-venta-arrow)"/>
+
+    <!-- 3. finalizarVenta() -->
+    <line x1="130" y1="388" x2="628" y2="388" marker-end="url(#dss-venta-arrow)"/>
+    <!-- Retorno 2 -->
+    <line x1="630" y1="434" x2="132" y2="434" stroke-dasharray="6,4" marker-end="url(#dss-venta-arrow)"/>
+
+    <!-- 4. realizarPago() -->
+    <line x1="130" y1="480" x2="628" y2="480" marker-end="url(#dss-venta-arrow)"/>
+    <!-- Retorno 3 -->
+    <line x1="630" y1="526" x2="132" y2="526" stroke-dasharray="6,4" marker-end="url(#dss-venta-arrow)"/>
+  </g>
+
+  <!-- Etiquetas de mensajes y condición de iteración -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" fill="#0f172a" text-anchor="middle">
+    <text x="380" y="176">crearNuevaVenta()</text>
+
+    <text x="380" y="242">introducirArticulo(codigo)</text>
+    <text x="380" y="288" fill="#334155">precio, stock</text>
+    <text x="380" y="332" font-weight="600">*[Más artículos]</text>
+
+    <text x="380" y="378">finalizarVenta()</text>
+    <text x="380" y="424" fill="#334155">Total de la venta</text>
+
+    <text x="380" y="470">realizarPago()</text>
+    <text x="380" y="516" fill="#334155">Ticket de venta</text>
+  </g>
+</svg>

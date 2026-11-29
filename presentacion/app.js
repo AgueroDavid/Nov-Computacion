@@ -5,10 +5,10 @@
   // CONFIGURACIÓN EDITABLE DE PORTADA Y PROTOTIPO
   // =========================================================================
   const PORTADA_DEFAULTS = {
-    catedra: "Análisis de Sistemas de Información — UTN FRT",
-    comision: "2K04",
-    docentes: "A completar por el equipo",
-    fecha: "Noviembre 2026",
+    catedra: "Universidad Tecnológica Nacional – FRT · Análisis de Sistemas de Información",
+    comision: "2K04 · Año 2026",
+    docentes: "Liliana Del Prado, Sandra Rodríguez",
+    fecha: "27 de noviembre de 2026 (v2.5)",
     integrantes: [
       "Gomez Ximena — Legajo 60442",
       "Gonzalez Axel Ayrton — Legajo 60313",
@@ -23,8 +23,7 @@
     theme: "nova_pres_theme",
     fontSize: "nova_pres_fontsize",
     protoUrl: "nova_pres_proto_url",
-    portada: "nova_pres_portada_v1",
-    demoSteps: "nova_pres_demo_steps_v1",
+    portada: "nova_pres_portada_v2",
   };
 
   // Almacén de diagramas Mermaid (id -> { source, title })
@@ -70,7 +69,7 @@
     const id = `nova-diagram-${diagramCounter}`;
     const cleanSource = source.trim();
     const label = title || inferDiagramTitle(cleanSource, diagramCounter);
-    diagramRegistry.set(id, { source: cleanSource, title: label });
+    diagramRegistry.set(id, { type: "mermaid", source: cleanSource, title: label });
 
     return (
       `<div class="diagram-card" data-diagram-card="${id}">` +
@@ -85,12 +84,49 @@
     );
   }
 
+  function createInlineSvgDiagramCard(svgMarkup, title) {
+    diagramCounter += 1;
+    const id = `nova-diagram-${diagramCounter}`;
+    const cleanSvg = svgMarkup.trim();
+    const label = title || `Diagrama #${diagramCounter}`;
+    diagramRegistry.set(id, { type: "svg", source: cleanSvg, title: label });
+
+    return (
+      `<div class="diagram-card" data-diagram-card="${id}">` +
+      `  <div class="diagram-header">` +
+      `    <span class="diagram-title">${escapeHtml(label)}</span>` +
+      `    <button class="btn-ghost sm btn-expand-diagram" type="button" data-expand-id="${id}">Ampliar / Pantalla completa</button>` +
+      `  </div>` +
+      `  <div class="diagram-viewport" id="${id}" data-expand-id="${id}" title="Clic para ampliar en pantalla completa">` +
+      `    ${cleanSvg}` +
+      `  </div>` +
+      `</div>`
+    );
+  }
+
   function inferDiagramTitle(code, index) {
-    const first = code.split("\n")[0].trim();
+    const first =
+      code
+        .split("\n")
+        .map((line) => line.trim())
+        .find((line) => line.length > 0 && !line.startsWith("%%")) || "";
     if (first.startsWith("erDiagram")) return "Diagrama Entidad-Relación (PostgreSQL 15)";
     if (first.startsWith("classDiagram")) return "Modelo de Dominio — Nov@ Computación";
     if (first.startsWith("stateDiagram")) return "Diagrama de Transición de Estados";
     if (first.startsWith("sequenceDiagram")) return "Diagrama de Secuencia del Sistema (DSS)";
+    if (first.startsWith("gantt")) {
+      const titleMatch = code.match(/^\s*title\s+(.+)$/m);
+      return titleMatch ? `Gantt — ${titleMatch[1].trim()}` : "Diagrama de Gantt del Proyecto";
+    }
+    if (code.includes("Gerencia General") && code.includes("Atención al Cliente")) {
+      return "Organigrama de Nov@ Computación (4 niveles · 7 integrantes)";
+    }
+    if (code.includes("Generar OST") && code.includes("Diagnóstico Profundo")) {
+      return "BPD — Servicio Técnico Integrado (4 carriles)";
+    }
+    if (code.includes("Gestión de pago") && code.includes("Inventario")) {
+      return "Visión General del Producto — Sistema de Ventas N.C.";
+    }
     if (code.includes("Módulo de Ventas") && code.includes("Módulo Servicio Técnico")) {
       return "Arquitectura General del Sistema Unificado";
     }
@@ -117,6 +153,40 @@
         return createDiagramPlaceholder(code, diagramTitleOverride);
       }
       return `<pre><code>${escapeHtml(code)}</code></pre>`;
+    };
+
+    renderer.paragraph = function (tokenOrText) {
+      if (
+        typeof tokenOrText === "object" &&
+        Array.isArray(tokenOrText.tokens) &&
+        tokenOrText.tokens.length === 1 &&
+        tokenOrText.tokens[0].type === "image"
+      ) {
+        const img = tokenOrText.tokens[0];
+        const fileName = (img.href || "").replace(/^\.?\//, "").split("/").pop();
+        if (window.NOVA_ASSETS && fileName && window.NOVA_ASSETS[fileName]) {
+          return createInlineSvgDiagramCard(
+            window.NOVA_ASSETS[fileName],
+            diagramTitleOverride || img.text,
+          );
+        }
+      }
+      const content =
+        typeof tokenOrText === "object"
+          ? this.parser.parseInline(tokenOrText.tokens)
+          : tokenOrText;
+      return `<p>${content}</p>\n`;
+    };
+
+    renderer.image = function (tokenOrHref, maybeTitle, maybeText) {
+      const href = (typeof tokenOrHref === "object" ? tokenOrHref.href : tokenOrHref) || "";
+      const text = (typeof tokenOrHref === "object" ? tokenOrHref.text : maybeText) || "";
+      const fileName = href.replace(/^\.?\//, "").split("/").pop();
+      const embeddedSvg = window.NOVA_ASSETS && fileName ? window.NOVA_ASSETS[fileName] : null;
+      if (embeddedSvg) {
+        return createInlineSvgDiagramCard(embeddedSvg, diagramTitleOverride || text);
+      }
+      return `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}" />`;
     };
 
     const rawHtml = window.marked.parse(mdText, {
@@ -158,14 +228,9 @@
     const cu2 = extractSection(
       md,
       /#### Caso de uso: Registrar ingreso de equipo/i,
-      /\n---\s*\n\s*#### Caso de Uso: Gestionar Reparación de Equipo/i,
-    );
-    const cu3 = extractSection(
-      md,
-      /#### Caso de Uso: Gestionar Reparación de Equipo/i,
       /\n---\s*\n\s*#### Caso de uso: Registrar entrega de equipo y cobro del servicio/i,
     );
-    const cu4 = extractSection(
+    const cu3 = extractSection(
       md,
       /#### Caso de uso: Registrar entrega de equipo y cobro del servicio/i,
       /\n### 2\. Diagrama de casos de uso/i,
@@ -191,17 +256,12 @@
     const dss2 = extractSection(
       md,
       /#### Escenario: Registrar Ingreso de Equipo/i,
-      /\n#### Escenario: Gestionar Reparación de Equipo/i,
+      /\n(?:#### Escenario:|---\s*\n\s*### 3\. Contratos de Operación)/i,
     );
     const dss3 = extractSection(
       md,
-      /#### Escenario: Gestionar Reparación de Equipo/i,
-      /\n#### Escenario: Registrar Entrega del Equipo y Cobro del Servicio/i,
-    );
-    const dss4 = extractSection(
-      md,
       /#### Escenario: Registrar Entrega del Equipo y Cobro del Servicio/i,
-      /\n---\s*\n\s*### 3\. Contratos de Operación/i,
+      /\n(?:#### Escenario:|---\s*\n\s*### 3\. Contratos de Operación)/i,
     );
 
     const contratosAll = extractSection(
@@ -229,6 +289,12 @@
     const estadosVenta = extractSection(
       md,
       /### 4\. Diagrama de Transición de Estados: Venta/i,
+      /\n---\s*\n\s*### 5\. Modelo de Análisis/i,
+    );
+
+    const modeloAnalisisAll = extractSection(
+      md,
+      /### 5\. Modelo de Análisis/i,
       null,
     );
 
@@ -261,8 +327,7 @@
     const blocks = [
       { id: "cu-registrar-venta", group: "casos-uso", badge: "CU 1 · Punto de Venta", md: cu1 },
       { id: "cu-ingreso-equipo", group: "casos-uso", badge: "CU 2 · Recepción Técnica", md: cu2 },
-      { id: "cu-gestionar-reparacion", group: "casos-uso", badge: "CU 3 · Taller Técnico", md: cu3 },
-      { id: "cu-entrega-cobro", group: "casos-uso", badge: "CU 4 · Cierre y Cobro", md: cu4 },
+      { id: "cu-entrega-cobro", group: "casos-uso", badge: "CU 3 · Cierre y Cobro", md: cu3 },
       {
         id: "uml-diagrama-cu",
         group: "diagrama-cu",
@@ -292,17 +357,10 @@
         diagramTitle: "DSS — Escenario: Registrar Ingreso de Equipo",
       },
       {
-        id: "dss-reparacion",
+        id: "dss-entrega",
         group: "dss",
         badge: "DSS 3 · Secuencia del Sistema",
         md: dss3,
-        diagramTitle: "DSS — Escenario: Gestionar Reparación de Equipo",
-      },
-      {
-        id: "dss-entrega",
-        group: "dss",
-        badge: "DSS 4 · Secuencia del Sistema",
-        md: dss4,
         diagramTitle: "DSS — Escenario: Registrar Entrega y Cobro del Servicio",
       },
       {
@@ -337,6 +395,13 @@
         md: estadosOrdenMd,
         diagramTitle: "Diagrama de Transición de Estados — Orden de Trabajo",
       },
+      {
+        id: "ma-general",
+        group: "modelo-analisis",
+        badge: "Modelo de Análisis General",
+        md: modeloAnalisisAll,
+        diagramTitle: "Modelo de Análisis General — Nov@ Computación",
+      },
     ];
 
     container.innerHTML = blocks
@@ -365,6 +430,21 @@
       return;
     }
 
+    const revisionesEl = document.getElementById("portada-revisiones");
+    if (revisionesEl && docs.readmeDocs) {
+      const revSection = extractSection(
+        docs.readmeDocs,
+        /## Historial de Revisiones/i,
+        /\n---\s*\n\s*## Agradecimientos/i,
+      );
+      revisionesEl.innerHTML = renderMarkdown(revSection || docs.readmeDocs);
+    }
+
+    const empresaEl = document.getElementById("doc-empresa");
+    if (empresaEl && docs.empresa) {
+      empresaEl.innerHTML = renderMarkdown(docs.empresa);
+    }
+
     const visionEl = document.getElementById("doc-vision");
     if (visionEl) {
       visionEl.innerHTML = renderMarkdown(docs.vision);
@@ -376,6 +456,50 @@
     }
 
     buildUmlSection(docs.tercerAvance);
+
+    const viabilidadEl = document.getElementById("doc-viabilidad");
+    if (viabilidadEl && docs.viabilidad) {
+      viabilidadEl.innerHTML = renderMarkdown(docs.viabilidad);
+    }
+
+    const glosarioEl = document.getElementById("doc-glosario");
+    if (glosarioEl && docs.glosario) {
+      glosarioEl.innerHTML = renderMarkdown(docs.glosario);
+    }
+
+    const conclusionesEl = document.getElementById("doc-conclusiones");
+    if (conclusionesEl && docs.anexos) {
+      const concSection = extractSection(
+        docs.anexos,
+        /## 1\. Conclusión Final/i,
+        /\n---\s*\n\s*## 3\. Anexos/i,
+      );
+      const concRenamed = (concSection || "").replace(
+        /^## 1\. Conclusión Final/im,
+        "## 1. Conclusiones",
+      );
+      conclusionesEl.innerHTML = renderMarkdown(concRenamed);
+    }
+
+    const agradecimientosEl = document.getElementById("doc-agradecimientos");
+    if (agradecimientosEl && docs.readmeDocs) {
+      const agradSection = extractSection(
+        docs.readmeDocs,
+        /## Agradecimientos/i,
+        /\n---\s*\n\s*## Índice de Documentación/i,
+      );
+      agradecimientosEl.innerHTML = renderMarkdown(agradSection || "");
+    }
+
+    const anexosEl = document.getElementById("doc-anexos");
+    if (anexosEl && docs.anexos) {
+      const anexosOnly = extractSection(docs.anexos, /## 3\. Anexos/i, null);
+      const anexosRenamed = (anexosOnly || docs.anexos).replace(
+        /^## 3\. Anexos/im,
+        "## Anexos",
+      );
+      anexosEl.innerHTML = renderMarkdown(anexosRenamed);
+    }
 
     const erMount = document.getElementById("er-diagram-mount");
     if (erMount) {
@@ -413,6 +537,116 @@
   // =========================================================================
   // RENDERIZADO OFFLINE DE MERMAID
   // =========================================================================
+  /**
+   * Post-procesado de diagramas de secuencia Mermaid:
+   * Centra exactamente cada etiqueta `text.loopText` respecto al recuadro real del bloque `loop`,
+   * evitando el corrimiento a la derecha que introduce Mermaid y garantizando un margen mínimo
+   * de 10px respecto a la pestaña `polygon.labelBox`.
+   */
+  function centerSequenceLoopLabels(svg) {
+    if (!svg) return;
+    const loopTexts = svg.querySelectorAll("text.loopText");
+    if (!loopTexts.length) return;
+
+    loopTexts.forEach((loopText) => {
+      const group = loopText.closest("g");
+      if (!group) return;
+
+      // 1. Medir el ancho horizontal real del recuadro del loop a partir de sus líneas .loopLine
+      const loopLines = Array.from(group.querySelectorAll("line.loopLine"));
+      let minX = Infinity;
+      let maxX = -Infinity;
+
+      loopLines.forEach((line) => {
+        const x1 = parseFloat(line.getAttribute("x1"));
+        const x2 = parseFloat(line.getAttribute("x2"));
+        if (Number.isFinite(x1)) {
+          minX = Math.min(minX, x1);
+          maxX = Math.max(maxX, x1);
+        }
+        if (Number.isFinite(x2)) {
+          minX = Math.min(minX, x2);
+          maxX = Math.max(maxX, x2);
+        }
+      });
+
+      // Respaldo con getBBox() del grupo si no se pudieron obtener coordenadas de .loopLine
+      if (!Number.isFinite(minX) || !Number.isFinite(maxX) || maxX <= minX) {
+        try {
+          const gBox = group.getBBox();
+          if (gBox && gBox.width > 0) {
+            minX = gBox.x;
+            maxX = gBox.x + gBox.width;
+          }
+        } catch {
+          return;
+        }
+      }
+
+      if (!Number.isFinite(minX) || !Number.isFinite(maxX) || maxX <= minX) return;
+
+      let centerX = (minX + maxX) / 2;
+
+      // 2. Obtener el borde derecho de la pestaña polygon.labelBox
+      const labelBox = group.querySelector("polygon.labelBox");
+      let labelBoxRight = null;
+      if (labelBox) {
+        const pointsAttr = (labelBox.getAttribute("points") || "").trim();
+        if (pointsAttr) {
+          const xs = pointsAttr
+            .split(/\s+/)
+            .map((pair) => parseFloat(pair.split(",")[0]))
+            .filter(Number.isFinite);
+          if (xs.length) {
+            labelBoxRight = Math.max(...xs);
+          }
+        }
+        if (labelBoxRight === null) {
+          try {
+            const pBox = labelBox.getBBox();
+            if (pBox && pBox.width > 0) {
+              labelBoxRight = pBox.x + pBox.width;
+            }
+          } catch {
+            // Ignorar si el SVG aún está oculto
+          }
+        }
+      }
+
+      // 3. Centrar el texto y verificar margen mínimo de seguridad de 10px respecto a la pestaña
+      loopText.setAttribute("text-anchor", "middle");
+      loopText.style.textAnchor = "middle";
+
+      let textWidth = 0;
+      try {
+        const tBox = loopText.getBBox();
+        if (tBox && tBox.width > 0) {
+          textWidth = tBox.width;
+        }
+      } catch {
+        // Ignorar si el elemento está oculto al medir
+      }
+
+      if (labelBoxRight !== null) {
+        const minAllowedLeft = labelBoxRight + 10;
+        if (textWidth > 0) {
+          const minCenterX = minAllowedLeft + textWidth / 2;
+          if (centerX < minCenterX) {
+            centerX = minCenterX;
+          }
+        } else if (centerX < minAllowedLeft) {
+          centerX = minAllowedLeft;
+        }
+      }
+
+      const finalX = String(Number(centerX.toFixed(2)));
+      loopText.setAttribute("x", finalX);
+      loopText.querySelectorAll("tspan").forEach((tspan) => {
+        tspan.setAttribute("x", finalX);
+      });
+    });
+  }
+
   async function renderAllMermaid() {
     if (typeof window.mermaid === "undefined") {
       console.error("Mermaid no se cargó desde ./vendor/mermaid.min.js");
@@ -446,8 +680,10 @@
       },
       sequence: {
         useMaxWidth: true,
-        showSequenceNumbers: true,
-        actorMargin: 60,
+        showSequenceNumbers: false,
+        mirrorActors: false,
+        width: 160,
+        actorMargin: 180,
         messageMargin: 40,
       },
       er: {
@@ -459,16 +695,27 @@
         useMaxWidth: true,
         padding: 16,
       },
+      gantt: {
+        useMaxWidth: true,
+        barHeight: 24,
+        barGap: 6,
+        topPadding: 44,
+        leftPadding: 260,
+        fontSize: 12,
+        sectionFontSize: 13,
+      },
     });
 
     let renderPass = Date.now();
     for (const [id, info] of diagramRegistry.entries()) {
+      if (info.type === "svg") continue;
       const mount = document.getElementById(id);
       if (!mount) continue;
       try {
         renderPass += 1;
         const { svg } = await window.mermaid.render(`svg-${id}-${renderPass}`, info.source);
         mount.innerHTML = svg;
+        centerSequenceLoopLabels(mount.querySelector("svg"));
       } catch (err) {
         mount.innerHTML = `<div class="diagram-error">Error al renderizar diagrama "${escapeHtml(info.title)}":\n${escapeHtml(err?.message || String(err))}</div>`;
       }
@@ -549,6 +796,7 @@
     // Ajustar zoom inicial al área visible preservando la relación de aspecto real del viewBox
     const canvas = document.getElementById("modal-canvas");
     requestAnimationFrame(() => {
+      centerSequenceLoopLabels(clone);
       if (canvas) {
         const cw = Math.max(320, canvas.clientWidth - 64);
         const ch = Math.max(240, canvas.clientHeight - 64);
@@ -652,7 +900,11 @@
     });
     document.querySelectorAll("[data-uml-panel]").forEach((panel) => {
       const group = panel.getAttribute("data-uml-panel");
-      panel.classList.toggle("hidden", filter !== "all" && group !== filter);
+      const hidden = filter !== "all" && group !== filter;
+      panel.classList.toggle("hidden", hidden);
+      if (!hidden) {
+        panel.querySelectorAll(".diagram-viewport svg").forEach((svg) => centerSequenceLoopLabels(svg));
+      }
     });
   }
 
@@ -673,6 +925,13 @@
       if (activeUml && activeUml !== "all" && activeUml !== panelGroup) {
         setUmlFilter(panelGroup);
       }
+    }
+
+    const parentSection = target.closest("main > section[id]");
+    if (parentSection) {
+      document.querySelectorAll(".nav-section[data-section]").forEach((a) => {
+        a.classList.toggle("active", a.getAttribute("data-section") === parentSection.id);
+      });
     }
 
     target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -729,11 +988,12 @@
 
     const sectionTitles = {
       portada: "1. Portada",
-      "vision-requisitos": "2. Visión y Requisitos",
-      "modelado-uml": "3. Modelado UML",
-      "arquitectura-datos": "4. Arquitectura y Datos",
-      "validacion-calidad": "5. Validación y Calidad",
-      "guion-demo": "6. Guion de Demo",
+      "vision-requisitos": "2. Empresa, Visión y Requisitos",
+      "modelado-uml": "3. Modelado UML y Análisis",
+      "viabilidad-gestion": "4. Informe de Viabilidad, Gantt y PU",
+      "glosario-diccionario": "5. Glosario y Diccionario",
+      "conclusion-anexos": "6. Conclusiones, Agradecimientos y Anexos",
+      "arquitectura-datos": "Anexo E · Arquitectura, Datos y Calidad",
     };
 
     cards.forEach((card) => {
@@ -783,18 +1043,38 @@
       });
     });
 
-    // También indexar cada paso de la demo individualmente
-    document.querySelectorAll(".demo-step").forEach((step) => {
-      const num = step.getAttribute("data-step");
-      const title = step.querySelector("h3")?.textContent?.trim() || `Paso ${num}`;
-      const text = (step.innerText || "").replace(/\s+/g, " ").trim();
-      items.push({
-        id: "demo-checklist",
-        title: `Demo Paso ${num}: ${title}`,
-        category: "6. Guion de Demo",
-        umlGroup: null,
-        text,
-        haystack: normalizeText(`${title} ${text}`),
+    // También indexar subsecciones de Empresa, Viabilidad, Glosario/Diccionario y Anexos para saltos precisos en Ctrl+K
+    const richDocs = [
+      { rootId: "doc-empresa", cat: "2. Empresa (v2.0)" },
+      { rootId: "doc-viabilidad", cat: "4. Viabilidad y Gestión" },
+      { rootId: "doc-glosario", cat: "5. Glosario y Diccionario" },
+      { rootId: "doc-conclusiones", cat: "6. Conclusiones, Agradecimientos y Anexos" },
+      { rootId: "doc-agradecimientos", cat: "6. Conclusiones, Agradecimientos y Anexos" },
+      { rootId: "doc-anexos", cat: "6. Conclusiones, Agradecimientos y Anexos" },
+    ];
+    richDocs.forEach(({ rootId, cat }) => {
+      const root = document.getElementById(rootId);
+      if (!root) return;
+      root.querySelectorAll("h2, h3").forEach((heading, idx) => {
+        if (!heading.id) {
+          heading.id = `${rootId}-sub-${idx + 1}`;
+        }
+        const title = heading.textContent?.trim() || heading.id;
+        const parts = [title];
+        let sib = heading.nextElementSibling;
+        while (sib && !/^H[1-3]$/.test(sib.tagName)) {
+          parts.push(sib.innerText || sib.textContent || "");
+          sib = sib.nextElementSibling;
+        }
+        const text = parts.join(" ").replace(/\s+/g, " ").trim();
+        items.push({
+          id: heading.id,
+          title,
+          category: cat,
+          umlGroup: null,
+          text,
+          haystack: normalizeText(`${title} ${cat} ${text}`),
+        });
       });
     });
 
@@ -831,7 +1111,7 @@
 
   function renderSearchResults(container, results, query, onSelect) {
     if (!results.length) {
-      container.innerHTML = `<div class="search-empty">Sin coincidencias para "<strong>${escapeHtml(query)}</strong>". Probá con: <code>PENDIENTE</code>, <code>codigoPostal</code>, <code>cobro_orden</code>, <code>ACID</code>, <code>/api/ventas</code>.</div>`;
+      container.innerHTML = `<div class="search-empty">Sin coincidencias para "<strong>${escapeHtml(query)}</strong>". Probá con: <code>PENDIENTE</code>, <code>OrdenDeTrabajo</code>, <code>cobro_orden</code>, <code>ACID</code>, <code>/api/ventas</code>.</div>`;
       return;
     }
 
@@ -1129,57 +1409,49 @@
   }
 
   // =========================================================================
-  // CHECKLIST INTERACTIVO DE DEMO (SECCIÓN 6)
+  // FILTRO RÁPIDO INTERACTIVO DEL GLOSARIO (30 TÉRMINOS)
   // =========================================================================
-  function setupDemoChecklist() {
-    const steps = Array.from(document.querySelectorAll(".demo-step"));
-    const textEl = document.getElementById("demo-progress-text");
-    const pctEl = document.getElementById("demo-progress-pct");
-    const fillEl = document.getElementById("demo-progress-fill");
+  function setupGlossaryFilter() {
+    const input = document.getElementById("glossary-filter-input");
+    const countEl = document.getElementById("glossary-filter-count");
+    const clearBtn = document.getElementById("glossary-filter-clear");
+    const glosarioRoot = document.getElementById("doc-glosario");
+    if (!input || !glosarioRoot) return;
 
-    let saved = {};
-    try {
-      saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.demoSteps) || "{}");
-    } catch {
-      saved = {};
-    }
+    // Localizar la tabla del Glosario (la primera tabla cuya cabecera contiene "Término")
+    const tables = Array.from(glosarioRoot.querySelectorAll("table"));
+    const glossaryTable = tables.find((tbl) =>
+      normalizeText(tbl.querySelector("thead")?.textContent || "").includes("termino"),
+    );
+    if (!glossaryTable) return;
 
-    function updateProgress() {
-      let done = 0;
-      const state = {};
-      steps.forEach((step) => {
-        const key = step.getAttribute("data-step");
-        const cb = step.querySelector("input[type='checkbox']");
-        const checked = Boolean(cb && cb.checked);
-        state[key] = checked;
-        step.classList.toggle("completed", checked);
-        if (checked) done += 1;
+    const rows = Array.from(glossaryTable.querySelectorAll("tbody tr"));
+    const total = rows.length;
+
+    function applyFilter() {
+      const q = normalizeText(input.value.trim());
+      let visible = 0;
+      rows.forEach((row) => {
+        const match = !q || normalizeText(row.textContent || "").includes(q);
+        row.classList.toggle("hidden", !match);
+        if (match) visible += 1;
       });
-      localStorage.setItem(STORAGE_KEYS.demoSteps, JSON.stringify(state));
-      const pct = Math.round((done / steps.length) * 100);
-      if (textEl) textEl.textContent = `${done} de ${steps.length} pasos completados`;
-      if (pctEl) pctEl.textContent = `${pct}%`;
-      if (fillEl) fillEl.style.width = `${pct}%`;
-    }
-
-    steps.forEach((step) => {
-      const key = step.getAttribute("data-step");
-      const cb = step.querySelector("input[type='checkbox']");
-      if (cb) {
-        cb.checked = Boolean(saved[key]);
-        cb.addEventListener("change", updateProgress);
+      if (countEl) {
+        countEl.textContent = `Mostrando ${visible} de ${total} términos`;
       }
+      if (clearBtn) {
+        clearBtn.classList.toggle("hidden", !q);
+      }
+    }
+
+    input.addEventListener("input", applyFilter);
+    clearBtn?.addEventListener("click", () => {
+      input.value = "";
+      applyFilter();
+      input.focus();
     });
 
-    document.getElementById("btn-reset-demo")?.addEventListener("click", () => {
-      steps.forEach((step) => {
-        const cb = step.querySelector("input[type='checkbox']");
-        if (cb) cb.checked = false;
-      });
-      updateProgress();
-    });
-
-    updateProgress();
+    applyFilter();
   }
 
   // =========================================================================
@@ -1189,9 +1461,9 @@
     setupTopbarControls();
     setupPortadaEditor();
     buildDocsContent();
+    setupGlossaryFilter();
     setupTabsAndNav();
     setupDiagramModal();
-    setupDemoChecklist();
     buildSearchIndex();
     setupSearch();
     await renderAllMermaid();

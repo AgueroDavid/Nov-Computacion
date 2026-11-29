@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 540" width="600" height="540" role="img" aria-label="Límite y Alcance del Sistema de Estudio - Nov@ Computación">
+  <rect width="600" height="540" fill="#ffffff"/>
+
+  <!-- Círculo exterior: Nov@ Computación -->
+  <circle cx="300" cy="270" r="245" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="300" y="76" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#0f172a">Nov@</text>
+  <text x="300" y="98" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#0f172a">Computación</text>
+
+  <!-- Óvalo izquierdo: Gestión de ventas -->
+  <ellipse cx="195" cy="295" rx="92" ry="145" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="195" y="275" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" fill="#0f172a">Gestión</text>
+  <text x="195" y="297" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" fill="#0f172a">de</text>
+  <text x="195" y="319" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" fill="#0f172a">ventas</text>
+
+  <!-- Óvalo derecho: Gestión de servicios -->
+  <ellipse cx="405" cy="295" rx="92" ry="145" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="405" y="275" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" fill="#0f172a">Gestión</text>
+  <text x="405" y="297" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" fill="#0f172a">de</text>
+  <text x="405" y="319" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" fill="#0f172a">servicios</text>
+</svg>

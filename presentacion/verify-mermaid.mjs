@@ -21,10 +21,12 @@ const { default: mermaid } = await import("./node_modules/mermaid/dist/mermaid.c
 mermaid.initialize({ startOnLoad: false, securityLevel: "loose" });
 
 const DOC_FILES = [
+  "docs/empresa/documento_empresa.md",
   "docs/requisitos/documento_vision.md",
   "docs/requisitos/especificacion_complementaria.md",
   "docs/casos_de_uso/tercer_avance_tfi.md",
   "docs/arquitectura/modelo_base_datos.md",
+  "docs/viabilidad/informe_viabilidad.md",
 ];
 
 function extractMermaidBlocks(markdown, sourceName) {

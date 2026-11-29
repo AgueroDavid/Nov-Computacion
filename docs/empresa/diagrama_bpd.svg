@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 628" width="1440" height="628" role="img" aria-label="BPD - Servicio Técnico Integrado">
+  <defs>
+    <!-- Flecha de flujo de secuencia (sólida) -->
+    <marker id="seq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <!-- Flecha de flujo de mensaje BPMN (triángulo hueco) -->
+    <marker id="msg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="628" fill="#ffffff"/>
+
+  <!-- ================= POOL EXTERNO: CLIENTE / USUARIO ================= -->
+  <rect x="20" y="16" width="1400" height="28" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="720" y="35" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">CLIENTE / USUARIO</text>
+  <rect x="20" y="44" width="1400" height="30" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- ================= POOL PRINCIPAL: SERVICIO TÉCNICO INTEGRADO ================= -->
+  <rect x="20" y="126" width="1400" height="482" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  <!-- Cabecera vertical del Pool -->
+  <rect x="20" y="126" width="34" height="482" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="37" y="367" text-anchor="middle" transform="rotate(-90 37 367)" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">Servicio Técnico Integrado</text>
+
+  <!-- Cabeceras verticales de los 3 carriles -->
+  <rect x="54" y="126" width="34" height="150" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="71" y="201" text-anchor="middle" transform="rotate(-90 71 201)" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">Recepción / Atención</text>
+
+  <rect x="54" y="276" width="34" height="200" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="71" y="376" text-anchor="middle" transform="rotate(-90 71 376)" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">Sistema Automatizado</text>
+
+  <rect x="54" y="476" width="34" height="132" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="71" y="542" text-anchor="middle" transform="rotate(-90 71 542)" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a">Sector Técnico</text>
+
+  <!-- Líneas horizontales divisorias de carriles -->
+  <line x1="88" y1="276" x2="1420" y2="276" stroke="#1e293b" stroke-width="1.3"/>
+  <line x1="88" y1="476" x2="1420" y2="476" stroke="#1e293b" stroke-width="1.3"/>
+
+  <!-- ================= FLUJOS DE MENSAJE (BPMN: LÍNEA PUNTEADA + FLECHA HUECA) ================= -->
+  <g fill="none" stroke="#1e293b" stroke-width="1.4" stroke-dasharray="6,4">
+    <!-- Equipo y Solicitud -->
+    <path d="M 661 74 V 94 H 138 V 172" marker-end="url(#msg-arrow)"/>
+    <!-- Presupuesto -->
+    <path d="M 794 312 V 75" marker-end="url(#msg-arrow)"/>
+    <!-- Decisión -->
+    <path d="M 866 74 V 340" marker-end="url(#msg-arrow)"/>
+  </g>
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" fill="#334155">
+    <text x="400" y="112" text-anchor="middle">Equipo y Solicitud</text>
+    <text x="786" y="206" text-anchor="end">Presupuesto</text>
+    <text x="858" y="206" text-anchor="end">Decisión</text>
+  </g>
+
+  <!-- ================= FLUJOS DE SECUENCIA (ORTOGONALES SÓLIDOS) ================= -->
+  <g fill="none" stroke="#1e293b" stroke-width="1.5">
+    <!-- Ingreso -> Registrar Datos -->
+    <line x1="166" y1="201" x2="205" y2="201" marker-end="url(#seq-arrow)"/>
+    <!-- Registrar Datos -> Generar OST -->
+    <line x1="270" y1="233" x2="270" y2="311" marker-end="url(#seq-arrow)"/>
+    <!-- Asociación punteada a Planilla de OST -->
+    <line x1="270" y1="370" x2="270" y2="398" stroke-dasharray="3,3" stroke-width="1.2"/>
+    <!-- Generar OST -> Asignar Prioridad -->
+    <line x1="328" y1="341" x2="361" y2="341" marker-end="url(#seq-arrow)"/>
+    <!-- Asignar Prioridad -> Diagnóstico Profundo -->
+    <line x1="417" y1="370" x2="417" y2="512" marker-end="url(#seq-arrow)"/>
+    <!-- Diagnóstico -> Escanear Insumos -->
+    <line x1="472" y1="542" x2="495" y2="542" marker-end="url(#seq-arrow)"/>
+    <!-- Escanear Insumos -> Inventario -->
+    <path d="M 608 542 H 622 V 430 H 638" marker-end="url(#seq-arrow)"/>
+    <!-- Inventario -> Verificar Stock -->
+    <line x1="661" y1="407" x2="661" y2="371" marker-end="url(#seq-arrow)"/>
+    <!-- Verificar Stock -> Enviar Link -->
+    <line x1="718" y1="341" x2="737" y2="341" marker-end="url(#seq-arrow)"/>
+    <!-- Enviar Link -> ¿Acepta? -->
+    <line x1="850" y1="341" x2="889" y2="341" marker-end="url(#seq-arrow)"/>
+    <!-- ¿Acepta? -> Devolver Equipo (Rechaza) -->
+    <line x1="924" y1="307" x2="924" y2="231" marker-end="url(#seq-arrow)"/>
+    <!-- Devolver Equipo -> Fin (Rechazo) -->
+    <line x1="970" y1="201" x2="998" y2="201" marker-end="url(#seq-arrow)"/>
+    <!-- ¿Acepta? -> Cambiar a 'En Reparación' (Acepta) -->
+    <line x1="958" y1="341" x2="993" y2="341" marker-end="url(#seq-arrow)"/>
+    <!-- Cambiar a 'En Reparación' -> Reparación y Optimización -->
+    <line x1="1048" y1="370" x2="1048" y2="512" marker-end="url(#seq-arrow)"/>
+    <!-- Reparación y Optimización -> Notificar Retiro Listo -->
+    <path d="M 1102 542 H 1168 V 371" marker-end="url(#seq-arrow)"/>
+    <!-- Notificar Retiro Listo -> Validar DNI y Entregar -->
+    <line x1="1168" y1="312" x2="1168" y2="231" marker-end="url(#seq-arrow)"/>
+    <!-- Validar DNI y Entregar -> Facturar y Cerrar OST -->
+    <path d="M 1220 201 H 1283 V 311" marker-end="url(#seq-arrow)"/>
+    <!-- Facturar y Cerrar OST -> Fin (Éxito) -->
+    <line x1="1330" y1="341" x2="1352" y2="341" marker-end="url(#seq-arrow)"/>
+  </g>
+
+  <!-- Etiquetas de compuerta -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">
+    <text x="932" y="264">Rechaza</text>
+    <text x="975" y="357" text-anchor="middle">Acepta</text>
+  </g>
+
+  <!-- ================= NODOS CARRIL 1: RECEPCIÓN / ATENCIÓN ================= -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" fill="#0f172a" text-anchor="middle">
+    <!-- Evento de Inicio: Ingreso de Equipo -->
+    <circle cx="138" cy="201" r="28" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="138" y="197">Ingreso</text>
+    <text x="138" y="212">de Equipo</text>
+
+    <!-- Registrar Datos Personales y de Equipo -->
+    <rect x="206" y="169" width="128" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="270" y="189">Registrar Datos</text>
+    <text x="270" y="204">Personales y</text>
+    <text x="270" y="219">de Equipo</text>
+
+    <!-- Devolver Equipo -->
+    <rect x="878" y="172" width="92" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="924" y="197">Devolver</text>
+    <text x="924" y="213">Equipo</text>
+
+    <!-- Evento de Fin: Fin (Rechazo) -->
+    <circle cx="1026" cy="201" r="27" fill="#ffffff" stroke="#1e293b" stroke-width="3.4"/>
+    <text x="1026" y="197" font-weight="600">Fin</text>
+    <text x="1026" y="212" font-size="11">(Rechazo)</text>
+
+    <!-- Validar DNI y Entregar -->
+    <rect x="1116" y="172" width="104" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="1168" y="197">Validar DNI</text>
+    <text x="1168" y="213">y Entregar</text>
+  </g>
+
+  <!-- ================= NODOS CARRIL 2: SISTEMA AUTOMATIZADO ================= -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" fill="#0f172a" text-anchor="middle">
+    <!-- Generar OST y Comprobante -->
+    <rect x="212" y="312" width="116" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="270" y="337">Generar OST</text>
+    <text x="270" y="353">y Comprobante</text>
+
+    <!-- Artefacto de Datos: Planilla de OST -->
+    <path d="M 241 398 H 287 L 299 410 V 454 H 241 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+    <path d="M 287 398 V 410 H 299" fill="none" stroke="#1e293b" stroke-width="1.3"/>
+    <text x="270" y="420" font-size="10.5">Planilla</text>
+    <text x="270" y="433" font-size="10.5">de</text>
+    <text x="270" y="446" font-size="10.5">OST</text>
+
+    <!-- Asignar Prioridad -->
+    <rect x="362" y="312" width="110" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="417" y="337">Asignar</text>
+    <text x="417" y="353">Prioridad</text>
+
+    <!-- Verificar Stock y Calcular Total -->
+    <rect x="604" y="312" width="114" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="661" y="337">Verificar Stock</text>
+    <text x="661" y="353">y Calcular Total</text>
+
+    <!-- Depósito de Datos: Inventario (Cilindro) -->
+    <path d="M 639 414 V 444 A 22 7 0 0 0 683 444 V 414" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+    <ellipse cx="661" cy="414" rx="22" ry="7" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+    <text x="661" y="465" font-size="11.5">Inventario</text>
+
+    <!-- Enviar Link de Presupuesto -->
+    <rect x="738" y="312" width="112" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="794" y="337">Enviar Link de</text>
+    <text x="794" y="353">Presupuesto</text>
+
+    <!-- Compuerta Exclusiva: ¿Acepta? -->
+    <polygon points="924,307 958,341 924,375 890,341" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="924" y="345" font-size="11.5" font-weight="600">¿Acepta?</text>
+
+    <!-- Cambiar a 'En Reparación' -->
+    <rect x="994" y="312" width="108" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="1048" y="337">Cambiar a</text>
+    <text x="1048" y="353">'En Reparación'</text>
+
+    <!-- Notificar Retiro Listo -->
+    <rect x="1120" y="312" width="96" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="1168" y="337">Notificar Retiro</text>
+    <text x="1168" y="353">Listo</text>
+
+    <!-- Facturar y Cerrar OST -->
+    <rect x="1236" y="312" width="94" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="1283" y="337">Facturar y</text>
+    <text x="1283" y="353">Cerrar OST</text>
+
+    <!-- Evento de Fin: Fin (Éxito) -->
+    <circle cx="1380" cy="341" r="27" fill="#ffffff" stroke="#1e293b" stroke-width="3.4"/>
+    <text x="1380" y="337" font-weight="600">Fin</text>
+    <text x="1380" y="352" font-size="11">(Éxito)</text>
+  </g>
+
+  <!-- ================= NODOS CARRIL 3: SECTOR TÉCNICO ================= -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" fill="#0f172a" text-anchor="middle">
+    <!-- Diagnóstico Profundo -->
+    <rect x="362" y="513" width="110" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="417" y="538">Diagnóstico</text>
+    <text x="417" y="554">Profundo</text>
+
+    <!-- Escanear Insumos (C.B.) -->
+    <rect x="496" y="513" width="112" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="552" y="538">Escanear</text>
+    <text x="552" y="554">Insumos (C.B.)</text>
+
+    <!-- Reparación y Optimización -->
+    <rect x="994" y="513" width="108" height="58" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="1048" y="538">Reparación y</text>
+    <text x="1048" y="554">Optimización</text>
+  </g>
+</svg>

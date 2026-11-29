@@ -39,20 +39,60 @@ function copyVendorBundles() {
 
 function buildContentBundle() {
   const docs = {
+    readmeDocs: readDoc("docs/README.md"),
+    empresa: readDoc("docs/empresa/documento_empresa.md"),
     vision: readDoc("docs/requisitos/documento_vision.md"),
     especificacion: readDoc("docs/requisitos/especificacion_complementaria.md"),
     tercerAvance: readDoc("docs/casos_de_uso/tercer_avance_tfi.md"),
     modeloBaseDatos: readDoc("docs/arquitectura/modelo_base_datos.md"),
+    viabilidad: readDoc("docs/viabilidad/informe_viabilidad.md"),
+    glosario: readDoc("docs/glosario/glosario_diccionario.md"),
+    anexos: readDoc("docs/anexos/conclusion_y_anexos.md"),
     readme: fs.existsSync(path.join(ROOT, "README.md")) ? readDoc("README.md") : "",
+  };
+
+  const assets = {
+    "diagrama_limite_alcance.svg": readDoc("docs/empresa/diagrama_limite_alcance.svg"),
+    "diagrama_organigrama.svg": readDoc("docs/empresa/diagrama_organigrama.svg"),
+    "diagrama_bpd.svg": readDoc("docs/empresa/diagrama_bpd.svg"),
+    "diagrama_vision_general.svg": readDoc("docs/requisitos/diagrama_vision_general.svg"),
+    "diagrama_proceso_venta.svg": readDoc("docs/requisitos/diagrama_proceso_venta.svg"),
+    "diagrama_casos_de_uso.svg": readDoc("docs/casos_de_uso/diagrama_casos_de_uso.svg"),
+    "diagrama_modelo_dominio.svg": readDoc("docs/casos_de_uso/diagrama_modelo_dominio.svg"),
+    "dss_registrar_venta.svg": readDoc("docs/casos_de_uso/dss_registrar_venta.svg"),
+    "dss_ingreso_equipo.svg": readDoc("docs/casos_de_uso/dss_ingreso_equipo.svg"),
+    "dss_entrega_equipo.svg": readDoc("docs/casos_de_uso/dss_entrega_equipo.svg"),
+    "modelo_analisis_general.svg": readDoc("docs/casos_de_uso/modelo_analisis_general.svg"),
+    "gantt_estimacion.svg": readDoc("docs/viabilidad/gantt_estimacion.svg"),
+    "gantt_real.svg": readDoc("docs/viabilidad/gantt_real.svg"),
   };
 
   const metadata = {
     generatedAt: new Date().toISOString(),
+    version: "AS-TFI-ENTREGA FINAL 1.0 (v2.5)",
     sources: [
+      "docs/README.md",
+      "docs/empresa/documento_empresa.md",
+      "docs/empresa/diagrama_limite_alcance.svg",
+      "docs/empresa/diagrama_organigrama.svg",
+      "docs/empresa/diagrama_bpd.svg",
       "docs/requisitos/documento_vision.md",
+      "docs/requisitos/diagrama_vision_general.svg",
       "docs/requisitos/especificacion_complementaria.md",
+      "docs/requisitos/diagrama_proceso_venta.svg",
       "docs/casos_de_uso/tercer_avance_tfi.md",
+      "docs/casos_de_uso/diagrama_casos_de_uso.svg",
+      "docs/casos_de_uso/diagrama_modelo_dominio.svg",
+      "docs/casos_de_uso/dss_registrar_venta.svg",
+      "docs/casos_de_uso/dss_ingreso_equipo.svg",
+      "docs/casos_de_uso/dss_entrega_equipo.svg",
+      "docs/casos_de_uso/modelo_analisis_general.svg",
       "docs/arquitectura/modelo_base_datos.md",
+      "docs/viabilidad/informe_viabilidad.md",
+      "docs/viabilidad/gantt_estimacion.svg",
+      "docs/viabilidad/gantt_real.svg",
+      "docs/glosario/glosario_diccionario.md",
+      "docs/anexos/conclusion_y_anexos.md",
       "README.md",
     ],
   };
@@ -64,6 +104,7 @@ function buildContentBundle() {
     "// Archivo autogenerado por presentacion/build-content.mjs desde docs/.\n" +
     "// Permite operar 100% offline incluso abriendo presentacion/index.html por file:// sin CORS.\n" +
     `window.NOVA_DOCS = ${JSON.stringify(docs, null, 2)};\n` +
+    `window.NOVA_ASSETS = ${JSON.stringify(assets, null, 2)};\n` +
     `window.NOVA_META = ${JSON.stringify(metadata, null, 2)};\n`;
 
   fs.writeFileSync(path.join(dataDir, "content.js"), payload, "utf8");

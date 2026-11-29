@@ -1,0 +1,346 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-fit-width" viewBox="0 0 1802 672" width="1802" height="672" role="img" aria-label="Diagrama de Gantt Duración Real del proyecto Nov@ Computación (13/04/2026 al 27/11/2026)">
+  <defs>
+    <marker id="gantt-dep-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1 L 8 4 L 0 7 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="1802" height="672" fill="#ffffff"/>
+  <text x="901.0" y="24" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Diagrama de Gantt — Duración Real (13/04/2026 – 27/11/2026)</text>
+  <!-- Filas alternadas -->
+  <g>
+    <rect x="0" y="86" width="1802" height="26" fill="#f1f5f9"/>
+    <rect x="0" y="112" width="1802" height="26" fill="#f8fafc"/>
+    <rect x="0" y="138" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="164" width="1802" height="26" fill="#f8fafc"/>
+    <rect x="0" y="190" width="1802" height="26" fill="#f1f5f9"/>
+    <rect x="0" y="216" width="1802" height="26" fill="#f8fafc"/>
+    <rect x="0" y="242" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="268" width="1802" height="26" fill="#f8fafc"/>
+    <rect x="0" y="294" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="320" width="1802" height="26" fill="#f1f5f9"/>
+    <rect x="0" y="346" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="372" width="1802" height="26" fill="#f8fafc"/>
+    <rect x="0" y="398" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="424" width="1802" height="26" fill="#f8fafc"/>
+    <rect x="0" y="450" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="476" width="1802" height="26" fill="#f1f5f9"/>
+    <rect x="0" y="502" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="528" width="1802" height="26" fill="#f1f5f9"/>
+    <rect x="0" y="554" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="580" width="1802" height="26" fill="#f1f5f9"/>
+    <rect x="0" y="606" width="1802" height="26" fill="#ffffff"/>
+    <rect x="0" y="632" width="1802" height="26" fill="#f8fafc"/>
+  </g>
+  <!-- Sombreado de fines de semana -->
+  <g fill="#f1f5f9" opacity="0.72">
+    <rect x="545.00" y="86" width="5.00" height="572"/>
+    <rect x="550.00" y="86" width="5.00" height="572"/>
+    <rect x="580.00" y="86" width="5.00" height="572"/>
+    <rect x="585.00" y="86" width="5.00" height="572"/>
+    <rect x="615.00" y="86" width="5.00" height="572"/>
+    <rect x="620.00" y="86" width="5.00" height="572"/>
+    <rect x="650.00" y="86" width="5.00" height="572"/>
+    <rect x="655.00" y="86" width="5.00" height="572"/>
+    <rect x="685.00" y="86" width="5.00" height="572"/>
+    <rect x="690.00" y="86" width="5.00" height="572"/>
+    <rect x="720.00" y="86" width="5.00" height="572"/>
+    <rect x="725.00" y="86" width="5.00" height="572"/>
+    <rect x="755.00" y="86" width="5.00" height="572"/>
+    <rect x="760.00" y="86" width="5.00" height="572"/>
+    <rect x="790.00" y="86" width="5.00" height="572"/>
+    <rect x="795.00" y="86" width="5.00" height="572"/>
+    <rect x="825.00" y="86" width="5.00" height="572"/>
+    <rect x="830.00" y="86" width="5.00" height="572"/>
+    <rect x="860.00" y="86" width="5.00" height="572"/>
+    <rect x="865.00" y="86" width="5.00" height="572"/>
+    <rect x="895.00" y="86" width="5.00" height="572"/>
+    <rect x="900.00" y="86" width="5.00" height="572"/>
+    <rect x="930.00" y="86" width="5.00" height="572"/>
+    <rect x="935.00" y="86" width="5.00" height="572"/>
+    <rect x="965.00" y="86" width="5.00" height="572"/>
+    <rect x="970.00" y="86" width="5.00" height="572"/>
+    <rect x="1000.00" y="86" width="5.00" height="572"/>
+    <rect x="1005.00" y="86" width="5.00" height="572"/>
+    <rect x="1035.00" y="86" width="5.00" height="572"/>
+    <rect x="1040.00" y="86" width="5.00" height="572"/>
+    <rect x="1070.00" y="86" width="5.00" height="572"/>
+    <rect x="1075.00" y="86" width="5.00" height="572"/>
+    <rect x="1105.00" y="86" width="5.00" height="572"/>
+    <rect x="1110.00" y="86" width="5.00" height="572"/>
+    <rect x="1140.00" y="86" width="5.00" height="572"/>
+    <rect x="1145.00" y="86" width="5.00" height="572"/>
+    <rect x="1175.00" y="86" width="5.00" height="572"/>
+    <rect x="1180.00" y="86" width="5.00" height="572"/>
+    <rect x="1210.00" y="86" width="5.00" height="572"/>
+    <rect x="1215.00" y="86" width="5.00" height="572"/>
+    <rect x="1245.00" y="86" width="5.00" height="572"/>
+    <rect x="1250.00" y="86" width="5.00" height="572"/>
+    <rect x="1280.00" y="86" width="5.00" height="572"/>
+    <rect x="1285.00" y="86" width="5.00" height="572"/>
+    <rect x="1315.00" y="86" width="5.00" height="572"/>
+    <rect x="1320.00" y="86" width="5.00" height="572"/>
+    <rect x="1350.00" y="86" width="5.00" height="572"/>
+    <rect x="1355.00" y="86" width="5.00" height="572"/>
+    <rect x="1385.00" y="86" width="5.00" height="572"/>
+    <rect x="1390.00" y="86" width="5.00" height="572"/>
+    <rect x="1420.00" y="86" width="5.00" height="572"/>
+    <rect x="1425.00" y="86" width="5.00" height="572"/>
+    <rect x="1455.00" y="86" width="5.00" height="572"/>
+    <rect x="1460.00" y="86" width="5.00" height="572"/>
+    <rect x="1490.00" y="86" width="5.00" height="572"/>
+    <rect x="1495.00" y="86" width="5.00" height="572"/>
+    <rect x="1525.00" y="86" width="5.00" height="572"/>
+    <rect x="1530.00" y="86" width="5.00" height="572"/>
+    <rect x="1560.00" y="86" width="5.00" height="572"/>
+    <rect x="1565.00" y="86" width="5.00" height="572"/>
+    <rect x="1595.00" y="86" width="5.00" height="572"/>
+    <rect x="1600.00" y="86" width="5.00" height="572"/>
+    <rect x="1630.00" y="86" width="5.00" height="572"/>
+    <rect x="1635.00" y="86" width="5.00" height="572"/>
+    <rect x="1665.00" y="86" width="5.00" height="572"/>
+    <rect x="1670.00" y="86" width="5.00" height="572"/>
+    <rect x="1700.00" y="86" width="5.00" height="572"/>
+    <rect x="1705.00" y="86" width="5.00" height="572"/>
+  </g>
+  <!-- Cabeceras -->
+  <rect x="0" y="38" width="1802" height="48" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="520" y1="62" x2="1802" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a">
+    <text x="12" y="67">Nombre</text>
+    <text x="382" y="67" text-anchor="middle">Fecha de inicio</text>
+    <text x="474" y="67" text-anchor="middle">Fecha de fin</text>
+  </g>
+  <!-- Meses -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">
+    <line x1="520.00" y1="38" x2="520.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="565.00" y="54" text-anchor="middle">abr 2026</text>
+    <line x1="610.00" y1="38" x2="610.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="687.50" y="54" text-anchor="middle">may 2026</text>
+    <line x1="765.00" y1="38" x2="765.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="840.00" y="54" text-anchor="middle">jun 2026</text>
+    <line x1="915.00" y1="38" x2="915.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="992.50" y="54" text-anchor="middle">jul 2026</text>
+    <line x1="1070.00" y1="38" x2="1070.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="1147.50" y="54" text-anchor="middle">ago 2026</text>
+    <line x1="1225.00" y1="38" x2="1225.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="1300.00" y="54" text-anchor="middle">sep 2026</text>
+    <line x1="1375.00" y1="38" x2="1375.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="1452.50" y="54" text-anchor="middle">oct 2026</text>
+    <line x1="1530.00" y1="38" x2="1530.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="1605.00" y="54" text-anchor="middle">nov 2026</text>
+    <line x1="1680.00" y1="38" x2="1680.00" y2="62" stroke="#cbd5e1" stroke-width="1"/>
+  </g>
+  <!-- Semanas y grilla vertical -->
+  <g>
+    <line x1="520.00" y1="62" x2="520.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="537.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">13/04</text>
+    <line x1="555.00" y1="62" x2="555.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="572.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">20/04</text>
+    <line x1="590.00" y1="62" x2="590.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="607.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">27/04</text>
+    <line x1="625.00" y1="62" x2="625.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="642.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">04/05</text>
+    <line x1="660.00" y1="62" x2="660.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="677.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">11/05</text>
+    <line x1="695.00" y1="62" x2="695.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="712.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">18/05</text>
+    <line x1="730.00" y1="62" x2="730.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="747.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">25/05</text>
+    <line x1="765.00" y1="62" x2="765.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="782.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">01/06</text>
+    <line x1="800.00" y1="62" x2="800.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="817.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">08/06</text>
+    <line x1="835.00" y1="62" x2="835.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="852.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">15/06</text>
+    <line x1="870.00" y1="62" x2="870.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="887.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">22/06</text>
+    <line x1="905.00" y1="62" x2="905.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="922.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">29/06</text>
+    <line x1="940.00" y1="62" x2="940.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="957.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">06/07</text>
+    <line x1="975.00" y1="62" x2="975.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="992.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">13/07</text>
+    <line x1="1010.00" y1="62" x2="1010.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1027.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">20/07</text>
+    <line x1="1045.00" y1="62" x2="1045.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1062.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">27/07</text>
+    <line x1="1080.00" y1="62" x2="1080.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1097.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">03/08</text>
+    <line x1="1115.00" y1="62" x2="1115.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1132.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">10/08</text>
+    <line x1="1150.00" y1="62" x2="1150.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1167.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">17/08</text>
+    <line x1="1185.00" y1="62" x2="1185.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1202.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">24/08</text>
+    <line x1="1220.00" y1="62" x2="1220.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1237.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">31/08</text>
+    <line x1="1255.00" y1="62" x2="1255.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1272.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">07/09</text>
+    <line x1="1290.00" y1="62" x2="1290.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1307.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">14/09</text>
+    <line x1="1325.00" y1="62" x2="1325.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1342.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">21/09</text>
+    <line x1="1360.00" y1="62" x2="1360.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1377.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">28/09</text>
+    <line x1="1395.00" y1="62" x2="1395.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1412.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">05/10</text>
+    <line x1="1430.00" y1="62" x2="1430.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1447.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">12/10</text>
+    <line x1="1465.00" y1="62" x2="1465.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1482.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">19/10</text>
+    <line x1="1500.00" y1="62" x2="1500.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1517.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">26/10</text>
+    <line x1="1535.00" y1="62" x2="1535.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1552.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">02/11</text>
+    <line x1="1570.00" y1="62" x2="1570.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1587.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">09/11</text>
+    <line x1="1605.00" y1="62" x2="1605.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1622.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">16/11</text>
+    <line x1="1640.00" y1="62" x2="1640.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1657.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">23/11</text>
+    <line x1="1675.00" y1="62" x2="1675.00" y2="658" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="1692.50" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="9.5" fill="#475569">30/11</text>
+  </g>
+  <!-- Bordes de tabla y filas -->
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="0" y1="86" x2="1802" y2="86"/>
+    <line x1="0" y1="112" x2="1802" y2="112"/>
+    <line x1="0" y1="138" x2="1802" y2="138"/>
+    <line x1="0" y1="164" x2="1802" y2="164"/>
+    <line x1="0" y1="190" x2="1802" y2="190"/>
+    <line x1="0" y1="216" x2="1802" y2="216"/>
+    <line x1="0" y1="242" x2="1802" y2="242"/>
+    <line x1="0" y1="268" x2="1802" y2="268"/>
+    <line x1="0" y1="294" x2="1802" y2="294"/>
+    <line x1="0" y1="320" x2="1802" y2="320"/>
+    <line x1="0" y1="346" x2="1802" y2="346"/>
+    <line x1="0" y1="372" x2="1802" y2="372"/>
+    <line x1="0" y1="398" x2="1802" y2="398"/>
+    <line x1="0" y1="424" x2="1802" y2="424"/>
+    <line x1="0" y1="450" x2="1802" y2="450"/>
+    <line x1="0" y1="476" x2="1802" y2="476"/>
+    <line x1="0" y1="502" x2="1802" y2="502"/>
+    <line x1="0" y1="528" x2="1802" y2="528"/>
+    <line x1="0" y1="554" x2="1802" y2="554"/>
+    <line x1="0" y1="580" x2="1802" y2="580"/>
+    <line x1="0" y1="606" x2="1802" y2="606"/>
+    <line x1="0" y1="632" x2="1802" y2="632"/>
+    <line x1="0" y1="658" x2="1802" y2="658"/>
+    <line x1="336" y1="38" x2="336" y2="658"/>
+    <line x1="428" y1="38" x2="428" y2="658"/>
+  </g>
+  <line x1="520" y1="38" x2="520" y2="658" stroke="#94a3b8" stroke-width="1.4"/>
+  <rect x="0.5" y="38" width="1801" height="620" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+  <!-- Dependencias -->
+  <g fill="none" stroke="#334155" stroke-width="1" stroke-linejoin="round">
+    <path d="M 580.0 125.0 H 586.0 V 151.0 H 589.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 640.0 151.0 H 646.0 V 168.0 H 642.5 V 170.5" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 648.5 177.0 H 654.5 V 218.0 H 633.0 V 229.0 H 639.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 685.0 229.0 H 691.0 V 255.0 H 694.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 685.0 229.0 H 691.0 V 281.0 H 694.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 750.0 255.0 H 756.0 V 298.0 H 750.0 V 300.5" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 750.0 281.0 H 759.0 V 298.0 H 750.0 V 300.5" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 756.0 307.0 H 762.0 V 359.0 H 764.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 965.0 359.0 H 971.0 V 385.0 H 1044.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 1330.0 385.0 H 1336.0 V 454.0 H 1330.0 V 456.5" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 1330.0 411.0 H 1339.0 V 454.0 H 1330.0 V 456.5" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 1330.0 437.0 H 1342.0 V 454.0 H 1330.0 V 456.5" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 1336.0 463.0 H 1342.0 V 504.0 H 1323.0 V 515.0 H 1329.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 1525.0 515.0 H 1531.0 V 567.0 H 1534.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 1630.0 567.0 H 1636.0 V 619.0 H 1639.0" marker-end="url(#gantt-dep-arrow)"/>
+    <path d="M 1665.0 619.0 H 1671.0 V 636.0 H 1665.0 V 638.5" marker-end="url(#gantt-dep-arrow)"/>
+  </g>
+  <!-- Contenido de tabla y barras -->
+  <text x="10" y="103.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">▾ Inicio</text>
+  <text x="382" y="103.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">13/04/26</text>
+  <text x="474" y="103.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">07/05/26</text>
+  <path d="M 520.0 95.0 H 645.0 V 100.0 L 641.0 105.0 L 637.0 100.0 H 528.0 L 524.0 105.0 L 520.0 100.0 Z" fill="#0f172a"/>
+  <text x="24" y="129.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Elegir empresa</text>
+  <text x="382" y="129.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">13/04/26</text>
+  <text x="474" y="129.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">24/04/26</text>
+  <rect x="520.0" y="118.0" width="60.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="155.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Nota de presentación a la empresa</text>
+  <text x="382" y="155.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">27/04/26</text>
+  <text x="474" y="155.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">06/05/26</text>
+  <rect x="590.0" y="144.0" width="50.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="181.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Empresa acepta</text>
+  <text x="382" y="181.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">07/05/26</text>
+  <text x="474" y="181.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">07/05/26</text>
+  <polygon points="642.5,171.0 648.5,177.0 642.5,183.0 636.5,177.0" fill="#0f172a"/>
+  <text x="653.5" y="180.8" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#0f172a">Empresa acepta</text>
+  <text x="10" y="207.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">▾ Relevamiento</text>
+  <text x="382" y="207.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">07/05/26</text>
+  <text x="474" y="207.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">28/05/26</text>
+  <path d="M 640.0 199.0 H 750.0 V 204.0 L 746.0 209.0 L 742.0 204.0 H 648.0 L 644.0 209.0 L 640.0 204.0 Z" fill="#0f172a"/>
+  <text x="24" y="233.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Entrevista</text>
+  <text x="382" y="233.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">07/05/26</text>
+  <text x="474" y="233.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">15/05/26</text>
+  <rect x="640.0" y="222.0" width="45.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="259.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Doc de la empresa</text>
+  <text x="382" y="259.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">18/05/26</text>
+  <text x="474" y="259.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">28/05/26</text>
+  <rect x="695.0" y="248.0" width="55.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="285.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Doc Visión v1.0 (preliminar)</text>
+  <text x="382" y="285.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">18/05/26</text>
+  <text x="474" y="285.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">28/05/26</text>
+  <rect x="695.0" y="274.0" width="55.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="311.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Entrega Doc empresa y Visión v1.0</text>
+  <text x="382" y="311.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">28/05/26</text>
+  <text x="474" y="311.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">28/05/26</text>
+  <polygon points="750.0,301.0 756.0,307.0 750.0,313.0 744.0,307.0" fill="#0f172a"/>
+  <text x="761.0" y="310.8" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#0f172a">Entrega Doc empresa y Visión v1.0</text>
+  <text x="10" y="337.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">▾ Documentación</text>
+  <text x="382" y="337.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">18/05/26</text>
+  <text x="474" y="337.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">21/09/26</text>
+  <path d="M 695.0 329.0 H 1330.0 V 334.0 L 1326.0 339.0 L 1322.0 334.0 H 703.0 L 699.0 339.0 L 695.0 334.0 Z" fill="#0f172a"/>
+  <text x="24" y="363.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Correcciones de la versión preliminar</text>
+  <text x="382" y="363.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">01/06/26</text>
+  <text x="474" y="363.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">10/07/26</text>
+  <rect x="765.0" y="352.0" width="200.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="389.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Doc Visión v1.5</text>
+  <text x="382" y="389.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">27/07/26</text>
+  <text x="474" y="389.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">21/09/26</text>
+  <rect x="1045.0" y="378.0" width="285.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="415.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Doc Especificación Complementaria</text>
+  <text x="382" y="415.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">10/08/26</text>
+  <text x="474" y="415.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">21/09/26</text>
+  <rect x="1115.0" y="404.0" width="215.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="441.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Doc Glosario</text>
+  <text x="382" y="441.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">18/05/26</text>
+  <text x="474" y="441.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">21/09/26</text>
+  <rect x="695.0" y="430.0" width="635.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="467.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Entrega Visión y Esp. Complementaria v1.5</text>
+  <text x="382" y="467.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">21/09/26</text>
+  <text x="474" y="467.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">21/09/26</text>
+  <polygon points="1330.0,457.0 1336.0,463.0 1330.0,469.0 1324.0,463.0" fill="#0f172a"/>
+  <text x="1341.0" y="466.8" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#0f172a">Entrega Visión y Esp. Complementaria v1.5</text>
+  <text x="10" y="493.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">▾ Prototipo</text>
+  <text x="382" y="493.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">22/09/26</text>
+  <text x="474" y="493.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">30/10/26</text>
+  <path d="M 1330.0 485.0 H 1525.0 V 490.0 L 1521.0 495.0 L 1517.0 490.0 H 1338.0 L 1334.0 495.0 L 1330.0 490.0 Z" fill="#0f172a"/>
+  <text x="24" y="519.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Elaboración del prototipo</text>
+  <text x="382" y="519.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">22/09/26</text>
+  <text x="474" y="519.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">30/10/26</text>
+  <rect x="1330.0" y="508.0" width="195.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="10" y="545.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">▾ Viabilidad</text>
+  <text x="382" y="545.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">02/11/26</text>
+  <text x="474" y="545.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">20/11/26</text>
+  <path d="M 1535.0 537.0 H 1630.0 V 542.0 L 1626.0 547.0 L 1622.0 542.0 H 1543.0 L 1539.0 547.0 L 1535.0 542.0 Z" fill="#0f172a"/>
+  <text x="24" y="571.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Plantilla de viabilidad</text>
+  <text x="382" y="571.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">02/11/26</text>
+  <text x="474" y="571.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">20/11/26</text>
+  <rect x="1535.0" y="560.0" width="95.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="10" y="597.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">▾ Entrega</text>
+  <text x="382" y="597.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">23/11/26</text>
+  <text x="474" y="597.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#334155">27/11/26</text>
+  <path d="M 1640.0 589.0 H 1665.0 V 594.0 L 1661.0 599.0 L 1657.0 594.0 H 1648.0 L 1644.0 599.0 L 1640.0 594.0 Z" fill="#0f172a"/>
+  <text x="24" y="623.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Entrega final (revisión y armado)</text>
+  <text x="382" y="623.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">23/11/26</text>
+  <text x="474" y="623.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">27/11/26</text>
+  <rect x="1640.0" y="612.0" width="25.0" height="14" rx="2" fill="#7fb3d5" stroke="#4a89b5" stroke-width="1"/>
+  <text x="24" y="649.0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#1e293b">Entrega final</text>
+  <text x="382" y="649.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">27/11/26</text>
+  <text x="474" y="649.0" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" fill="#334155">27/11/26</text>
+  <polygon points="1665.0,639.0 1671.0,645.0 1665.0,651.0 1659.0,645.0" fill="#0f172a"/>
+  <text x="1676.0" y="648.8" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#0f172a">Entrega final</text>
+</svg>

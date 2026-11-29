@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" width="760" height="520" role="img" aria-label="DSS - Escenario: Registrar Entrega del Equipo y Cobro del Servicio">
+  <defs>
+    <marker id="dss-entrega-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+
+  <rect width="760" height="520" fill="#ffffff"/>
+
+  <!-- Actor: Vendedor (stickman UML) -->
+  <g stroke="#1e293b" stroke-width="1.8" fill="none" stroke-linecap="round">
+    <circle cx="130" cy="36" r="14" fill="#ffffff"/>
+    <line x1="130" y1="50" x2="130" y2="90"/>
+    <line x1="108" y1="64" x2="152" y2="64"/>
+    <line x1="130" y1="90" x2="110" y2="116"/>
+    <line x1="130" y1="90" x2="150" y2="116"/>
+  </g>
+  <text x="130" y="136" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a">Vendedor</text>
+
+  <!-- Participante: :Sistema -->
+  <rect x="545" y="46" width="170" height="54" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+  <text x="630" y="78" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a">:Sistema</text>
+
+  <!-- Líneas de vida punteadas (sin flechas al pie) -->
+  <g stroke="#475569" stroke-width="1.5" stroke-dasharray="6,5">
+    <line x1="130" y1="148" x2="130" y2="498"/>
+    <line x1="630" y1="100" x2="630" y2="498"/>
+  </g>
+
+  <!-- Mensajes de entrada (sólidos) y retornos (punteados) -->
+  <g fill="none" stroke="#1e293b" stroke-width="1.5">
+    <!-- 1. iniciarEntrega() -->
+    <line x1="130" y1="186" x2="628" y2="186" marker-end="url(#dss-entrega-arrow)"/>
+    <!-- 2. ingresarNumeroDeOrden(nroOrden) -->
+    <line x1="130" y1="234" x2="628" y2="234" marker-end="url(#dss-entrega-arrow)"/>
+    <!-- Retorno 1 -->
+    <line x1="630" y1="282" x2="132" y2="282" stroke-dasharray="6,4" marker-end="url(#dss-entrega-arrow)"/>
+    <!-- 3. confirmarDetalleDeTrabajo() -->
+    <line x1="130" y1="330" x2="628" y2="330" marker-end="url(#dss-entrega-arrow)"/>
+    <!-- Retorno 2 -->
+    <line x1="630" y1="378" x2="132" y2="378" stroke-dasharray="6,4" marker-end="url(#dss-entrega-arrow)"/>
+    <!-- 4. realizarPago() -->
+    <line x1="130" y1="426" x2="628" y2="426" marker-end="url(#dss-entrega-arrow)"/>
+    <!-- Retorno 3 -->
+    <line x1="630" y1="474" x2="132" y2="474" stroke-dasharray="6,4" marker-end="url(#dss-entrega-arrow)"/>
+  </g>
+
+  <!-- Etiquetas de mensajes -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" fill="#0f172a" text-anchor="middle">
+    <text x="380" y="176">iniciarEntrega()</text>
+    <text x="380" y="224">ingresarNumeroDeOrden(nroOrden)</text>
+    <text x="380" y="272" fill="#334155">Datos de Orden(cliente, equipo, presupuesto)</text>
+    <text x="380" y="320">confirmarDetalleDeTrabajo()</text>
+    <text x="380" y="368" fill="#334155">importe total</text>
+    <text x="380" y="416">realizarPago()</text>
+    <text x="380" y="464" fill="#334155">Ticket</text>
+  </g>
+</svg>

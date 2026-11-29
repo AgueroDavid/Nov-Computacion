@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 848 440" width="848" height="440" role="img" aria-label="Visión general del producto - Sistema de Ventas N.C.">
+  <defs>
+    <marker id="vg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+
+  <rect width="848" height="440" fill="#ffffff"/>
+
+  <!-- Límite del sistema (recuadro punteado con esquinas redondeadas) -->
+  <rect x="185" y="24" width="475" height="392" rx="64" ry="64" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="5,4"/>
+  <text x="422.5" y="56" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">SISTEMA DE VENTAS N.C.</text>
+
+  <!-- Flujos externos y conectores internos (ortogonales) -->
+  <g fill="none" stroke="#1e293b" stroke-width="1.5">
+    <!-- Entrada: Pedido de venta -->
+    <line x1="48" y1="242" x2="228" y2="242" marker-end="url(#vg-arrow)"/>
+    <!-- Gestión de venta -> Gestión de pago y facturación -->
+    <line x1="374" y1="242" x2="460" y2="242" marker-end="url(#vg-arrow)"/>
+    <!-- Salida: Ticket -->
+    <line x1="614" y1="242" x2="800" y2="242" marker-end="url(#vg-arrow)"/>
+    <!-- Gestión de pago y facturación -> Inventario (hacia arriba) -->
+    <line x1="538" y1="206" x2="538" y2="168" marker-end="url(#vg-arrow)"/>
+    <!-- Gestión de pago y facturación -> Ventas (hacia abajo) -->
+    <line x1="538" y1="278" x2="538" y2="309" marker-end="url(#vg-arrow)"/>
+    <!-- Gestión de venta -> Ventas (conector ortogonal en L) -->
+    <path d="M 302 278 V 338 H 508" marker-end="url(#vg-arrow)"/>
+  </g>
+
+  <!-- Etiquetas de entrada y salida externas -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" fill="#0f172a" text-anchor="middle">
+    <text x="114" y="226">Pedido de venta</text>
+    <text x="730" y="226">Ticket</text>
+  </g>
+
+  <!-- Procesos internos -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" fill="#0f172a" text-anchor="middle">
+    <rect x="230" y="206" width="144" height="72" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="302" y="247">Gestión de venta</text>
+
+    <rect x="462" y="206" width="152" height="72" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="538" y="237">Gestión de pago y</text>
+    <text x="538" y="256">facturación</text>
+  </g>
+
+  <!-- Depósito de datos: Inventario -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" fill="#0f172a" text-anchor="middle">
+    <path d="M 510 96 V 128 A 28 11 0 0 0 566 128 V 96" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <ellipse cx="538" cy="96" rx="28" ry="11" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="538" y="158">Inventario</text>
+  </g>
+
+  <!-- Depósito de datos: Ventas -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" fill="#0f172a" text-anchor="middle">
+    <path d="M 510 322 V 354 A 28 11 0 0 0 566 354 V 322" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <ellipse cx="538" cy="322" rx="28" ry="11" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="538" y="385">Ventas</text>
+  </g>
+</svg>
