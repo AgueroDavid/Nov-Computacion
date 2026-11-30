@@ -106,6 +106,25 @@
     );
   }
 
+  function createImageDiagramCard(src, title) {
+    diagramCounter += 1;
+    const id = `nova-diagram-${diagramCounter}`;
+    const label = title || `Imagen #${diagramCounter}`;
+    diagramRegistry.set(id, { type: "image", src, title: label });
+
+    return (
+      `<figure class="diagram-card prototype-card" data-diagram-card="${id}">` +
+      `  <div class="diagram-header">` +
+      `    <span class="diagram-title">${escapeHtml(label)}</span>` +
+      `    <button class="btn-ghost sm btn-expand-diagram" type="button" data-expand-id="${id}">Ampliar / Pantalla completa</button>` +
+      `  </div>` +
+      `  <div class="diagram-viewport prototype-viewport" id="${id}" data-expand-id="${id}" title="Clic para ampliar en pantalla completa">` +
+      `    <img class="prototype-img" src="${escapeHtml(src)}" alt="${escapeHtml(label)}" loading="lazy" />` +
+      `  </div>` +
+      `</figure>`
+    );
+  }
+
   function inferDiagramTitle(code, index) {
     const first =
       code
@@ -166,9 +185,13 @@
       ) {
         const img = tokenOrText.tokens[0];
         const fileName = (img.href || "").replace(/^\.?\//, "").split("/").pop();
-        if (window.NOVA_ASSETS && fileName && window.NOVA_ASSETS[fileName]) {
+        const asset = window.NOVA_ASSETS && fileName ? window.NOVA_ASSETS[fileName] : null;
+        if (asset) {
+          if (typeof asset === "string" && asset.startsWith("data:image/")) {
+            return createImageDiagramCard(asset, diagramTitleOverride || img.text);
+          }
           return createInlineSvgDiagramCard(
-            window.NOVA_ASSETS[fileName],
+            asset,
             diagramTitleOverride || img.text,
           );
         }
@@ -184,9 +207,12 @@
       const href = (typeof tokenOrHref === "object" ? tokenOrHref.href : tokenOrHref) || "";
       const text = (typeof tokenOrHref === "object" ? tokenOrHref.text : maybeText) || "";
       const fileName = href.replace(/^\.?\//, "").split("/").pop();
-      const embeddedSvg = window.NOVA_ASSETS && fileName ? window.NOVA_ASSETS[fileName] : null;
-      if (embeddedSvg) {
-        return createInlineSvgDiagramCard(embeddedSvg, diagramTitleOverride || text);
+      const asset = window.NOVA_ASSETS && fileName ? window.NOVA_ASSETS[fileName] : null;
+      if (asset) {
+        if (typeof asset === "string" && asset.startsWith("data:image/")) {
+          return createImageDiagramCard(asset, diagramTitleOverride || text);
+        }
+        return createInlineSvgDiagramCard(asset, diagramTitleOverride || text);
       }
       return `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}" />`;
     };
@@ -241,8 +267,17 @@
     const diagCu = extractSection(
       md,
       /### 2\. Diagrama de casos de uso/i,
+      /\n(?:### 3\.?\s*Prototipos no operacionales|---\s*\n\s*## Fase de elaboración)/i,
+    );
+
+    const prototiposRaw = extractSection(
+      md,
+      /### 3\.?\s*Prototipos no operacionales/i,
       /\n---\s*\n\s*## Fase de elaboración/i,
     );
+    const prototipos = prototiposRaw
+      .replace(/^\*Prototipo \d+ — .+\*\s*$/gm, "")
+      .trim();
 
     const dominio = extractSection(
       md,
@@ -327,6 +362,12 @@
         badge: "Fase de Inicio · UML",
         md: diagCu,
         diagramTitle: "Diagrama de Casos de Uso — Sistema de Ventas y Servicio Técnico",
+      },
+      {
+        id: "uml-prototipos",
+        group: "prototipos",
+        badge: "Fase de Inicio · Prototipos UI (6)",
+        md: prototipos,
       },
       {
         id: "uml-modelo-dominio",
@@ -701,7 +742,7 @@
 
     let renderPass = Date.now();
     for (const [id, info] of diagramRegistry.entries()) {
-      if (info.type === "svg") continue;
+      if (info.type === "svg" || info.type === "image") continue;
       const mount = document.getElementById(id);
       if (!mount) continue;
       try {
@@ -724,8 +765,10 @@
     if (modalState.svgEl) {
       const targetWidth = Math.max(120, Math.round(modalState.baseWidth * modalState.scale));
       const targetHeight = Math.max(80, Math.round(modalState.baseHeight * modalState.scale));
-      modalState.svgEl.setAttribute("width", String(targetWidth));
-      modalState.svgEl.setAttribute("height", String(targetHeight));
+      if (modalState.svgEl.tagName.toLowerCase() === "svg") {
+        modalState.svgEl.setAttribute("width", String(targetWidth));
+        modalState.svgEl.setAttribute("height", String(targetHeight));
+      }
       modalState.svgEl.style.width = `${targetWidth}px`;
       modalState.svgEl.style.height = `${targetHeight}px`;
     }
@@ -742,13 +785,60 @@
   function openDiagramModal(diagramId) {
     const info = diagramRegistry.get(diagramId);
     const viewport = document.getElementById(diagramId);
-    const svg = viewport ? viewport.querySelector("svg") : null;
-    if (!info || !svg) return;
+    if (!info || !viewport) return;
 
     const modal = document.getElementById("diagram-modal");
     const titleEl = document.getElementById("modal-diagram-title");
     const stage = document.getElementById("modal-stage");
     if (!modal || !stage) return;
+
+    if (info.type === "image") {
+      const img = viewport.querySelector("img");
+      if (!img) return;
+
+      titleEl.textContent = info.title;
+      stage.innerHTML = "";
+
+      const clone = document.createElement("img");
+      clone.src = img.src;
+      clone.alt = info.title;
+      clone.className = "modal-prototype-img";
+      clone.draggable = false;
+      clone.style.maxWidth = "none";
+      clone.style.display = "block";
+
+      const baseWidth = img.naturalWidth || img.getBoundingClientRect().width || 880;
+      const baseHeight = img.naturalHeight || img.getBoundingClientRect().height || 500;
+
+      stage.appendChild(clone);
+
+      modal.classList.remove("hidden");
+      modalState.open = true;
+      modalState.svgEl = clone;
+      modalState.baseWidth = baseWidth;
+      modalState.baseHeight = baseHeight;
+      modalState.tx = 0;
+      modalState.ty = 0;
+
+      const canvas = document.getElementById("modal-canvas");
+      requestAnimationFrame(() => {
+        if (canvas) {
+          const cw = Math.max(320, canvas.clientWidth - 64);
+          const ch = Math.max(240, canvas.clientHeight - 64);
+          const fit = Math.min(cw / baseWidth, ch / baseHeight, 1.8);
+          modalState.fitScale = Math.max(0.3, Math.min(2.5, Number(fit.toFixed(2))));
+          modalState.scale = modalState.fitScale;
+        } else {
+          modalState.fitScale = 1;
+          modalState.scale = 1;
+        }
+        applyModalTransform();
+      });
+      return;
+    }
+
+    const svg = viewport.querySelector("svg");
+    if (!svg) return;
 
     titleEl.textContent = info.title;
     stage.innerHTML = "";
@@ -1002,7 +1092,7 @@
         const dId = dc.getAttribute("data-diagram-card");
         const info = diagramRegistry.get(dId);
         if (info) {
-          diagramText += " " + info.title + " " + info.source;
+          diagramText += " " + info.title + (info.source ? " " + info.source : "");
         }
       });
 

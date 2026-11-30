@@ -16,23 +16,60 @@
 
 El relevamiento de la infraestructura disponible en Nov@ Computación confirma que el comercio cuenta con equipamiento informático base en mostrador y conectividad estable, por lo que la incorporación del nuevo sistema es técnicamente viable con inversiones acotadas de periféricos y almacenamiento.
 
-### 1.1 Hardware actual
+### 1.1 Recursos de Hardware
 
-| Equipamiento | Uso actual en el local | Observaciones |
-|---|---|---|
-| **Terminal de pagos** | Cobros con tarjeta de crédito y débito | Operativa en mostrador |
-| **Impresora** | Impresión de órdenes de trabajo y comprobantes | Conectada a PC de atención |
-| **Computadoras** | Registro de planillas, atención y área técnica | PCs de escritorio en mostrador y taller |
-| **Teléfono** | Comunicación con clientes (presupuestos y avisos de retiro) | Línea comercial / WhatsApp |
-| **Internet** | Conectividad general, transferencias y respaldo | Servicio activo permanente |
+<div class="tabla-recursos-catedra">
+<table>
+  <thead>
+    <tr>
+      <th>Especificación de los recursos Hardware</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tecnologías de Entrada de datos<ul><li>Terminal de pagos</li></ul></td>
+    </tr>
+    <tr>
+      <td>Tecnologías de Salida<ul><li>Impresora</li></ul></td>
+    </tr>
+    <tr>
+      <td>Tecnologías de Procesamiento<ul><li>Computadoras</li></ul></td>
+    </tr>
+    <tr>
+      <td>Tecnologías de Almacenamiento<ul><li>Computadoras</li></ul></td>
+    </tr>
+    <tr>
+      <td>Tecnologías de Comunicaciones<ul><li>Teléfono</li><li>Conexión a internet</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
 
-### 1.2 Software actual
+### 1.2 Recursos de Software
 
-| Software | Función actual | Observaciones |
-|---|---|---|
-| **Windows** | Sistema operativo de los equipos del local | Compatible con aplicaciones web modernas |
-| **Windows Defender** | Protección antivirus y seguridad básica | Incluido en el sistema operativo |
-| **Microsoft Excel** | Registro manual de ventas, precios y reparaciones | A reemplazar por el nuevo sistema |
+<div class="tabla-recursos-catedra">
+<table>
+  <thead>
+    <tr>
+      <th>Especificación de los recursos de Software</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sistema operativo<ul><li>Windows</li></ul></td>
+    </tr>
+    <tr>
+      <td>Lenguaje de programación<div class="recurso-guion">-</div></td>
+    </tr>
+    <tr>
+      <td>Antivirus<ul><li>Windows Defender</li></ul></td>
+    </tr>
+    <tr>
+      <td>Base de Datos<ul><li>Excel</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
 
 ---
 
@@ -119,18 +156,109 @@ La adopción del sistema resulta altamente favorable desde el punto de vista ope
 
 ---
 
-## 5. Marco de Desarrollo (Proceso Unificado)
+## 5 Marco de desarrollo
 
-El proyecto adopta el **Proceso Unificado (PU)** de carácter iterativo e incremental, guiado por casos de uso y centrado en la arquitectura. La siguiente matriz indica en qué fase se **comienza (`c`)** y se **refina (`r`)** cada disciplina y artefacto principal:
+Para el modelo de proceso unificado, el marco de desarrollo es el siguiente:
 
-| Disciplina / Artefacto | Inicio | Elaboración | Construcción | Transición |
-|---|:---:|:---:|:---:|:---:|
-| **Modelado del Negocio** (Documento Empresa, Organigrama, BPD) | `c` | `r` | | |
-| **Requisitos** (Visión, Esp. Complementaria, Casos de Uso, Glosario) | `c` | `r` | `r` | |
-| **Análisis y Diseño** (Modelo del Dominio, DSS, Contratos, Estados, Modelo de Análisis BCE, ER) | | `c` | `r` | |
-| **Implementación** (Backend, Base de Datos PostgreSQL, Frontend) | | `c` | `r` | `r` |
-| **Pruebas** (Unitarias, Integración y Validación con el cliente) | | `c` | `r` | `r` |
-| **Despliegue** (Capacitación, migración de datos, puesta en marcha) | | | `c` | `r` |
-| **Gestión del Proyecto** (Viabilidad, Riesgos, Gantt) | `c` | `r` | `r` | `r` |
+<p class="marco-referencias"><u>Referencias:</u> <strong>c</strong>= comenzar &nbsp;&nbsp; <strong>r</strong>= refinar</p>
 
-*Referencias: **`c`** = comenzar disciplina/artefacto · **`r`** = refinar disciplina/artefacto.*
+<div class="tabla-marco-desarrollo">
+<table>
+  <thead>
+    <tr>
+      <th>Disciplinas</th>
+      <th>Artefactos / Fases<br>↓</th>
+      <th class="col-fase">Inicio<br>→</th>
+      <th class="col-fase">Elaboración</th>
+      <th class="col-fase">Construcción</th>
+      <th class="col-fase">Transición</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Modelado del negocio</td>
+      <td>Modelo del dominio</td>
+      <td class="col-fase"></td>
+      <td class="col-fase">c</td>
+      <td class="col-fase"></td>
+      <td class="col-fase"></td>
+    </tr>
+    <tr>
+      <td rowspan="4">Requisitos</td>
+      <td class="subrow-top">Modelo de caso de usos</td>
+      <td class="col-fase subrow-top">c</td>
+      <td class="col-fase subrow-top">r</td>
+      <td class="col-fase subrow-top"></td>
+      <td class="col-fase subrow-top"></td>
+    </tr>
+    <tr>
+      <td class="subrow-mid">Visión</td>
+      <td class="col-fase subrow-mid">c</td>
+      <td class="col-fase subrow-mid">r</td>
+      <td class="col-fase subrow-mid"></td>
+      <td class="col-fase subrow-mid"></td>
+    </tr>
+    <tr>
+      <td class="subrow-mid">Especificación complementaria</td>
+      <td class="col-fase subrow-mid">c</td>
+      <td class="col-fase subrow-mid">r</td>
+      <td class="col-fase subrow-mid"></td>
+      <td class="col-fase subrow-mid"></td>
+    </tr>
+    <tr>
+      <td class="subrow-bot">Glosario</td>
+      <td class="col-fase subrow-bot">c</td>
+      <td class="col-fase subrow-bot">r</td>
+      <td class="col-fase subrow-bot"></td>
+      <td class="col-fase subrow-bot"></td>
+    </tr>
+    <tr>
+      <td>Análisis y diseño</td>
+      <td>Modelo del análisis</td>
+      <td class="col-fase"></td>
+      <td class="col-fase">c</td>
+      <td class="col-fase"></td>
+      <td class="col-fase"></td>
+    </tr>
+    <tr>
+      <td>Implementación</td>
+      <td>Modelo de implementación</td>
+      <td class="col-fase"></td>
+      <td class="col-fase">c</td>
+      <td class="col-fase">r</td>
+      <td class="col-fase">r</td>
+    </tr>
+    <tr>
+      <td rowspan="2">Gestión de proyecto</td>
+      <td class="subrow-top">Plan de desarrollo</td>
+      <td class="col-fase subrow-top">c</td>
+      <td class="col-fase subrow-top">r</td>
+      <td class="col-fase subrow-top">r</td>
+      <td class="col-fase subrow-top">r</td>
+    </tr>
+    <tr>
+      <td class="subrow-bot">Informe de viabilidad</td>
+      <td class="col-fase subrow-bot">c</td>
+      <td class="col-fase subrow-bot"></td>
+      <td class="col-fase subrow-bot"></td>
+      <td class="col-fase subrow-bot"></td>
+    </tr>
+    <tr>
+      <td>Pruebas</td>
+      <td>Modelo de Prueba</td>
+      <td class="col-fase"></td>
+      <td class="col-fase">c</td>
+      <td class="col-fase">r</td>
+      <td class="col-fase"></td>
+    </tr>
+    <tr>
+      <td>Entorno</td>
+      <td>Marco de Desarrollo</td>
+      <td class="col-fase">c</td>
+      <td class="col-fase">r</td>
+      <td class="col-fase"></td>
+      <td class="col-fase"></td>
+    </tr>
+  </tbody>
+</table>
+</div>

@@ -988,6 +988,145 @@ tbody tr:nth-child(even) td {
   background: rgba(148, 163, 184, 0.05);
 }
 
+/* Tablas de recursos Hardware/Software con formato de cátedra (Viabilidad 1.1 y 1.2) */
+.tabla-recursos-catedra table,
+body.projector-mode .tabla-recursos-catedra table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000000;
+  background: #ffffff;
+  color: #000000;
+}
+
+.tabla-recursos-catedra thead th,
+body.projector-mode .tabla-recursos-catedra thead th {
+  background: #D9D9EB !important;
+  color: #000000 !important;
+  font-weight: 700;
+  text-align: left;
+  border: 1px solid #000000 !important;
+  padding: 0.55rem 0.75rem;
+}
+
+.tabla-recursos-catedra tbody td,
+body.projector-mode .tabla-recursos-catedra tbody td {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  padding: 0.55rem 0.75rem;
+  vertical-align: top;
+}
+
+.tabla-recursos-catedra tbody tr:nth-child(even),
+.tabla-recursos-catedra tbody tr:nth-child(even) td,
+body.projector-mode .tabla-recursos-catedra tbody tr:nth-child(even),
+body.projector-mode .tabla-recursos-catedra tbody tr:nth-child(even) td {
+  background: #ffffff !important;
+}
+
+.tabla-recursos-catedra tbody tr:hover,
+.tabla-recursos-catedra tbody tr:hover td,
+body.projector-mode .tabla-recursos-catedra tbody tr:hover,
+body.projector-mode .tabla-recursos-catedra tbody tr:hover td {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+.tabla-recursos-catedra ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.35rem;
+  list-style-type: disc;
+}
+
+.tabla-recursos-catedra li {
+  margin-bottom: 0.1rem;
+  color: #000000;
+}
+
+.tabla-recursos-catedra li:last-child {
+  margin-bottom: 0;
+}
+
+.tabla-recursos-catedra .recurso-guion {
+  margin-top: 0.2rem;
+  padding-left: 0.75rem;
+  color: #000000;
+}
+
+/* Tabla 5 Marco de desarrollo con formato de cátedra */
+.marco-referencias {
+  margin: 0.4rem 0 0.85rem;
+}
+
+.tabla-marco-desarrollo table,
+body.projector-mode .tabla-marco-desarrollo table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #000000;
+  background: #ffffff;
+  color: #000000;
+}
+
+.tabla-marco-desarrollo thead th,
+body.projector-mode .tabla-marco-desarrollo thead th {
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 700;
+  text-align: left;
+  border: 1px solid #000000 !important;
+  padding: 0.5rem 0.65rem;
+  vertical-align: top;
+}
+
+.tabla-marco-desarrollo tbody td,
+body.projector-mode .tabla-marco-desarrollo tbody td {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #000000 !important;
+  padding: 0.42rem 0.65rem;
+  vertical-align: top;
+}
+
+.tabla-marco-desarrollo .col-fase,
+body.projector-mode .tabla-marco-desarrollo .col-fase {
+  text-align: center;
+}
+
+.tabla-marco-desarrollo td.subrow-top,
+body.projector-mode .tabla-marco-desarrollo td.subrow-top {
+  border-bottom: none !important;
+  padding-bottom: 0.22rem;
+}
+
+.tabla-marco-desarrollo td.subrow-mid,
+body.projector-mode .tabla-marco-desarrollo td.subrow-mid {
+  border-top: none !important;
+  border-bottom: none !important;
+  padding-top: 0.22rem;
+  padding-bottom: 0.22rem;
+}
+
+.tabla-marco-desarrollo td.subrow-bot,
+body.projector-mode .tabla-marco-desarrollo td.subrow-bot {
+  border-top: none !important;
+  padding-top: 0.22rem;
+}
+
+.tabla-marco-desarrollo tbody tr:nth-child(even),
+.tabla-marco-desarrollo tbody tr:nth-child(even) td,
+body.projector-mode .tabla-marco-desarrollo tbody tr:nth-child(even),
+body.projector-mode .tabla-marco-desarrollo tbody tr:nth-child(even) td {
+  background: #ffffff !important;
+}
+
+.tabla-marco-desarrollo tbody tr:hover,
+.tabla-marco-desarrollo tbody tr:hover td,
+body.projector-mode .tabla-marco-desarrollo tbody tr:hover,
+body.projector-mode .tabla-marco-desarrollo tbody tr:hover td {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
 /* ==================== MERMAID DIAGRAM CARDS ==================== */
 .diagram-card {
   margin: 1.25rem 0;
@@ -1040,6 +1179,44 @@ tbody tr:nth-child(even) td {
 .diagram-viewport svg.svg-fit-width {
   width: 100%;
   height: auto;
+}
+
+#uml-estados-venta .diagram-viewport svg,
+#doc-especificacion .diagram-viewport svg {
+  width: 100%;
+  height: auto;
+}
+
+/* ==================== PROTOTIPOS NO OPERACIONALES (CAPTURAS UI) ==================== */
+.prototype-card {
+  margin: 1.25rem 0;
+}
+
+.prototype-viewport {
+  padding: 1rem;
+  min-height: 150px;
+}
+
+.prototype-img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  background: #ffffff;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+.modal-prototype-img {
+  max-width: none !important;
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
+  background: #ffffff;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 /* Etiquetas de aristas Mermaid con alto contraste, fondo sólido opaco y borde claro para proyector */

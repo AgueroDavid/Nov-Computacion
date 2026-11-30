@@ -14,6 +14,15 @@ function readDoc(relPath) {
   return fs.readFileSync(fullPath, "utf8");
 }
 
+function readImageDataUri(relPath, mimeType = "image/png") {
+  const fullPath = path.join(ROOT, relPath);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`No se encontró la imagen requerida: ${relPath}`);
+  }
+  const base64 = fs.readFileSync(fullPath).toString("base64");
+  return `data:${mimeType};base64,${base64}`;
+}
+
 function copyVendorBundles() {
   const vendorDir = path.join(__dirname, "vendor");
   fs.mkdirSync(vendorDir, { recursive: true });
@@ -57,10 +66,17 @@ function buildContentBundle() {
     "diagrama_vision_general.svg": readDoc("docs/requisitos/diagrama_vision_general.svg"),
     "diagrama_proceso_venta.svg": readDoc("docs/requisitos/diagrama_proceso_venta.svg"),
     "diagrama_casos_de_uso.svg": readDoc("docs/casos_de_uso/diagrama_casos_de_uso.svg"),
+    "01_identificacion_operador.png": readImageDataUri("docs/casos_de_uso/prototipos/01_identificacion_operador.png"),
+    "02_punto_de_venta.png": readImageDataUri("docs/casos_de_uso/prototipos/02_punto_de_venta.png"),
+    "03_servicio_tecnico.png": readImageDataUri("docs/casos_de_uso/prototipos/03_servicio_tecnico.png"),
+    "04_productos_inventario.png": readImageDataUri("docs/casos_de_uso/prototipos/04_productos_inventario.png"),
+    "05_gestion_personal.png": readImageDataUri("docs/casos_de_uso/prototipos/05_gestion_personal.png"),
+    "06_dashboard_gerencia.png": readImageDataUri("docs/casos_de_uso/prototipos/06_dashboard_gerencia.png"),
     "diagrama_modelo_dominio.svg": readDoc("docs/casos_de_uso/diagrama_modelo_dominio.svg"),
     "dss_registrar_venta.svg": readDoc("docs/casos_de_uso/dss_registrar_venta.svg"),
     "dss_ingreso_equipo.svg": readDoc("docs/casos_de_uso/dss_ingreso_equipo.svg"),
     "dss_entrega_equipo.svg": readDoc("docs/casos_de_uso/dss_entrega_equipo.svg"),
+    "diagrama_estados_venta.svg": readDoc("docs/casos_de_uso/diagrama_estados_venta.svg"),
     "diagrama_estados_orden.svg": readDoc("docs/casos_de_uso/diagrama_estados_orden.svg"),
     "modelo_analisis_general.svg": readDoc("docs/casos_de_uso/modelo_analisis_general.svg"),
     "gantt_estimacion.svg": readDoc("docs/viabilidad/gantt_estimacion.svg"),
@@ -82,10 +98,17 @@ function buildContentBundle() {
       "docs/requisitos/diagrama_proceso_venta.svg",
       "docs/casos_de_uso/tercer_avance_tfi.md",
       "docs/casos_de_uso/diagrama_casos_de_uso.svg",
+      "docs/casos_de_uso/prototipos/01_identificacion_operador.png",
+      "docs/casos_de_uso/prototipos/02_punto_de_venta.png",
+      "docs/casos_de_uso/prototipos/03_servicio_tecnico.png",
+      "docs/casos_de_uso/prototipos/04_productos_inventario.png",
+      "docs/casos_de_uso/prototipos/05_gestion_personal.png",
+      "docs/casos_de_uso/prototipos/06_dashboard_gerencia.png",
       "docs/casos_de_uso/diagrama_modelo_dominio.svg",
       "docs/casos_de_uso/dss_registrar_venta.svg",
       "docs/casos_de_uso/dss_ingreso_equipo.svg",
       "docs/casos_de_uso/dss_entrega_equipo.svg",
+      "docs/casos_de_uso/diagrama_estados_venta.svg",
       "docs/casos_de_uso/diagrama_estados_orden.svg",
       "docs/casos_de_uso/modelo_analisis_general.svg",
       "docs/arquitectura/modelo_base_datos.md",

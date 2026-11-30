@@ -1,126 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 500" width="1180" height="500" role="img" aria-label="Flujo del Proceso de Venta - Sistema, Vendedor y Cliente">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="1280" height="520" role="img" aria-label="Diagrama de Proceso de Venta - Sistema de gestión de ventas Nov@ Computación">
   <defs>
-    <marker id="pv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    <marker id="arrow-proceso-venta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </marker>
   </defs>
 
-  <rect width="1180" height="500" fill="#ffffff"/>
+  
+  <rect width="1280" height="520" fill="#ffffff" />
 
-  <!-- Marco exterior y carriles -->
-  <rect x="20" y="20" width="1140" height="460" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+  
+  
+  <rect x="20" y="20" width="44" height="480" fill="#f1f5f9" />
+  <rect x="64" y="20" width="40" height="480" fill="#f8fafc" />
 
-  <!-- Cabeceras verticales de carriles -->
-  <rect x="20" y="20" width="44" height="153" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
-  <text x="42" y="96.5" text-anchor="middle" transform="rotate(-90 42 96.5)" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">SISTEMA</text>
+  
+  <rect x="20" y="20" width="1240" height="480" fill="none" stroke="#1e293b" stroke-width="1.8" />
+  <line x1="64" y1="20" x2="64" y2="500" stroke="#1e293b" stroke-width="1.5" />
+  <line x1="104" y1="20" x2="104" y2="500" stroke="#1e293b" stroke-width="1.5" />
+  <line x1="64" y1="180" x2="1260" y2="180" stroke="#1e293b" stroke-width="1.4" />
+  <line x1="64" y1="340" x2="1260" y2="340" stroke="#1e293b" stroke-width="1.4" />
 
-  <rect x="20" y="173" width="44" height="153" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
-  <text x="42" y="249.5" text-anchor="middle" transform="rotate(-90 42 249.5)" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">VENDEDOR</text>
-
-  <rect x="20" y="326" width="44" height="154" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
-  <text x="42" y="403" text-anchor="middle" transform="rotate(-90 42 403)" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">CLIENTE</text>
-
-  <!-- Líneas divisorias horizontales entre carriles -->
-  <line x1="64" y1="173" x2="1160" y2="173" stroke="#1e293b" stroke-width="1.3"/>
-  <line x1="64" y1="326" x2="1160" y2="326" stroke="#1e293b" stroke-width="1.3"/>
-
-  <!-- Conectores ortogonales -->
-  <g fill="none" stroke="#1e293b" stroke-width="1.5">
-    <!-- Inicio -> Solicitar producto -->
-    <line x1="132" y1="404" x2="167" y2="404" marker-end="url(#pv-arrow)"/>
-    <!-- Solicitar producto -> Iniciar el pedido de venta -->
-    <line x1="240" y1="372" x2="240" y2="283" marker-end="url(#pv-arrow)"/>
-    <!-- Iniciar el pedido de venta -> Verificar stock -->
-    <line x1="240" y1="218" x2="240" y2="129" marker-end="url(#pv-arrow)"/>
-    <!-- Verificar stock -> Calcular total de compra -->
-    <line x1="312" y1="96" x2="359" y2="96" marker-end="url(#pv-arrow)"/>
-    <!-- Calcular total de compra -> Informar monto -->
-    <line x1="432" y1="128" x2="432" y2="217" marker-end="url(#pv-arrow)"/>
-    <!-- Informar monto -> Elegir método de pago -->
-    <line x1="432" y1="282" x2="432" y2="371" marker-end="url(#pv-arrow)"/>
-    <!-- Elegir método de pago -> ¿Tarjeta? -->
-    <path d="M 504 404 H 620 V 291" marker-end="url(#pv-arrow)"/>
-    <!-- ¿Tarjeta? (Sí) -> Calcular intereses -->
-    <line x1="620" y1="210" x2="620" y2="129" marker-end="url(#pv-arrow)"/>
-    <!-- Calcular intereses -> Registrar venta y Actualizar stock -->
-    <line x1="690" y1="96" x2="729" y2="96" marker-end="url(#pv-arrow)"/>
-    <!-- ¿Tarjeta? (No) -> Cobro en efectivo -->
-    <line x1="666" y1="250" x2="729" y2="250" marker-end="url(#pv-arrow)"/>
-    <!-- Cobro en efectivo -> Registrar venta y Actualizar stock -->
-    <line x1="806" y1="218" x2="806" y2="129" marker-end="url(#pv-arrow)"/>
-    <!-- Registrar venta y Actualizar stock -> Emitir ticket -->
-    <line x1="882" y1="96" x2="917" y2="96" marker-end="url(#pv-arrow)"/>
-    <!-- Emitir ticket -> Entregar ticket -->
-    <line x1="984" y1="128" x2="984" y2="217" marker-end="url(#pv-arrow)"/>
-    <!-- Entregar ticket -> Recibir ticket -->
-    <line x1="984" y1="282" x2="984" y2="371" marker-end="url(#pv-arrow)"/>
-    <!-- Recibir ticket -> Fin -->
-    <line x1="1050" y1="404" x2="1080" y2="404" marker-end="url(#pv-arrow)"/>
+  
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" fill="#0f172a" text-anchor="middle">
+    <text x="42" y="260" font-size="13" font-weight="700" transform="rotate(-90 42 260)">Sistema de gestión de ventas Nov@ Computación</text>
+    <text x="84" y="100" font-size="12.5" font-weight="700" letter-spacing="0.8" transform="rotate(-90 84 100)">SISTEMA</text>
+    <text x="84" y="260" font-size="12.5" font-weight="700" letter-spacing="0.8" transform="rotate(-90 84 260)">VENDEDOR</text>
+    <text x="84" y="420" font-size="12.5" font-weight="700" letter-spacing="0.8" transform="rotate(-90 84 420)">CLIENTE</text>
   </g>
 
-  <!-- Etiquetas de decisión -->
-  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0f172a">
-    <text x="606" y="196" text-anchor="end">Sí</text>
-    <text x="696" y="268" text-anchor="middle">No</text>
+  
+  <g stroke="#1e293b" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    
+    <line x1="158" y1="420" x2="194" y2="420" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="264" y1="390" x2="264" y2="292" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="332" y1="260" x2="372" y2="260" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="448" y1="230" x2="448" y2="144" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="522" y1="112" x2="562" y2="112" marker-end="url(#arrow-proceso-venta)" />
+    
+    <path d="M 592 140 L 592 260 L 524 260" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="620" y1="112" x2="674" y2="112" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="751" y1="142" x2="751" y2="228" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="751" y1="290" x2="751" y2="388" marker-end="url(#arrow-proceso-venta)" />
+    
+    <path d="M 826 420 L 936 420 L 936 144" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="1010" y1="112" x2="1044" y2="112" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="1109" y1="142" x2="1109" y2="228" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="1109" y1="290" x2="1109" y2="388" marker-end="url(#arrow-proceso-venta)" />
+    
+    <line x1="1172" y1="420" x2="1204" y2="420" marker-end="url(#arrow-proceso-venta)" />
   </g>
 
-  <!-- ================= NODOS CARRIL 1: SISTEMA ================= -->
-  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">
-    <rect x="168" y="64" width="144" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="240" y="100">Verificar stock</text>
+  
+  <polygon points="592,84 620,112 592,140 564,112" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+  <text x="592" y="64" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a">¿Agregar más productos?</text>
 
-    <rect x="360" y="64" width="144" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="432" y="91">Calcular total de</text>
-    <text x="432" y="109">compra</text>
+  
+  <rect x="633" y="102" width="28" height="20" fill="#ffffff" />
+  <text x="647" y="116" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">NO</text>
 
-    <rect x="550" y="64" width="140" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="620" y="100">Calcular intereses</text>
+  
+  <rect x="578" y="150" width="28" height="18" fill="#ffffff" />
+  <text x="592" y="163" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">SÍ</text>
 
-    <rect x="730" y="64" width="152" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="806" y="91">Registrar venta</text>
-    <text x="806" y="109">y Actualizar stock</text>
+  
+  
+  <circle cx="142" cy="420" r="16" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  
+  <circle cx="1222" cy="420" r="16" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+  <circle cx="1222" cy="420" r="10.5" fill="#0f172a" />
 
-    <rect x="918" y="64" width="132" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="984" y="100">Emitir ticket</text>
-  </g>
+  
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">
+    
+    <rect x="196" y="390" width="136" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="264" y="424">Solicitar producto</text>
 
-  <!-- ================= NODOS CARRIL 2: VENDEDOR ================= -->
-  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">
-    <rect x="168" y="218" width="144" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="240" y="245">Iniciar el pedido de</text>
-    <text x="240" y="263">venta</text>
+    <rect x="676" y="390" width="150" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="751" y="416">Elegir medio</text>
+    <text x="751" y="433">de pago</text>
 
-    <rect x="360" y="218" width="144" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="432" y="254">Informar monto</text>
+    <rect x="1046" y="390" width="126" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="1109" y="424">Recibir ticket</text>
 
-    <!-- Compuerta: ¿Tarjeta? -->
-    <polygon points="620,210 666,250 620,290 574,250" fill="#ffffff" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
-    <text x="620" y="254" font-size="12.5" font-weight="600">¿Tarjeta?</text>
+    
+    <rect x="196" y="230" width="136" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="264" y="264">Iniciar venta</text>
 
-    <rect x="730" y="218" width="152" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="806" y="254">Cobro en efectivo</text>
+    <rect x="374" y="230" width="148" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="448" y="256">Ingresar código de</text>
+    <text x="448" y="273">producto</text>
 
-    <rect x="918" y="218" width="132" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="984" y="254">Entregar ticket</text>
-  </g>
+    <rect x="676" y="230" width="150" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="751" y="256">Informar monto y</text>
+    <text x="751" y="273">solicitar pago</text>
 
-  <!-- ================= NODOS CARRIL 3: CLIENTE ================= -->
-  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" fill="#0f172a" text-anchor="middle">
-    <!-- Evento de inicio -->
-    <circle cx="112" cy="404" r="20" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="1046" y="230" width="126" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="1109" y="264">Entregar ticket</text>
 
-    <rect x="168" y="372" width="144" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="240" y="408">Solicitar producto</text>
+    
+    <rect x="374" y="82" width="148" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="448" y="108">Mostrar precio</text>
+    <text x="448" y="125">y stock</text>
 
-    <rect x="360" y="372" width="144" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="432" y="399">Elegir método de</text>
-    <text x="432" y="417">pago</text>
+    <rect x="676" y="82" width="150" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="751" y="108">Calcular y mostrar</text>
+    <text x="751" y="125">monto parcial</text>
 
-    <rect x="918" y="372" width="132" height="64" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-    <text x="984" y="408">Recibir ticket</text>
+    <rect x="862" y="82" width="148" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="936" y="108">Registrar venta y</text>
+    <text x="936" y="125">actualizar stock</text>
 
-    <!-- Evento de fin (doble círculo concéntrico) -->
-    <circle cx="1102" cy="404" r="21" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
-    <circle cx="1102" cy="404" r="15.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="1046" y="82" width="126" height="60" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8" />
+    <text x="1109" y="116">Emitir ticket</text>
   </g>
 </svg>

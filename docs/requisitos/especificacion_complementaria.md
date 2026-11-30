@@ -48,13 +48,13 @@ Este documento aplica a todo el sistema de Nov@ Computación, incluyendo los mó
 
 ## 3. Información en dominio de interés
 
-![Flujo del Proceso de Venta — Sistema, Vendedor y Cliente](./diagrama_proceso_venta.svg)
+![Diagrama de Proceso de Venta — Nov@ Computación](./diagrama_proceso_venta.svg)
 
 ### 3.1 Descripción del Proceso Venta
-El proceso comienza cuando el **cliente** solicita un producto. A continuación, el **vendedor** inicia el pedido de venta y el **sistema** verifica el stock disponible del producto solicitado y calcula el total de la compra. Luego, el **vendedor** informa el monto al cliente, quien elige el método de pago.
+El proceso comienza cuando el cliente llega, elige los productos que quiere comprar. El vendedor inicia una nueva venta e ingresa el código de cada producto; por cada uno, el sistema muestra su precio y su stock. Cuando no hay más productos, el sistema calcula el total y el vendedor se lo informa al cliente, quien elige el medio de pago:
 
-A partir de esa elección, el **vendedor** evalúa si el pago se realiza con tarjeta:
-- Si paga con tarjeta, el **sistema** calcula los intereses correspondientes y continúa hacia el registro de la operación.
-- Si no paga con tarjeta, el **vendedor** realiza el cobro en efectivo y continúa hacia el registro de la operación.
+- Efectivo: el sistema aplica el 10% de descuento, el vendedor informa el nuevo precio, recibe el dinero y entrega el vuelto.
+- Transferencia: el vendedor le da el alias, el cliente transfiere y el vendedor corrobora el ingreso.
+- Tarjeta de crédito: el vendedor cobra con la terminal de pago, con el interés vigente. Si la terminal rechaza la operación, se solicita otro medio de pago.
 
-Finalmente, el **sistema** registra la venta, actualiza el stock y emite el ticket; el **vendedor** entrega el ticket y el **cliente** lo recibe, concluyendo el proceso.
+Con el pago resuelto, el sistema registra la venta, actualiza el stock y emite el ticket. El vendedor lo entrega y el cliente lo recibe, con lo cual el proceso finaliza.

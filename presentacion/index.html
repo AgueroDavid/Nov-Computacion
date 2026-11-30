@@ -146,6 +146,7 @@
             <li><a href="#cu-ingreso-equipo" data-jump="cu-ingreso-equipo" data-uml-tab="casos-uso">CU 2 · Ingreso de Equipo</a></li>
             <li><a href="#cu-entrega-cobro" data-jump="cu-entrega-cobro" data-uml-tab="casos-uso">CU 3 · Entrega y Cobro</a></li>
             <li><a href="#uml-diagrama-cu" data-jump="uml-diagrama-cu" data-uml-tab="diagrama-cu">Diagrama de Casos de Uso</a></li>
+            <li><a href="#uml-prototipos" data-jump="uml-prototipos" data-uml-tab="prototipos">Prototipos no operacionales (6)</a></li>
             <li><a href="#uml-modelo-dominio" data-jump="uml-modelo-dominio" data-uml-tab="modelo-dominio">Modelo de Dominio</a></li>
             <li><a href="#dss-venta" data-jump="dss-venta" data-uml-tab="dss">DSS · Registrar Venta</a></li>
             <li><a href="#dss-ingreso" data-jump="dss-ingreso" data-uml-tab="dss">DSS · Ingreso de Equipo</a></li>
@@ -388,6 +389,7 @@
           <button class="subtab active" type="button" data-uml-filter="all">Todos los artefactos</button>
           <button class="subtab" type="button" data-uml-filter="casos-uso">Casos de Uso (3)</button>
           <button class="subtab" type="button" data-uml-filter="diagrama-cu">Diagrama de CU</button>
+          <button class="subtab" type="button" data-uml-filter="prototipos">Prototipos (6)</button>
           <button class="subtab" type="button" data-uml-filter="modelo-dominio">Modelo de Dominio</button>
           <button class="subtab" type="button" data-uml-filter="dss">DSS (3)</button>
           <button class="subtab" type="button" data-uml-filter="contratos">Contratos (12)</button>
@@ -610,7 +612,7 @@
                   <td><strong>CU 1 · Registrar Venta</strong><br /><small>Reglas R1, R3, R4, R5</small></td>
                   <td><a class="trace-contract-link" href="#co-venta" data-jump="co-venta" data-uml-tab="contratos"><code>CO1–CO4</code></a><br /><small>CrearNuevaVenta, IntroducirArticulo, FinalizarVenta, RealizarPago</small></td>
                   <td><code>Venta</code>, <code>LineaDeVenta</code>, <code>Producto</code>, <code>Vendedor</code>, <code>Cliente</code> (opc.), <code>Pago</code></td>
-                  <td><span class="state-pill">Escanear</span> → <span class="state-pill">Espera de pago</span> → <span class="state-pill ok">Aprobado</span> / <span class="state-pill warn">Cancelado</span></td>
+                  <td><span class="state-pill">Nueva</span> → <span class="state-pill">Registrada</span> → <span class="state-pill ok">Pagada</span> / <span class="state-pill warn">Cancelada</span></td>
                   <td><code>venta</code>, <code>detalle_venta</code>, <code>producto</code>, <code>empleado</code>, <code>cliente</code></td>
                   <td>
                     <code>GET /api/ventas/politica</code><br />

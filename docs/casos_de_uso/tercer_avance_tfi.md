@@ -196,7 +196,7 @@
 **Requisitos especiales:**
 - La entrega debe quedar asociada al empleado que la realizó.
 - La entrega y el cobro se guardan juntos. Si uno falla, el otro no se registra.
-- La orden conserva el historial de sus estados (`PENDIENTE`, `EN_REPARACION`, `FINALIZADO`) con fecha de cada cambio.
+- La orden conserva el historial de sus estados (recibida, diagnosticada, reparada, entregada) con fecha de cada cambio.
 
 **Lista de tecnologías:**
 - Servidor
@@ -207,6 +207,34 @@
 ### 2. Diagrama de casos de uso
 
 ![Diagrama de Casos de Uso — Sistema de gestión de ventas y servicios](./diagrama_casos_de_uso.svg)
+
+### 3. Prototipos no operacionales
+
+A continuación se presentan los prototipos no operacionales de las principales pantallas del sistema, diseñados para validar visualmente los flujos de identificación de operador, punto de venta, servicio técnico, inventario, gestión de personal y tablero gerencial de **Nov@ Computación**.
+
+![Prototipo 1 — Identificación de operador](./prototipos/01_identificacion_operador.png)
+
+*Prototipo 1 — Identificación de operador*
+
+![Prototipo 2 — Punto de Venta (CU 1)](./prototipos/02_punto_de_venta.png)
+
+*Prototipo 2 — Punto de Venta (CU 1)*
+
+![Prototipo 3 — Módulo de Servicio Técnico (CU 2)](./prototipos/03_servicio_tecnico.png)
+
+*Prototipo 3 — Módulo de Servicio Técnico (CU 2)*
+
+![Prototipo 4 — Gestión de Productos e Inventario](./prototipos/04_productos_inventario.png)
+
+*Prototipo 4 — Gestión de Productos e Inventario*
+
+![Prototipo 5 — Gestión de Personal](./prototipos/05_gestion_personal.png)
+
+*Prototipo 5 — Gestión de Personal*
+
+![Prototipo 6 — Dashboard de Gerencia](./prototipos/06_dashboard_gerencia.png)
+
+*Prototipo 6 — Dashboard de Gerencia*
 
 ---
 
@@ -246,12 +274,12 @@
   - Se creó una instancia de `Venta` `v` *(creación de instancias)*.
   - `v` se asoció con el `Vendedor` actual *(formación de asociaciones)*.
   - Los atributos de `v` se inicializan: `v.fecha` y `v.hora` con la fecha y hora actuales *(modificación de atributos)*.
-  - `v.estado` pasó a ser `"en curso"` *(modificación de atributos)*.
+  - `v.estado` pasó a ser `"Nueva"` *(modificación de atributos)*.
 
 ##### Contrato CO2: IntroducirArticulo
 - **Operación:** `IntroducirArticulo(codigo: Integer, cantidad: Integer)`
 - **Referencias cruzadas:** Caso de uso: Registrar Venta
-- **Precondiciones:** Hay una venta en curso.
+- **Precondiciones:** Hay una venta en estado `Nueva`.
 - **Postcondiciones:**
   - Se creó una instancia de `LineaDeVenta` `ldv` *(creación de instancias)*.
   - `ldv` se asoció con la `Venta` actual *(formación de asociaciones)*.
@@ -262,24 +290,24 @@
 ##### Contrato CO3: FinalizarVenta
 - **Operación:** `finalizarVenta()`
 - **Referencias cruzadas:** Caso de uso: Registrar Venta
-- **Precondiciones:** Hay una venta en curso con al menos una `LineaDeVenta`.
+- **Precondiciones:** Hay una venta en estado `Nueva` con al menos una `LineaDeVenta`.
 - **Postcondiciones:**
   - `v.subtotal` pasó a ser la suma de (`precioUnitario × cantidad`) de todas las `LineaDeVenta` asociadas a `v` *(modificación de atributos)*.
   - `v.descuento` pasó a ser el 10% de `v.subtotal` si `medioDePago` es efectivo, y `0` en caso contrario *(modificación de atributos)*.
   - `v.total` pasó a ser `v.subtotal` menos `v.descuento` *(modificación de atributos)*.
-  - `v.estado` pasó a ser `"en espera de pago"` *(modificación de atributos)*.
+  - `v.estado` pasó a ser `"Registrada"` *(modificación de atributos)*.
 
 ##### Contrato CO4: RealizarPago (Venta)
 - **Operación:** `RealizarPago(medioDePago: String, monto: Moneda)`
 - **Referencias cruzadas:** Caso de uso: Registrar Venta
-- **Precondiciones:** Hay una venta finalizada, en espera de pago.
+- **Precondiciones:** Hay una venta finalizada en estado `Registrada`.
 - **Postcondiciones:**
   - Se creó una instancia de `Pago` `p` *(creación de instancias)*.
   - `p.monto` pasó a ser `monto` *(modificación de atributos)*.
   - `p.medioDePago` pasó a ser `medioDePago` *(modificación de atributos)*.
   - `p` se asoció con la `Venta` actual *(formación de asociaciones)*.
   - `Producto.stock` disminuyó en la cantidad de cada `LineaDeVenta` de la `Venta`, para el `Producto` asociado a esa línea *(modificación de atributos)*.
-  - La `Venta` quedó registrada como completa *(modificación de atributos)*.
+  - `v.estado` pasó a ser `"Pagada"` (o `"Cancelada"` si el pago es rechazado) *(modificación de atributos)*.
 
 #### Caso de Uso: Registrar Ingreso de Equipo
 
@@ -358,23 +386,7 @@
 
 ### 4. Diagrama de Transición de Estados: Venta
 
-```mermaid
-stateDiagram-v2
-    direction LR
-
-    state "Escanear" as Escanear
-    state "Espera de pago" as EsperaPago
-    state "Cancelado" as Cancelado
-    state "Aprobado" as Aprobado
-
-    [*] --> Escanear : Nueva venta
-    Escanear --> Escanear : ingresar producto
-    Escanear --> EsperaPago : finalizar venta / calcular total
-    EsperaPago --> Cancelado : Pago rechazado
-    EsperaPago --> Aprobado : Pago aprobado / emitir ticket
-    Cancelado --> [*]
-    Aprobado --> [*]
-```
+![Diagrama de Transición de Estados — Venta](./diagrama_estados_venta.svg)
 
 #### Diagrama de Transición de Estados: Orden de Trabajo
 

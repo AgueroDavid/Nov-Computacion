@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 425" width="1120" height="425" role="img" aria-label="Diagrama de Transición de Estados - Venta">
+  <defs>
+    <marker id="arrow-venta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+
+  
+  <rect width="1120" height="425" fill="#ffffff" />
+
+  
+  <text x="560" y="38" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Diagrama de Transición de Estados — Venta</text>
+
+  
+  <g stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    
+    <line x1="254" y1="126" x2="254" y2="201" marker-end="url(#arrow-venta)" />
+
+    
+    <path d="M 180 252 L 144 252 Q 136 252 136 244 L 136 226 Q 136 218 144 218 L 178 218" marker-end="url(#arrow-venta)" />
+
+    
+    <line x1="328" y1="235" x2="526" y2="235" marker-end="url(#arrow-venta)" />
+
+    
+    <line x1="684" y1="235" x2="760" y2="235" />
+
+    
+    <path d="M 760 235 L 760 123 Q 760 115 768 115 L 814 115" marker-end="url(#arrow-venta)" />
+
+    
+    <path d="M 760 235 L 760 347 Q 760 355 768 355 L 814 355" marker-end="url(#arrow-venta)" />
+
+    
+    <path d="M 972 115 L 1044 115 Q 1052 115 1052 123 L 1052 219" marker-end="url(#arrow-venta)" />
+
+    
+    <path d="M 972 355 L 1044 355 Q 1052 355 1052 347 L 1052 251" marker-end="url(#arrow-venta)" />
+  </g>
+
+  
+  <g font-family="Inter, system-ui, -apple-system, sans-serif">
+    
+    <text x="124" y="232" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">Ingresar</text>
+    <text x="124" y="249" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">producto</text>
+
+    
+    <text x="427" y="259" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Finalizar venta</text>
+    <text x="427" y="276" text-anchor="middle" font-size="12" fill="#334155">/ Calcular total</text>
+
+    
+    <text x="746" y="119" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">Pago rechazado</text>
+
+    
+    <text x="746" y="349" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">Pago aprobado</text>
+    <text x="746" y="366" text-anchor="end" font-size="12" fill="#334155">/ Emitir ticket</text>
+  </g>
+
+  
+  <circle cx="254" cy="115" r="11" fill="#0f172a" />
+
+  
+  
+  <rect x="180" y="203" width="148" height="64" rx="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+  <text x="254" y="240" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Nueva</text>
+
+  
+  <rect x="528" y="203" width="156" height="64" rx="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+  <text x="606" y="240" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Registrada</text>
+
+  
+  <rect x="816" y="83" width="156" height="64" rx="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+  <text x="894" y="120" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Cancelada</text>
+
+  
+  <rect x="816" y="323" width="156" height="64" rx="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2" />
+  <text x="894" y="360" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Pagada</text>
+
+  
+  <circle cx="1052" cy="235" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="2.2" />
+  <circle cx="1052" cy="235" r="8.5" fill="#0f172a" />
+</svg>
