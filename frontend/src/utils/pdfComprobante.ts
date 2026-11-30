@@ -334,7 +334,7 @@ export function descargarTicketEntregaPDF(orden: TicketOrdenDTO): void {
       y = escribirPar(doc, "Salida aprox.:", formatearFechaCorta(orden.fechaAproxSalida), y, 8);
     }
     if (orden.fechaEntrega && formatearFechaHora(orden.fechaEntrega) !== "-") {
-      y = escribirPar(doc, "Entregado:", formatearFechaHora(orden.fechaEntrega), y, 8);
+      y = escribirPar(doc, "Fecha de retiro:", formatearFechaHora(orden.fechaEntrega), y, 8);
     }
     y = escribirPar(doc, "Cliente:", etiquetaCliente, y, 8);
     if (orden.telefonoCliente) {

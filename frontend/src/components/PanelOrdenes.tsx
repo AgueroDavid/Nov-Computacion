@@ -24,14 +24,13 @@ interface CambioEstadoDTO {
 
 const API_ORDENES_URL = "http://localhost:3000/api/ordenes-trabajo";
 
-type EstadoFiltro = "TODOS" | "PENDIENTE" | "EN_REPARACION" | "FINALIZADO" | "ENTREGADO";
+type EstadoFiltro = "TODOS" | "PENDIENTE" | "EN_REPARACION" | "FINALIZADO";
 
 const OPCIONES_ESTADO_FILTRO: ReadonlyArray<{ valor: EstadoFiltro; etiqueta: string }> = [
   { valor: "TODOS", etiqueta: "Todos" },
   { valor: "PENDIENTE", etiqueta: "Pendiente" },
   { valor: "EN_REPARACION", etiqueta: "En reparación" },
   { valor: "FINALIZADO", etiqueta: "Finalizado" },
-  { valor: "ENTREGADO", etiqueta: "Entregado" },
 ];
 
 function normalizarTexto(texto: string): string {
@@ -140,7 +139,7 @@ export default function PanelOrdenes({ refreshKey = 0 }: PanelOrdenesProps) {
       if (ordenParaEntregar !== null) {
         setOrdenParaImprimir({
           ...ordenParaEntregar,
-          estado: "ENTREGADO",
+          estado: "FINALIZADO",
           costoTotal: resultado.importeCobrado,
           fechaEntrega: resultado.fechaEntrega,
           metodoPagoEntrega: resultado.metodoPago,
@@ -178,7 +177,7 @@ export default function PanelOrdenes({ refreshKey = 0 }: PanelOrdenesProps) {
     setOrdenDescargandoPdf(orden.nroOrden);
     setError("");
     try {
-      if (orden.estado === "ENTREGADO") {
+      if (orden.fechaEntrega) {
         let ordenCompleta = orden;
         if (!Array.isArray(orden.repuestos)) {
           const respuesta = await axios.get<OrdenTrabajoDTO[]>(API_ORDENES_URL);
@@ -364,9 +363,7 @@ export default function PanelOrdenes({ refreshKey = 0 }: PanelOrdenesProps) {
                           ? "bg-blue-100 text-blue-800"
                           : orden.estado === "FINALIZADO"
                             ? "bg-emerald-100 text-emerald-800"
-                            : orden.estado === "ENTREGADO"
-                              ? "bg-purple-100 text-purple-800"
-                              : "bg-slate-100 text-slate-700"
+                            : "bg-slate-100 text-slate-700"
                     }`}>
                       {orden.estado.replaceAll("_", " ")}
                     </span>
@@ -396,7 +393,7 @@ export default function PanelOrdenes({ refreshKey = 0 }: PanelOrdenesProps) {
                         Gestionar
                       </button>
                     )}
-                    {(orden.estado === "FINALIZADO" || orden.estado === "ENTREGADO") && (
+                    {orden.estado === "FINALIZADO" && (
                       <button
                         className="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-900"
                         type="button"
@@ -405,7 +402,7 @@ export default function PanelOrdenes({ refreshKey = 0 }: PanelOrdenesProps) {
                         Imprimir Ticket
                       </button>
                     )}
-                    {orden.estado === "FINALIZADO" && (
+                    {orden.estado === "FINALIZADO" && !orden.fechaEntrega && (
                       <button
                         className="ml-2 rounded-lg bg-purple-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-purple-800"
                         type="button"
@@ -414,16 +411,26 @@ export default function PanelOrdenes({ refreshKey = 0 }: PanelOrdenesProps) {
                         Cobrar y Entregar
                       </button>
                     )}
+                    {orden.estado === "FINALIZADO" && orden.fechaEntrega && (
+                      <button
+                        className="ml-2 inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700"
+                        type="button"
+                        disabled
+                        title={`Cobro y retiro registrados el ${new Date(orden.fechaEntrega).toLocaleString("es-AR")}`}
+                      >
+                        ✓ Cobro y retiro registrados
+                      </button>
+                    )}
                     <button
                       className="ml-2 inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2 text-xs font-semibold text-blue-800 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
                       type="button"
                       title={
-                        orden.estado === "ENTREGADO"
+                        orden.fechaEntrega
                           ? "Descargar ticket de entrega (PDF)"
                           : "Descargar comprobante de recepción (PDF)"
                       }
                       aria-label={
-                        orden.estado === "ENTREGADO"
+                        orden.fechaEntrega
                           ? `Descargar ticket de entrega PDF de la orden #${orden.nroOrden}`
                           : `Descargar comprobante de recepción PDF de la orden #${orden.nroOrden}`
                       }

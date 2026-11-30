@@ -37,6 +37,9 @@ export class EntregarOrdenUseCase {
     if (orden.estado !== EstadoOrden.FINALIZADO) {
       throw new Error("Solo se puede entregar una orden en estado FINALIZADO.");
     }
+    if (orden.fechaEntrega !== null || orden.metodoPagoEntrega !== null) {
+      throw new Error("La orden ya fue entregada y cobrada.");
+    }
 
     orden.entregar(vendedor, dto.metodoPago);
     await this.ordenTrabajoRepository.guardarEntrega(orden, dto.metodoPago);

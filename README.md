@@ -21,7 +21,7 @@ La interfaz web (`frontend/`) organiza la operación diaria en cinco vistas prin
 - **Punto de Venta (`/ventas`)**: selección de vendedor, cliente opcional, búsqueda de productos por código interno o código de barras, ajuste de cantidades y cobro en `EFECTIVO`, `TRANSFERENCIA` o `TARJETA_CREDITO`. Aplica la política comercial vigente (descuento en efectivo, descuento para empleados e interés con tarjeta, configurable vía API), admite stock negativo por faltante (extensión 4a), exige firma en comprobantes de tarjeta y genera el ticket imprimible.
 - **Servicio Técnico (`/servicio-tecnico`)**: recepción de equipos con búsqueda, alta y edición de clientes (incluyendo correo electrónico opcional), asignación de técnico, fecha aproximada de salida e impresión de comprobantes. Gestiona el ciclo completo de reparación con una máquina de estados estricta:
   ```text
-  PENDIENTE ──► EN_REPARACION ──► FINALIZADO ──► ENTREGADO
+  PENDIENTE ──► EN_REPARACION ──► FINALIZADO
   ```
   Permite reasignar técnico, registrar diagnóstico y presupuesto, cargar repuestos con descuento atómico de stock, asociar opcionalmente un ticket de venta (`0..1`), consultar la línea de tiempo (`historial_estados_orden`), finalizar con mano de obra y registrar la entrega con cobro (`cobro_orden`) en una única transacción.
 - **Productos (`/productos`)**: alta, búsqueda y edición de catálogo por código interno, código de barras o nombre; ingreso atómico de stock; baja lógica (`activo = false`) sin alterar ventas o repuestos históricos; restauración rápida (`Ctrl+Z` / botón *Deshacer*) y reactivación automática al volver a registrar un código o código de barras inactivo.
@@ -176,13 +176,13 @@ URL base local: `http://localhost:3000`. Las solicitudes con cuerpo utilizan `Co
 | `PATCH` | `/api/ordenes-trabajo/:id/diagnostico` | Registra diagnóstico y presupuesto sobre una orden en `EN_REPARACION`. |
 | `POST` | `/api/ordenes-trabajo/:id/repuestos` | Agrega un repuesto y descuenta su stock dentro de una transacción. |
 | `POST` | `/api/ordenes-trabajo/:id/finalizar` | Carga el costo de mano de obra y pasa la orden a `FINALIZADO`. |
-| `POST` | `/api/ordenes-trabajo/:id/entregar` | Registra entrega, cobro (`cobro_orden`) e historial, pasando a `ENTREGADO`. |
+| `POST` | `/api/ordenes-trabajo/:id/entregar` | Registra entrega (`fecha_entrega`) y cobro (`cobro_orden`) en una transacción ACID manteniendo la orden en `FINALIZADO` (rechaza doble cobro con HTTP 409). |
 
 ### Reportes (`/api/reportes`)
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/api/reportes/ventas-dia?fecha=YYYY-MM-DD` | Consolida ventas y cobros técnicos entregados del día en `America/Argentina/Tucuman` (por defecto hoy; también acepta `?periodo=mes&mes=YYYY-MM`). |
+| `GET` | `/api/reportes/ventas-dia?fecha=YYYY-MM-DD` | Consolida ventas y cobros técnicos del día en `America/Argentina/Tucuman` (por defecto hoy; también acepta `?periodo=mes&mes=YYYY-MM`). |
 | `GET` | `/api/reportes/ventas-mensuales?mes=YYYY-MM` | Consolida ingresos, cantidad de operaciones y medios de pago de un mes completo en `America/Argentina/Tucuman` (por defecto el mes actual). |
 | `GET` | `/api/reportes/top-productos` | Ranking histórico de los 10 productos más vendidos por unidades e importe. |
 | `GET` | `/api/reportes/trabajos-tecnicos` | Resumen de órdenes agrupadas por técnico y estado. |

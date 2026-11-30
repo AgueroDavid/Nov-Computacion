@@ -47,7 +47,6 @@ interface TrabajoTecnicoRow {
   pendientes: NumeroPostgres;
   en_reparacion: NumeroPostgres;
   finalizadas: NumeroPostgres;
-  entregadas: NumeroPostgres;
   importe_total: NumeroPostgres;
 }
 
@@ -69,7 +68,8 @@ export class ReportesRepository {
          SELECT COALESCE(o.importe_total, c.monto) AS total, c.metodo_pago
          FROM orden_trabajo o
          INNER JOIN cobro_orden c ON c.nro_orden = o.nro_orden
-         WHERE o.estado_actual = 'ENTREGADO'
+         WHERE o.estado_actual = 'FINALIZADO'
+           AND o.fecha_entrega IS NOT NULL
            AND (c.fecha AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE = $1::DATE
        ),
        ingresos AS (
@@ -120,7 +120,8 @@ export class ReportesRepository {
          FROM cobro_orden c
          INNER JOIN orden_trabajo o ON o.nro_orden = c.nro_orden
          CROSS JOIN rango r
-         WHERE o.estado_actual = 'ENTREGADO'
+         WHERE o.estado_actual = 'FINALIZADO'
+           AND o.fecha_entrega IS NOT NULL
            AND (c.fecha AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE >= r.inicio_mes
            AND (c.fecha AT TIME ZONE '${ZONA_HORARIA_ARGENTINA}')::DATE < r.fin_mes
        ),
@@ -188,7 +189,6 @@ export class ReportesRepository {
          COUNT(o.nro_orden) FILTER (WHERE o.estado_actual = 'PENDIENTE')::INTEGER AS pendientes,
          COUNT(o.nro_orden) FILTER (WHERE o.estado_actual = 'EN_REPARACION')::INTEGER AS en_reparacion,
          COUNT(o.nro_orden) FILTER (WHERE o.estado_actual = 'FINALIZADO')::INTEGER AS finalizadas,
-         COUNT(o.nro_orden) FILTER (WHERE o.estado_actual = 'ENTREGADO')::INTEGER AS entregadas,
          COALESCE(SUM(o.importe_total), 0)::NUMERIC AS importe_total
        FROM empleado e
        LEFT JOIN orden_trabajo o ON o.id_tecnico = e.id_empleado
@@ -205,7 +205,6 @@ export class ReportesRepository {
       pendientes: Number(row.pendientes),
       enReparacion: Number(row.en_reparacion),
       finalizadas: Number(row.finalizadas),
-      entregadas: Number(row.entregadas),
       importeTotal: Number(row.importe_total),
     }));
   }

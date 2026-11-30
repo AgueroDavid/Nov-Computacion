@@ -7,15 +7,6 @@ export enum EstadoOrden {
   PENDIENTE = "PENDIENTE",
   EN_REPARACION = "EN_REPARACION",
   FINALIZADO = "FINALIZADO",
-  ENTREGADO = "ENTREGADO",
-}
-
-/** Estados del modelo anterior, conservados para compatibilidad con HistorialEstado. */
-export enum EstadoOrdenTrabajo {
-  RECIBIDA = "RECIBIDA",
-  DIAGNOSTICADA = "DIAGNOSTICADA",
-  REPARADA = "REPARADA",
-  ENTREGADA = "ENTREGADA",
 }
 
 export interface RepuestoUtilizado {
@@ -122,10 +113,7 @@ export class OrdenTrabajo {
   }
 
   private exigirEditable(): void {
-    if (
-      this.estadoActual === EstadoOrden.FINALIZADO ||
-      this.estadoActual === EstadoOrden.ENTREGADO
-    ) {
+    if (this.estadoActual === EstadoOrden.FINALIZADO) {
       throw new Error("La orden está cerrada y no admite modificaciones.");
     }
   }
@@ -230,8 +218,7 @@ export class OrdenTrabajo {
     const transicionesPermitidas: Record<EstadoOrden, readonly EstadoOrden[]> = {
       [EstadoOrden.PENDIENTE]: [EstadoOrden.EN_REPARACION],
       [EstadoOrden.EN_REPARACION]: [EstadoOrden.FINALIZADO],
-      [EstadoOrden.FINALIZADO]: [EstadoOrden.ENTREGADO],
-      [EstadoOrden.ENTREGADO]: [],
+      [EstadoOrden.FINALIZADO]: [],
     };
 
     if (!transicionesPermitidas[this.estadoActual].includes(nuevoEstado)) {
@@ -243,7 +230,7 @@ export class OrdenTrabajo {
     this.estadoActual = nuevoEstado;
   }
 
-  /** Cierra el ciclo de vida de la orden con el cobro y la entrega del equipo. */
+  /** Registra el cobro y la entrega del equipo manteniendo el estado en FINALIZADO. */
   entregar(
     vendedor: Empleado,
     metodoPago: MetodoPago,
@@ -259,6 +246,9 @@ export class OrdenTrabajo {
     if (this.estadoActual !== EstadoOrden.FINALIZADO) {
       throw new Error("Solo se puede entregar una orden en estado FINALIZADO.");
     }
+    if (this.fechaEntregaActual !== null || this.metodoPagoEntregaActual !== null) {
+      throw new Error("La orden ya fue entregada y cobrada.");
+    }
     if (Number.isNaN(fechaEntrega.getTime())) {
       throw new RangeError("La fecha de entrega no es válida.");
     }
@@ -266,7 +256,6 @@ export class OrdenTrabajo {
     this.vendedorEntregaActual = vendedor;
     this.metodoPagoEntregaActual = metodoPago;
     this.fechaEntregaActual = new Date(fechaEntrega);
-    this.cambiarEstado(EstadoOrden.ENTREGADO);
   }
 
   /**

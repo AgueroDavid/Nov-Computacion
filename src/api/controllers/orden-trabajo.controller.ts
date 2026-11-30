@@ -103,9 +103,6 @@ export class OrdenTrabajoController {
       if (!Object.values(EstadoOrden).includes(nuevoEstado)) {
         throw new Error("El estado solicitado no es válido.");
       }
-      if (nuevoEstado === EstadoOrden.ENTREGADO) {
-        throw new Error("La entrega debe registrarse con el endpoint /entregar.");
-      }
       if (nuevoEstado === EstadoOrden.FINALIZADO) {
         throw new Error(
           "La finalización debe registrarse con el endpoint /finalizar indicando el costo de mano de obra.",
@@ -291,7 +288,8 @@ export class OrdenTrabajoController {
       const mensaje = error instanceof Error
         ? error.message
         : "Ocurrió un error al registrar la entrega y el cobro.";
-      res.status(400).json({ error: mensaje });
+      const statusCode = mensaje.includes("ya fue entregada") ? 409 : 400;
+      res.status(statusCode).json({ error: mensaje });
     }
   }
 

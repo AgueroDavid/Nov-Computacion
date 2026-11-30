@@ -97,7 +97,7 @@ describe("Restricciones de rol en órdenes de trabajo", () => {
     ).rejects.toThrow("Solo un empleado con rol técnico puede cambiar el estado");
   });
 
-  test("no se puede entregar por el endpoint genérico de estados", async () => {
+  test("rechaza estados fuera del ciclo oficial de 3 estados en el endpoint genérico", async () => {
     const orden = crearOrdenEnReparacion();
     const useCase = new CambiarEstadoOrdenUseCase(
       {
@@ -108,8 +108,8 @@ describe("Restricciones de rol en órdenes de trabajo", () => {
     );
 
     await expect(
-      useCase.ejecutar(1, EstadoOrden.ENTREGADO, tecnico.id),
-    ).rejects.toThrow("La entrega debe registrarse con el caso de uso");
+      useCase.ejecutar(1, "ESTADO_INEXISTENTE" as EstadoOrden, tecnico.id),
+    ).rejects.toThrow("El estado solicitado no es válido");
   });
 
   test("no se puede finalizar por el endpoint genérico de estados", async () => {

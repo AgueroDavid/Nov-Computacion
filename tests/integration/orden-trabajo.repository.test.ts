@@ -263,7 +263,7 @@ describe("Integración: OrdenTrabajoRepository con PostgreSQL", () => {
     }
   });
 
-  test("registra entrega, cobro e historial en una única transacción", async () => {
+  test("registra entrega y cobro en una única transacción manteniendo estado FINALIZADO y rechaza doble cobro", async () => {
     const orden = new OrdenTrabajo(
       cliente,
       tecnico,
@@ -290,10 +290,15 @@ describe("Integración: OrdenTrabajoRepository con PostgreSQL", () => {
     await repository.guardarEntrega(paraEntregar!, MetodoPago.TRANSFERENCIA);
 
     const recuperada = await repository.obtenerPorId(idOrden);
-    expect(recuperada?.estado).toBe(EstadoOrden.ENTREGADO);
+    expect(recuperada?.estado).toBe(EstadoOrden.FINALIZADO);
     expect(recuperada?.metodoPagoEntrega).toBe(MetodoPago.TRANSFERENCIA);
     expect(recuperada?.vendedorEntrega?.id).toBe(vendedorId);
     expect(recuperada?.fechaEntrega).toBeInstanceOf(Date);
+
+    // Un segundo intento de persistir entrega/cobro sobre la misma orden debe rechazarse
+    await expect(
+      repository.guardarEntrega(paraEntregar!, MetodoPago.EFECTIVO),
+    ).rejects.toThrow("La orden ya fue entregada y cobrada.");
 
     const client = await pool.connect();
     try {
@@ -321,10 +326,11 @@ describe("Integración: OrdenTrabajoRepository con PostgreSQL", () => {
         [idOrden],
       );
 
+      expect(cobro.rows).toHaveLength(1);
       expect(Number(cobro.rows[0]?.monto)).toBe(15_000);
       expect(cobro.rows[0]?.metodo_pago).toBe("TRANSFERENCIA");
       expect(cobro.rows[0]?.id_vendedor).toBe(vendedorId);
-      expect(Number(historial.rows[0]?.cantidad)).toBe(4);
+      expect(Number(historial.rows[0]?.cantidad)).toBe(3);
       expect(entrega.rows[0]?.fecha_entrega).toBeTruthy();
       expect(entrega.rows[0]?.id_vendedor_entrega).toBe(vendedorId);
     } finally {

@@ -60,10 +60,14 @@ describe("OrdenTrabajo - Modelo de Dominio", () => {
     expect(orden.estado).toBe(EstadoOrden.EN_REPARACION);
   });
 
-  test("rechaza pasar directamente de PENDIENTE a ENTREGADO", () => {
+  test("rechaza pasar directamente de PENDIENTE a FINALIZADO y no permite transiciones desde FINALIZADO", () => {
     const orden = crearOrdenTrabajo();
 
-    expect(() => orden.cambiarEstado(EstadoOrden.ENTREGADO)).toThrow();
+    expect(() => orden.cambiarEstado(EstadoOrden.FINALIZADO)).toThrow();
+    orden.cambiarEstado(EstadoOrden.EN_REPARACION);
+    orden.cambiarEstado(EstadoOrden.FINALIZADO);
+    expect(() => orden.cambiarEstado(EstadoOrden.PENDIENTE)).toThrow();
+    expect(() => orden.cambiarEstado(EstadoOrden.EN_REPARACION)).toThrow();
   });
 
   test("agrega repuestos y calcula el costo de mano de obra más los repuestos", () => {
@@ -132,7 +136,7 @@ describe("OrdenTrabajo - Modelo de Dominio", () => {
     expect(orden.fechaAproxSalida).toBeInstanceOf(Date);
   });
 
-  test("solo un vendedor puede entregar una orden finalizada", () => {
+  test("solo un vendedor puede entregar una orden finalizada, manteniendo estado FINALIZADO y bloqueando doble cobro", () => {
     const vendedor = new Empleado(3, "Lucía", "Vendedora", RolEmpleado.VENDEDOR);
     const orden = crearOrdenTrabajo();
 
@@ -143,9 +147,14 @@ describe("OrdenTrabajo - Modelo de Dominio", () => {
       "Solo un empleado con rol vendedor",
     );
     expect(() => orden.entregar(vendedor, MetodoPago.EFECTIVO)).not.toThrow();
-    expect(orden.estado).toBe(EstadoOrden.ENTREGADO);
+    expect(orden.estado).toBe(EstadoOrden.FINALIZADO);
     expect(orden.vendedorEntrega).toBe(vendedor);
     expect(orden.metodoPagoEntrega).toBe(MetodoPago.EFECTIVO);
+    expect(orden.fechaEntrega).toBeInstanceOf(Date);
+
+    expect(() => orden.entregar(vendedor, MetodoPago.TRANSFERENCIA)).toThrow(
+      "La orden ya fue entregada y cobrada.",
+    );
   });
 
   test("no permite entregar una orden que no está finalizada", () => {
@@ -174,7 +183,7 @@ describe("OrdenTrabajo - Modelo de Dominio", () => {
     expect(orden.costoManoObra).toBe(15_000);
   });
 
-  test("bloquea ediciones cuando la orden está FINALIZADO o ENTREGADO", () => {
+  test("bloquea ediciones cuando la orden está FINALIZADO (antes y después del retiro)", () => {
     const otroTecnico = new Empleado(4, "Laura", "Técnica", RolEmpleado.TECNICO);
     const vendedor = new Empleado(3, "Lucía", "Vendedora", RolEmpleado.VENDEDOR);
     const orden = crearOrdenTrabajo();

@@ -152,7 +152,7 @@ export default function TicketImpresion({ orden, onClose }: TicketImpresionProps
           )}
           {fechaEntrega && !Number.isNaN(fechaEntrega.getTime()) && (
             <div className="flex justify-between gap-3">
-              <dt>Entregado:</dt>
+              <dt>Fecha de retiro:</dt>
               <dd>{fechaEntrega.toLocaleString("es-AR")}</dd>
             </div>
           )}

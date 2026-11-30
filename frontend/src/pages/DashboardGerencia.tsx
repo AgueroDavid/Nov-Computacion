@@ -47,7 +47,6 @@ interface ReporteTecnico {
   pendientes: number;
   enReparacion: number;
   finalizadas: number;
-  entregadas: number;
   importeTotal: number;
 }
 
@@ -332,7 +331,6 @@ export default function DashboardGerencia() {
                     <th className="px-4 py-3">Pend.</th>
                     <th className="px-4 py-3">Reparación</th>
                     <th className="px-4 py-3">Finaliz.</th>
-                    <th className="px-4 py-3">Entreg.</th>
                     <th className="px-4 py-3">Importe</th>
                   </tr>
                 </thead>
@@ -346,13 +344,12 @@ export default function DashboardGerencia() {
                       <td className="px-4 py-3">{tecnico.pendientes}</td>
                       <td className="px-4 py-3">{tecnico.enReparacion}</td>
                       <td className="px-4 py-3">{tecnico.finalizadas}</td>
-                      <td className="px-4 py-3">{tecnico.entregadas}</td>
                       <td className="whitespace-nowrap px-4 py-3">{moneda.format(tecnico.importeTotal)}</td>
                     </tr>
                   ))}
                   {!cargando && tecnicos.length === 0 && (
                     <tr>
-                      <td className="px-4 py-8 text-center text-slate-500" colSpan={7}>
+                      <td className="px-4 py-8 text-center text-slate-500" colSpan={6}>
                         No hay técnicos u órdenes para mostrar.
                       </td>
                     </tr>

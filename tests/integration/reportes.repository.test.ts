@@ -102,7 +102,7 @@ describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
     importe: number,
     metodoPago: string,
     fechaEntrega: Date,
-    estado: string,
+    cobrada: boolean,
   ): Promise<void> {
     const orden = await pool.query<{ nro_orden: number }>(
       `INSERT INTO orden_trabajo (
@@ -116,16 +116,16 @@ describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
         "Modelo Reportes",
         "Falla de prueba",
         importe,
-        estado,
+        "FINALIZADO",
         clienteId,
         tecnicoId,
-        vendedorId,
-        estado === "ENTREGADO" ? fechaEntrega : null,
+        cobrada ? vendedorId : null,
+        cobrada ? fechaEntrega : null,
       ],
     );
     const nroOrden = orden.rows[0]!.nro_orden;
 
-    if (estado === "ENTREGADO") {
+    if (cobrada) {
       await pool.query(
         `INSERT INTO cobro_orden (nro_orden, id_vendedor, monto, metodo_pago, fecha)
          VALUES ($1, $2, $3, $4, $5)`,
@@ -134,15 +134,15 @@ describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
     }
   }
 
-  test("consolida ventas y cobros técnicos entregados del día por método de pago", async () => {
+  test("consolida ventas y cobros técnicos del día por método de pago", async () => {
     const ayer = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const antes = await repo.ventasDelDia();
 
     await insertarVenta(1_000, "EFECTIVO", new Date());
     await insertarVenta(700, "EFECTIVO", ayer);
-    await insertarCobroTecnico(500, "TRANSFERENCIA", new Date(), "ENTREGADO");
-    await insertarCobroTecnico(300, "TARJETA_CREDITO", ayer, "ENTREGADO");
-    await insertarCobroTecnico(900, "TARJETA_CREDITO", new Date(), "FINALIZADO");
+    await insertarCobroTecnico(500, "TRANSFERENCIA", new Date(), true);
+    await insertarCobroTecnico(300, "TARJETA_CREDITO", ayer, true);
+    await insertarCobroTecnico(900, "TARJETA_CREDITO", new Date(), false);
 
     const despues = await repo.ventasDelDia();
 
@@ -164,7 +164,7 @@ describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
     const madrugadaSiguienteArgentina = new Date("2024-07-16T00:15:00-03:00");
 
     await insertarVenta(1_200, "EFECTIVO", nocheArgentina);
-    await insertarCobroTecnico(800, "TRANSFERENCIA", nocheArgentina, "ENTREGADO");
+    await insertarCobroTecnico(800, "TRANSFERENCIA", nocheArgentina, true);
     await insertarVenta(450, "TARJETA_CREDITO", madrugadaSiguienteArgentina);
 
     const reporteObjetivo = await repo.ventasDelDia(fechaObjetivo);
@@ -193,9 +193,9 @@ describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
     const inicioJulioArgentina = new Date("2024-07-01T00:10:00-03:00");
 
     await insertarVenta(10_000, "EFECTIVO", cierreJunioArgentina);
-    await insertarCobroTecnico(6_000, "TRANSFERENCIA", cierreJunioArgentina, "ENTREGADO");
+    await insertarCobroTecnico(6_000, "TRANSFERENCIA", cierreJunioArgentina, true);
     await insertarVenta(4_000, "TARJETA_CREDITO", inicioJulioArgentina);
-    await insertarCobroTecnico(3_500, "EFECTIVO", inicioJulioArgentina, "FINALIZADO");
+    await insertarCobroTecnico(3_500, "EFECTIVO", inicioJulioArgentina, false);
 
     const reporteJunio = await repo.ventasDelMes(mesAnterior);
     const reporteJulio = await repo.ventasDelMes(mesSiguiente);
@@ -210,5 +210,21 @@ describe("Integración: ReportesRepository con PostgreSQL Docker", () => {
     expect(reporteJulio.cantidadOperaciones - antesJulio.cantidadOperaciones).toBe(1);
     expect(reporteJulio.total - antesJulio.total).toBe(4_000);
     expect(reporteJulio.tarjetaCredito - antesJulio.tarjetaCredito).toBe(4_000);
+  });
+
+  test("contabiliza trabajos técnicos solo en los 3 estados oficiales (PENDIENTE, EN_REPARACION, FINALIZADO)", async () => {
+    await insertarCobroTecnico(2_500, "EFECTIVO", new Date(), true);
+    await insertarCobroTecnico(1_500, "TRANSFERENCIA", new Date(), false);
+
+    const trabajos = await repo.trabajosTecnicos();
+    const filaTecnico = trabajos.find((item) => item.idEmpleado === tecnicoId);
+
+    expect(filaTecnico).toBeDefined();
+    expect(filaTecnico?.totalOrdenes).toBe(2);
+    expect(filaTecnico?.pendientes).toBe(0);
+    expect(filaTecnico?.enReparacion).toBe(0);
+    expect(filaTecnico?.finalizadas).toBe(2);
+    expect(filaTecnico?.importeTotal).toBe(4_000);
+    expect("entregadas" in (filaTecnico ?? {})).toBe(false);
   });
 });

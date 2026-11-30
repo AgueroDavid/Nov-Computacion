@@ -37,7 +37,6 @@ export interface TrabajoTecnicoReporte {
   pendientes: number;
   enReparacion: number;
   finalizadas: number;
-  entregadas: number;
   importeTotal: number;
 }
 

@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS orden_trabajo (
     nro_ticket_venta      INTEGER,
     CONSTRAINT ck_orden_equipo_no_vacio CHECK (length(trim(equipo)) > 0),
     CONSTRAINT ck_orden_modelo_no_vacio CHECK (length(trim(modelo)) > 0),
-    CONSTRAINT ck_orden_estado CHECK (estado_actual IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO', 'ENTREGADO')),
+    CONSTRAINT ck_orden_estado CHECK (estado_actual IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO')),
     CONSTRAINT ck_orden_presupuesto_no_negativo CHECK (presupuesto IS NULL OR presupuesto >= 0),
     CONSTRAINT ck_orden_mano_obra_no_negativa CHECK (costo_mano_obra >= 0),
     CONSTRAINT ck_orden_importe_no_negativo CHECK (importe_total IS NULL OR importe_total >= 0),
@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS historial_estado (
     nro_orden     INTEGER NOT NULL,
     estado        VARCHAR(30) NOT NULL,
     fecha_cambio  TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT ck_historial_estado CHECK (estado IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO', 'ENTREGADO')),
+    CONSTRAINT ck_historial_estado CHECK (estado IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO')),
     CONSTRAINT fk_historial_orden FOREIGN KEY (nro_orden)
         REFERENCES orden_trabajo (nro_orden) ON DELETE RESTRICT
 );
@@ -139,7 +139,7 @@ CREATE TABLE IF NOT EXISTS historial_estados_orden (
     estado       VARCHAR(30) NOT NULL,
     fecha        TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT ck_historial_estados_orden_estado
-        CHECK (estado IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO', 'ENTREGADO')),
+        CHECK (estado IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO')),
     CONSTRAINT fk_historial_estados_orden_orden FOREIGN KEY (id_orden)
         REFERENCES orden_trabajo (nro_orden) ON DELETE RESTRICT
 );
@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS repuesto_utilizado (
 );
 
 -- Cobro registrado al entregar el equipo. Se inserta en la misma transacción
--- que actualiza la orden a ENTREGADO y agrega la entrada al historial.
+-- que registra fecha_entrega y vendedor manteniendo la orden en FINALIZADO.
 CREATE TABLE IF NOT EXISTS cobro_orden (
     id_cobro     INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nro_orden    INTEGER NOT NULL UNIQUE,
@@ -285,12 +285,12 @@ SET estado_actual = CASE estado_actual
     WHEN 'DIAGNOSTICADA' THEN 'EN_REPARACION'
     WHEN 'REPARADA' THEN 'FINALIZADO'
     WHEN 'ESPERANDO_REPUESTO' THEN 'EN_REPARACION'
-    ELSE estado_actual
+    ELSE 'FINALIZADO'
 END
-WHERE estado_actual IN ('RECIBIDA', 'DIAGNOSTICADA', 'REPARADA', 'ESPERANDO_REPUESTO');
+WHERE estado_actual NOT IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO');
 ALTER TABLE orden_trabajo
     ADD CONSTRAINT ck_orden_estado
-    CHECK (estado_actual IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO', 'ENTREGADO'));
+    CHECK (estado_actual IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO'));
 ALTER TABLE orden_trabajo ALTER COLUMN estado_actual SET DEFAULT 'PENDIENTE';
 
 ALTER TABLE historial_estado DROP CONSTRAINT IF EXISTS ck_historial_estado;
@@ -303,18 +303,22 @@ SET estado = CASE estado
     ELSE estado
 END
 WHERE estado IN ('RECIBIDA', 'DIAGNOSTICADA', 'REPARADA', 'ESPERANDO_REPUESTO');
+DELETE FROM historial_estado
+WHERE estado NOT IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO');
 ALTER TABLE historial_estado
     ADD CONSTRAINT ck_historial_estado
-    CHECK (estado IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO', 'ENTREGADO'));
+    CHECK (estado IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO'));
 
 ALTER TABLE historial_estados_orden
     DROP CONSTRAINT IF EXISTS ck_historial_estados_orden_estado;
 UPDATE historial_estados_orden
 SET estado = 'EN_REPARACION'
 WHERE estado = 'ESPERANDO_REPUESTO';
+DELETE FROM historial_estados_orden
+WHERE estado NOT IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO');
 ALTER TABLE historial_estados_orden
     ADD CONSTRAINT ck_historial_estados_orden_estado
-    CHECK (estado IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO', 'ENTREGADO'));
+    CHECK (estado IN ('PENDIENTE', 'EN_REPARACION', 'FINALIZADO'));
 
 -- Copia una sola vez el historial legado al nombre de tabla especificado por SDD.
 INSERT INTO historial_estados_orden (id_orden, estado, fecha)

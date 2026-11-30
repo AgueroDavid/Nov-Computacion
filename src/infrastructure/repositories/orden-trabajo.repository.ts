@@ -209,10 +209,7 @@ export class OrdenTrabajoRepository {
               `para realizar esta operación.`,
           );
         }
-        if (
-          estadoAnterior === EstadoOrden.FINALIZADO ||
-          estadoAnterior === EstadoOrden.ENTREGADO
-        ) {
+        if (estadoAnterior === EstadoOrden.FINALIZADO) {
           throw new Error("La orden está cerrada y no admite modificaciones.");
         }
 
@@ -303,8 +300,8 @@ export class OrdenTrabajoRepository {
   }
 
   /**
-   * Registra entrega, cobro e historial en una única transacción SQL.
-   * El bloqueo FOR UPDATE impide entregar dos veces la misma orden.
+   * Registra entrega y cobro en una única transacción SQL manteniendo el estado FINALIZADO.
+   * El bloqueo FOR UPDATE + verificación de fecha_entrega y cobro_orden impiden doble cobro.
    */
   async guardarEntrega(orden: OrdenTrabajo, metodoPago: MetodoPago): Promise<void> {
     const idOrden = orden.nroOrden;
@@ -332,19 +329,33 @@ export class OrdenTrabajoRepository {
       await client.query("BEGIN");
       transactionStarted = true;
 
-      const current = await client.query<{ estado_actual: string }>(
-        `SELECT estado_actual
+      const current = await client.query<{
+        estado_actual: string;
+        fecha_entrega: Date | null;
+      }>(
+        `SELECT estado_actual, fecha_entrega
          FROM orden_trabajo
          WHERE nro_orden = $1
          FOR UPDATE`,
         [idOrden],
       );
-      const estadoPersistido = current.rows[0]?.estado_actual;
-      if (!estadoPersistido) {
+      const filaActual = current.rows[0];
+      if (!filaActual) {
         throw new Error(`No existe la orden de trabajo ${idOrden}.`);
       }
-      if (estadoPersistido !== EstadoOrden.FINALIZADO) {
+      if (filaActual.estado_actual !== EstadoOrden.FINALIZADO) {
         throw new Error("Solo se puede entregar una orden en estado FINALIZADO.");
+      }
+      if (filaActual.fecha_entrega !== null) {
+        throw new Error("La orden ya fue entregada y cobrada.");
+      }
+
+      const cobroExistente = await client.query<{ id_cobro: number }>(
+        `SELECT id_cobro FROM cobro_orden WHERE nro_orden = $1`,
+        [idOrden],
+      );
+      if (cobroExistente.rows.length > 0) {
+        throw new Error("La orden ya fue entregada y cobrada.");
       }
 
       const vendedorPersistido = await client.query<{ rol: string }>(
@@ -359,28 +370,22 @@ export class OrdenTrabajoRepository {
 
       const updateResult = await client.query(
         `UPDATE orden_trabajo
-         SET estado_actual = $1,
-             importe_total = $2,
-             id_vendedor_entrega = $3,
+         SET importe_total = $1,
+             id_vendedor_entrega = $2,
              fecha_entrega = CURRENT_TIMESTAMP
-         WHERE nro_orden = $4
-           AND estado_actual = $5`,
-        [EstadoOrden.ENTREGADO, importe, vendedor.id, idOrden, EstadoOrden.FINALIZADO],
+         WHERE nro_orden = $3
+           AND estado_actual = $4
+           AND fecha_entrega IS NULL`,
+        [importe, vendedor.id, idOrden, EstadoOrden.FINALIZADO],
       );
       if (updateResult.rowCount !== 1) {
-        throw new Error("No se pudo actualizar la orden a estado ENTREGADO.");
+        throw new Error("La orden ya fue entregada y cobrada.");
       }
 
       await client.query(
         `INSERT INTO cobro_orden (nro_orden, id_vendedor, monto, metodo_pago)
          VALUES ($1, $2, $3, $4)`,
         [idOrden, vendedor.id, importe, metodoPago],
-      );
-
-      await client.query(
-        `INSERT INTO historial_estados_orden (id_orden, estado, fecha)
-         VALUES ($1, $2, CURRENT_TIMESTAMP)`,
-        [idOrden, EstadoOrden.ENTREGADO],
       );
 
       await client.query("COMMIT");
@@ -674,11 +679,6 @@ export class OrdenTrabajoRepository {
       [EstadoOrden.PENDIENTE]: [],
       [EstadoOrden.EN_REPARACION]: [EstadoOrden.EN_REPARACION],
       [EstadoOrden.FINALIZADO]: [EstadoOrden.EN_REPARACION, EstadoOrden.FINALIZADO],
-      [EstadoOrden.ENTREGADO]: [
-        EstadoOrden.EN_REPARACION,
-        EstadoOrden.FINALIZADO,
-        EstadoOrden.ENTREGADO,
-      ],
     };
 
     for (const siguienteEstado of camino[estado]) {

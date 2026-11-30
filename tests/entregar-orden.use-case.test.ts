@@ -49,7 +49,7 @@ function crearUseCase(orden: OrdenTrabajo, empleado: Empleado) {
 }
 
 describe("EntregarOrdenUseCase", () => {
-  test("un vendedor registra la entrega y el cobro de una orden finalizada", async () => {
+  test("un vendedor registra la entrega y el cobro de una orden finalizada manteniendo estado FINALIZADO", async () => {
     const orden = crearOrdenFinalizada();
     const { useCase, fueEntregada } = crearUseCase(orden, vendedor);
 
@@ -58,9 +58,42 @@ describe("EntregarOrdenUseCase", () => {
       metodoPago: MetodoPago.TRANSFERENCIA,
     });
 
-    expect(resultado.estado).toBe(EstadoOrden.ENTREGADO);
+    expect(resultado.estado).toBe(EstadoOrden.FINALIZADO);
     expect(resultado.metodoPagoEntrega).toBe(MetodoPago.TRANSFERENCIA);
+    expect(resultado.fechaEntrega).toBeInstanceOf(Date);
     expect(fueEntregada()).toBe(true);
+  });
+
+  test("rechaza un segundo intento de entrega y cobro sobre una orden ya cobrada", async () => {
+    const orden = crearOrdenFinalizada();
+    let llamadasGuardar = 0;
+    const useCase = new EntregarOrdenUseCase(
+      {
+        obtenerPorId: async () => orden,
+        guardarEntrega: async () => {
+          llamadasGuardar += 1;
+        },
+      },
+      {
+        obtenerPorId: async () => vendedor,
+        listarTodos: async () => [vendedor],
+      },
+    );
+
+    await useCase.ejecutar(orden.nroOrden!, {
+      idVendedor: vendedor.id,
+      metodoPago: MetodoPago.EFECTIVO,
+    });
+
+    await expect(
+      useCase.ejecutar(orden.nroOrden!, {
+        idVendedor: vendedor.id,
+        metodoPago: MetodoPago.TRANSFERENCIA,
+      }),
+    ).rejects.toThrow("La orden ya fue entregada y cobrada.");
+
+    expect(llamadasGuardar).toBe(1);
+    expect(orden.estado).toBe(EstadoOrden.FINALIZADO);
   });
 
   test("rechaza la entrega si el empleado es técnico", async () => {

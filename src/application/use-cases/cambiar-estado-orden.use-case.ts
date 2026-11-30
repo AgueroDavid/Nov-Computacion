@@ -17,10 +17,8 @@ export class CambiarEstadoOrdenUseCase {
     nuevoEstado: EstadoOrden,
     idEmpleado: number,
   ): Promise<OrdenTrabajo> {
-    if (nuevoEstado === EstadoOrden.ENTREGADO) {
-      throw new Error(
-        "La entrega debe registrarse con el caso de uso de entrega y cobro.",
-      );
+    if (!Object.values(EstadoOrden).includes(nuevoEstado)) {
+      throw new Error(`El estado solicitado no es válido: ${String(nuevoEstado)}.`);
     }
     if (nuevoEstado === EstadoOrden.FINALIZADO) {
       throw new Error(
