@@ -133,7 +133,7 @@ export default function ModalGestionOrden({
       return;
     }
     return completarOperacion("diagnostico", () =>
-      axios.patch(`http://localhost:3000/api/ordenes-trabajo/${idOrden}/diagnostico`, {
+      axios.patch(`/api/ordenes-trabajo/${idOrden}/diagnostico`, {
         diagnostico: diagnostico.trim(),
         presupuesto: Number(presupuesto),
         idEmpleado: Number(tecnicoSeleccionado),
@@ -157,7 +157,7 @@ export default function ModalGestionOrden({
       return;
     }
     return completarOperacion("repuesto", () =>
-      axios.post(`http://localhost:3000/api/ordenes-trabajo/${idOrden}/repuestos`, {
+      axios.post(`/api/ordenes-trabajo/${idOrden}/repuestos`, {
         codigoProducto: codigoProducto.trim(),
         cantidad: cantidadEntera,
         idEmpleado: Number(tecnicoSeleccionado),
@@ -177,7 +177,7 @@ export default function ModalGestionOrden({
       return;
     }
     return completarOperacion("finalizar", () =>
-      axios.post(`http://localhost:3000/api/ordenes-trabajo/${idOrden}/finalizar`, {
+      axios.post(`/api/ordenes-trabajo/${idOrden}/finalizar`, {
         costoManoObra: costoNumerico,
         idEmpleado: Number(tecnicoSeleccionado),
       }),
@@ -191,7 +191,7 @@ export default function ModalGestionOrden({
       return;
     }
     return completarOperacion("tecnico", () =>
-      axios.patch(`http://localhost:3000/api/ordenes-trabajo/${idOrden}/tecnico`, {
+      axios.patch(`/api/ordenes-trabajo/${idOrden}/tecnico`, {
         idTecnico: Number(tecnicoSeleccionado),
       }),
     );

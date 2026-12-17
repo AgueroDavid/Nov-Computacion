@@ -77,7 +77,7 @@ export default function ModalNuevoCliente({ onClose, onCreated }: ModalNuevoClie
         correo: datos.correo.trim() || null,
       };
       const respuesta = await axios.post<ClienteCreadoDTO>(
-        "http://localhost:3000/api/clientes",
+        "/api/clientes",
         payload,
       );
       if (respuesta.status !== 201 && respuesta.status !== 200) {

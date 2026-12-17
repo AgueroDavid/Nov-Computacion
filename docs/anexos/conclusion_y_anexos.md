@@ -3,13 +3,6 @@
 **Nov@ Computación — Sistema de gestión de ventas y servicios**  
 **Versión 2.5 (Entrega Final)**
 
-**COMISIÓN:** 2K04 · **AÑO:** 2026  
-**Docentes:** Liliana Del Prado, Sandra Rodríguez  
-- Gomez Ximena — 60442
-- Gonzalez Axel Ayrton — 60313
-- Soto Antonella — 64434
-- Agüero Angel David — 46228
-
 ---
 
 ## 1. Conclusión Final

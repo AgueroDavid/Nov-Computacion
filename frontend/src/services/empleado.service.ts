@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_EMPLEADOS_URL = "http://localhost:3000/api/empleados";
+const API_EMPLEADOS_URL = "/api/empleados";
 
 export type RolEmpleadoDTO = "VENDEDOR" | "TECNICO";
 

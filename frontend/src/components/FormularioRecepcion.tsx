@@ -111,7 +111,7 @@ export default function FormularioRecepcion({
       setErrorBusqueda("");
       try {
         const respuesta = await axios.get<ClienteResultado[]>(
-          "http://localhost:3000/api/clientes/buscar",
+          "/api/clientes/buscar",
           { params: { q: termino }, signal: controller.signal },
         );
         setResultadosCliente(respuesta.data);
@@ -158,7 +158,7 @@ export default function FormularioRecepcion({
         ? new Date(`${fechaAproxSalida}T23:59:00`).toISOString()
         : null;
       const respuesta = await axios.post<OrdenCreadaRespuesta>(
-        "http://localhost:3000/api/ordenes-trabajo",
+        "/api/ordenes-trabajo",
         {
           idCliente: clienteSeleccionado.idCliente,
           idVendedor,

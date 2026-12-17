@@ -1,10 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 792" width="1280" height="792" role="img" aria-label="Modelo del Dominio - Nov@ Computación">
-  <rect width="1280" height="792" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 972" width="1400" height="972" role="img" aria-label="Modelo del Dominio - Nov@ Computación">
+  <rect width="1400" height="972" fill="#ffffff"/>
 
   <!-- Título -->
-  <text x="640" y="36" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Modelo del Dominio — Nov@ Computación</text>
+  <text x="700" y="36" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Modelo del Dominio — Nov@ Computación</text>
 
-  <g transform="translate(0, 32)">
+  <!-- ================= NUEVAS ASOCIACIONES DESDE NOV@ COMPUTACIÓN (ORTOGONALES Y SIN CRUCES) ================= -->
+  <g fill="none" stroke="#1e293b" stroke-width="1.5">
+    <!-- 10. Nov@ Computación (1) — Emplea ▼ — (1..*) Vendedor -->
+    <line x1="695" y1="194" x2="695" y2="282"/>
+    <!-- 11. Nov@ Computación (1) — ◀ Emplea — (1..*) Técnico -->
+    <path d="M 585 137 H 34 V 868 H 425"/>
+    <!-- 12. Nov@ Computación (1) — Ofrece ▶ — (*) Producto -->
+    <path d="M 805 137 H 1366 V 868 H 1310"/>
+  </g>
+
+  <!-- ================= ETIQUETAS Y MULTIPLICIDADES DE NUEVAS ASOCIACIONES ================= -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#334155">
+    <!-- 10. Nov@ Computación — Emplea — Vendedor -->
+    <text x="683" y="212" text-anchor="end" font-weight="600" fill="#0f172a">1</text>
+    <text x="683" y="272" text-anchor="end" font-weight="600" fill="#0f172a">1..*</text>
+    <text x="707" y="242" text-anchor="start">Emplea <tspan font-size="10" fill="#0f172a">▼</tspan></text>
+
+    <!-- 11. Nov@ Computación — Emplea — Técnico -->
+    <text x="573" y="128" text-anchor="end" font-weight="600" fill="#0f172a">1</text>
+    <text x="413" y="858" text-anchor="end" font-weight="600" fill="#0f172a">1..*</text>
+    <text x="310" y="128" text-anchor="middle"><tspan font-size="10" fill="#0f172a">◀</tspan> Emplea</text>
+
+    <!-- 12. Nov@ Computación — Ofrece — Producto -->
+    <text x="817" y="128" text-anchor="start" font-weight="600" fill="#0f172a">1</text>
+    <text x="1322" y="858" text-anchor="start" font-weight="600" fill="#0f172a">*</text>
+    <text x="1086" y="128" text-anchor="middle">Ofrece <tspan font-size="10" fill="#0f172a">▶</tspan></text>
+  </g>
+
+  <!-- ================= NUEVA CLASE CONCEPTUAL: NOV@ COMPUTACIÓN (PARTE SUPERIOR) ================= -->
+  <g font-family="Inter, system-ui, -apple-system, sans-serif">
+    <rect x="585" y="80" width="220" height="114" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <rect x="585" y="80" width="220" height="34" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="695" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Nov@ Computación</text>
+    <g font-size="13" fill="#1e293b">
+      <text x="599" y="134">Dirección</text>
+      <text x="599" y="156">Teléfono</text>
+      <text x="599" y="178">CUIT</text>
+    </g>
+  </g>
+
+  <g transform="translate(60, 212)">
   <!-- ================= ASOCIACIONES (ORTOGONALES, CORTAS Y SIN CRUCES) ================= -->
   <g fill="none" stroke="#1e293b" stroke-width="1.5">
     <!-- 1. Cliente (1) — Posee ▼ — (*) Equipo -->

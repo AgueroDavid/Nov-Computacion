@@ -55,7 +55,7 @@ interface ErrorApi {
   message?: string;
 }
 
-const API = "http://localhost:3000/api/reportes";
+const API = "/api/reportes";
 const ZONA_HORARIA_ARGENTINA = "America/Argentina/Tucuman";
 const moneda = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
 

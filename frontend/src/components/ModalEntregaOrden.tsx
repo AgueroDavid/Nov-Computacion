@@ -100,7 +100,7 @@ export default function ModalEntregaOrden({
 
     try {
       const respuesta = await axios.post(
-        `http://localhost:3000/api/ordenes-trabajo/${idOrden}/entregar`,
+        `/api/ordenes-trabajo/${idOrden}/entregar`,
         {
           idVendedor: Number(vendedorSeleccionado),
           metodoPago,

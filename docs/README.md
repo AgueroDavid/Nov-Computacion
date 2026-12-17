@@ -8,18 +8,9 @@
 
 | Campo | Detalle |
 |---|---|
-| **Universidad** | Universidad Tecnológica Nacional – Facultad Regional Tucumán (UTN FRT) |
-| **Materia** | Análisis de Sistemas de Información |
-| **Comisión** | 2K04 |
 | **Año** | 2026 |
 | **Empresa / Sistema** | Nov@ Computación — Sistema de gestión de ventas y servicios |
-| **Docentes** | Liliana Del Prado, Sandra Rodríguez |
-
-### Integrantes del Equipo
-- **Gomez Ximena** — Legajo `60442`
-- **Gonzalez Axel Ayrton** — Legajo `60313`
-- **Soto Antonella** — Legajo `64434`
-- **Agüero Angel David** — Legajo `46228`
+| **Autor** | Agüero Angel David |
 
 ---
 
@@ -36,11 +27,7 @@
 
 ## Agradecimientos
 
-Agradecemos a las docentes y auxiliares de la cátedra de **Análisis de Sistemas de Información** de la UTN FRT por el acompañamiento continuo, las correcciones metodológicas y la guía brindada a lo largo de todas las entregas del Trabajo Final Integrador.
-
-Hacemos extensivo nuestro agradecimiento al dueño y al equipo de trabajo de **Nov@ Computación** por abrirnos las puertas del comercio, compartir con transparencia sus procesos diarios y brindarnos la información necesaria en cada instancia de relevamiento.
-
-Por último, reconocemos el compromiso, la colaboración y el esfuerzo sostenido de cada integrante del grupo durante el desarrollo del análisis, modelado, documentación y validación del sistema.
+Agradezco al dueño y al equipo de trabajo de **Nov@ Computación** por abrir las puertas del comercio, compartir con transparencia sus procesos diarios y brindar la información necesaria en cada instancia de relevamiento.
 
 ---
 

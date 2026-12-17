@@ -17,7 +17,7 @@ interface ErrorApi {
   message?: string;
 }
 
-const API_POLITICA_URL = "http://localhost:3000/api/ventas/politica";
+const API_POLITICA_URL = "/api/ventas/politica";
 
 function obtenerMensajeError(error: unknown): string {
   if (axios.isAxiosError<ErrorApi>(error)) {

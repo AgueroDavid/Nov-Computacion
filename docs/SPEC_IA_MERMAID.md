@@ -51,10 +51,16 @@ flowchart LR
 
 ## 4. Modelo del Dominio
 
-*(Fiel a `docs/casos_de_uso/diagrama_modelo_dominio.svg` — 9 clases conceptuales y 9 asociaciones con multiplicidades)*
+*(Fiel a `docs/casos_de_uso/diagrama_modelo_dominio.svg` — 10 clases conceptuales y 12 asociaciones con multiplicidades)*
 
 ```mermaid
 classDiagram
+    class NovaComputacion["Nov@ Computación"] {
+        direccion
+        telefono
+        cuit
+    }
+
     class Cliente {
         nombre
         apellido
@@ -118,6 +124,9 @@ classDiagram
         medioDePago
     }
 
+    NovaComputacion "1" -- "1..*" Vendedor : Emplea
+    NovaComputacion "1" -- "1..*" Tecnico : Emplea
+    NovaComputacion "1" -- "*" Producto : Ofrece
     Cliente "1" -- "*" Equipo : Posee
     Equipo "1" -- "*" OrdenDeTrabajo : Tiene
     Vendedor "1" -- "*" OrdenDeTrabajo : Registra o Gestiona

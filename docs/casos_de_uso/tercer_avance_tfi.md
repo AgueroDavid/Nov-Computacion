@@ -212,17 +212,27 @@
 
 A continuación se presentan los prototipos no operacionales de las principales pantallas del sistema, diseñados para validar visualmente los flujos de identificación de operador, punto de venta, servicio técnico, inventario, gestión de personal y tablero gerencial de **Nov@ Computación**.
 
+#### 1. Acceso transversal (soporte de precondición operativa)
+
+Pantalla de soporte transversal que materializa la precondición de identificar al personal activo por legajo para garantizar trazabilidad en todas las operaciones del sistema.
+
 ![Prototipo 1 — Identificación de operador](./prototipos/01_identificacion_operador.png)
 
 *Prototipo 1 — Identificación de operador*
+
+#### 2. Pantallas de los Casos de Uso núcleo
 
 ![Prototipo 2 — Punto de Venta (CU 1)](./prototipos/02_punto_de_venta.png)
 
 *Prototipo 2 — Punto de Venta (CU 1)*
 
-![Prototipo 3 — Módulo de Servicio Técnico (CU 2)](./prototipos/03_servicio_tecnico.png)
+![Prototipo 3 — Módulo de Servicio Técnico (CU 2 y CU 3)](./prototipos/03_servicio_tecnico.png)
 
-*Prototipo 3 — Módulo de Servicio Técnico (CU 2)*
+*Prototipo 3 — Módulo de Servicio Técnico (CU 2 y CU 3)*
+
+#### 3. Módulos auxiliares de soporte operativo y validación
+
+Siguiendo el Proceso Unificado, el análisis formal de este trabajo se profundiza sobre los tres Casos de Uso núcleo (venta en mostrador, recepción de servicio técnico y entrega con cobro), por concentrar la mayor complejidad y riesgo de negocio. No obstante, el prototipo funcional incorpora tres **módulos auxiliares de soporte operativo y validación** —*Gestión de Productos e Inventario*, *Gestión de Personal* y *Dashboard de Gerencia*— cuyo rol es administrar los datos maestros (catálogo y legajos activos) y permitir la verificación en tiempo real de los resultados consolidados, sin intervenir manualmente sobre la base de datos.
 
 ![Prototipo 4 — Gestión de Productos e Inventario](./prototipos/04_productos_inventario.png)
 

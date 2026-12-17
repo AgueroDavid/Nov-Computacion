@@ -22,7 +22,7 @@ interface CambioEstadoDTO {
   fecha: string;
 }
 
-const API_ORDENES_URL = "http://localhost:3000/api/ordenes-trabajo";
+const API_ORDENES_URL = "/api/ordenes-trabajo";
 
 type EstadoFiltro = "TODOS" | "PENDIENTE" | "EN_REPARACION" | "FINALIZADO";
 

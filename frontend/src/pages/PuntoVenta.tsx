@@ -38,7 +38,7 @@ interface ErrorApi {
   message?: string;
 }
 
-const API_URL = "http://localhost:3000/api";
+const API_URL = "/api";
 const POLITICA_PREDETERMINADA: PoliticaComercialDTO = {
   descuentoEfectivoPorcentaje: 10,
   descuentoEmpleadoPorcentaje: 20,

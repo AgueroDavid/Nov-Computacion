@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_PRODUCTOS_URL = "http://localhost:3000/api/productos";
+const API_PRODUCTOS_URL = "/api/productos";
 
 export interface ProductoDTO {
   codigoProducto: string;
